@@ -10104,7 +10104,24 @@ var __nrs = (function() {
               });
               return DYN_POOL;
             }
+            var TOP_TEAMS = [
+              [11060, 10830, 11e3, 10850, 10960],
+              // Baryon Naruto, Rinnegan Sasuke, Boruto, Shukaku Gaara, Hokage Naruto (10/10)
+              [11060, 10830, 11e3, 11040, 10960],
+              // ... Isshiki thay Shukaku Gaara (8/10)
+              [11060, 10830, 11e3, 10910, 10960],
+              // ... Adult Konohamaru (vòng 1: 18/18, vòng 2: 5/10)
+              [11060, 10830, 10810, 10910, 10960],
+              // Baryon Naruto, Rinnegan Sasuke, 6P Naruto, Adult Konohamaru, Hokage Naruto (5/10)
+              [10960, 10810, 10830, 10860, 11040]
+              // Hokage Naruto, 6P Naruto, Rinnegan Sasuke, Indra, Isshiki (vòng 1: 16/18)
+            ];
             function dynHeroIds(bot, n) {
+              var r = rankOf(bot.fighter_id);
+              var top = r >= 1 && r <= TOP_TEAMS.length ? TOP_TEAMS[r - 1].filter(function(hid2) {
+                return Config.hero[hid2] && (Config.heroQuality[1] || {})[hid2];
+              }) : null;
+              if (top && top.length >= n) return top.slice(0, n);
               var pool = dynPool(), out = [];
               for (var i = 0; out.length < n && i < 50; i++) {
                 var hid = bot.heroes[i % bot.heroes.length].hero_id;
