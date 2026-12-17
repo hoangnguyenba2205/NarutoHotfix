@@ -151,7 +151,7 @@ var SkillView = cc.Layer.extend({
 
         var hasTF = this._hero.config["skill_id_11"] != 0
         if (hasTF) { var nrTF = this._hero.getTFSkill() || []; var nrQ2 = (this._hero.quality && this._hero.quality.quality) || 1;
-            if (nrTF.length && nrTF[0].config && nrQ2 < (nrTF[0].config.quality || 0) && !(nrTF[0].getLevel() > 0 || (nrTF[1] && nrTF[1].getLevel() > 0))) hasTF = false; }
+            if (nrTF.length && nrTF[0].config && nrQ2 < (nrTF[0].config.quality || 6) && !(nrTF[0].getLevel() > 0 || (nrTF[1] && nrTF[1].getLevel() > 0))) hasTF = false; }
         this._scroll_W = 345;
         this._scroll_H = hasTF ? 310 : 500;
         var posy = hasTF ? 0 : 22.5;
@@ -268,7 +268,7 @@ var SkillView = cc.Layer.extend({
 
         var skills = this._hero.getTFSkill();
         var nrQ = (this._hero.quality && this._hero.quality.quality) || 1;
-        if (skills && skills.length && skills[0].config && nrQ < (skills[0].config.quality || 0) && !(skills[0].getLevel() > 0 || (skills[1] && skills[1].getLevel() > 0))) skills = [];
+        if (skills && skills.length && skills[0].config && nrQ < (skills[0].config.quality || 6) && !(skills[0].getLevel() > 0 || (skills[1] && skills[1].getLevel() > 0))) skills = [];
         for (var i in skills)
         {
             var skill = skills[i];
