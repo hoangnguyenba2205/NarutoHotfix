@@ -368,6 +368,13 @@ var MainSceneLayer = cc.Layer.extend({
         this.initView();
         this.initSp();
         this.initLantern();
+        try {
+            var nrVf = (typeof NR_HOT_DIR !== "undefined" && NR_HOT_DIR) ? NR_HOT_DIR + "project.manifest" : "res/project.manifest";
+            var nrVer = JSON.parse(jsb.fileUtils.getStringFromFile(nrVf)).version;
+            var nrVl = new cc.LabelTTF("v" + nrVer, "Arial", 16);
+            nrVl.setAnchorPoint(0, 0); nrVl.setPosition(6, 4); nrVl.setColor(cc.color(220, 220, 220)); nrVl.setOpacity(170);
+            this.addChild(nrVl, 9999);
+        } catch (e) { cc.log("nr version label: " + e); }
         this.schedule(this.update);
 
         Game.startHeartBeat();
