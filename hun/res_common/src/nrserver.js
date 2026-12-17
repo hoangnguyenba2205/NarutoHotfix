@@ -14770,6 +14770,7 @@ var __nrs = (function() {
           } catch (e) {
           }
           var MAX_TICKS = 3e4;
+          var VIDEO_VERSION = 2;
           var SLICE_MS = 30;
           var MAX_WALL_MS = 45e3;
           var G = null;
@@ -14875,7 +14876,13 @@ var __nrs = (function() {
             if (!rpd || !rpd.data) throw new Error("kh\xF4ng c\xF3 b\u1EA3n ghi");
             var result = !!bm.result;
             var rep = Object.assign({}, rpd.data, { bm: rpd.modlestr, result: result, seed: seed, arena_protocol: 2 });
-            if (!(rep.maxframetime > 0)) rep.maxframetime = n * 100;
+            var last = 0;
+            for (var k in rpd.data) {
+              var v = Number(k);
+              if (v > last && String(v) === k) last = v;
+            }
+            var split = Number(g._battle_runningout_split) || 16;
+            if (!(rep.maxframetime > 0) || rep.maxframetime > last + 50 * split) rep.maxframetime = Math.max(last, n * split) + 10 * split;
             var s = JSON.stringify(rep);
             try {
               var z = pako ? deflate(s) : null;
@@ -14887,7 +14894,7 @@ var __nrs = (function() {
               else mgr.init();
             } catch (e) {
             }
-            return { result: result, fight_data: s, ticks: n };
+            return { result: result, fight_data: s, ticks: n, version: VIDEO_VERSION };
           }
           function fail(e) {
             _lastError = String(e && e.stack || e);
@@ -14936,7 +14943,7 @@ var __nrs = (function() {
             };
             later(_tick, 0);
           }
-          module22.exports = { available: available, simulate: simulate, simulateAsync: simulateAsync, setGlobal: setGlobal, lastError: function lastError() {
+          module22.exports = { VIDEO_VERSION: VIDEO_VERSION, available: available, simulate: simulate, simulateAsync: simulateAsync, setGlobal: setGlobal, lastError: function lastError() {
             return _lastError;
           } };
         } });
@@ -15453,6 +15460,7 @@ var __nrs = (function() {
             if (video) {
               h.seed = video.seed;
               h.fight_data = video.fight_data;
+              h.rv = replay.VIDEO_VERSION;
             }
             a.history.unshift(h);
             if (a.history.length > HISTORY_MAX) a.history.length = HISTORY_MAX;
@@ -15714,6 +15722,7 @@ var __nrs = (function() {
               return x.id === Number(id);
             });
             if (!h) return { error: "Tr\u1EADn n\xE0y \u0111\xE3 qu\xE1 c\u0169, ch\u1EC9 l\u01B0u " + HISTORY_MAX + " tr\u1EADn g\u1EA7n nh\u1EA5t" };
+            if (h.fight_data && h.rv !== replay.VIDEO_VERSION) h.fight_data = "";
             if (h.fight_data) return { history: { id: h.id, fight_data: h.fight_data } };
             if (!replay.available()) return { error: "B\u1EA3n n\xE0y ch\u01B0a xem l\u1EA1i \u0111\u01B0\u1EE3c tr\u1EADn" };
             var atkRecs, defRecs;
@@ -15738,6 +15747,7 @@ var __nrs = (function() {
                   if (sim.result === want) {
                     h.seed = seed;
                     h.fight_data = sim.fight_data;
+                    h.rv = replay.VIDEO_VERSION;
                     store.save();
                     return done({ history: { id: h.id, fight_data: h.fight_data } });
                   }
@@ -15745,6 +15755,7 @@ var __nrs = (function() {
                   fixRaidResult(s.player, h, sim.result);
                   h.seed = seed;
                   h.fight_data = sim.fight_data;
+                  h.rv = replay.VIDEO_VERSION;
                   store.save();
                   done({ history: { id: h.id, fight_data: h.fight_data } });
                 });
