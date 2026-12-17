@@ -15263,10 +15263,10 @@ var __nrs = (function() {
             o.icon = heroes[0].hero_id;
             return o;
           }
-          var RAID_EVERY = 2 * 3600;
-          var RAID_DAY_MAX = 8;
-          var RAID_CATCHUP = 4;
-          var RAID_CHANCE = 0.6;
+          var RAID_EVERY = 30 * 60;
+          var RAID_DAY_MAX = 30;
+          var RAID_CATCHUP = 6;
+          var RAID_CHANCE = 0.8;
           function botRaids(p) {
             var a = arenaOf(p);
             var now = game.now();
