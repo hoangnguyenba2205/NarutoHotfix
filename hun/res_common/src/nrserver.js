@@ -7701,6 +7701,10 @@ var __nrs = (function() {
                 bagate_level: 0
               }, applySage(h, applyCostume(h, withBeasts(h, heroStats(h.hero_id, h.quality, h.lv)))));
               r2.costume = h.costume || 1;
+              r2.beast = (h.beasts || []).reduce(function(m, b) {
+                return Math.max(m, (Number(b.beast_id) || 0) - 3e4);
+              }, 0);
+              if (!(r2.beast >= 0 && r2.beast <= 9)) r2.beast = 0;
               r2.element = h.element || 0;
               r2.element_opts = String((Config.hero[h.hero_id] || {}).element_opts || "");
               r2.element_changes = h.elementChanges || 0;
