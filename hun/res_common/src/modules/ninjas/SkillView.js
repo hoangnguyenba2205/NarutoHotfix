@@ -150,6 +150,8 @@ var SkillView = cc.Layer.extend({
         }
 
         var hasTF = this._hero.config["skill_id_11"] != 0
+        if (hasTF) { var nrTF = this._hero.getTFSkill() || []; var nrQ2 = (this._hero.quality && this._hero.quality.quality) || 1;
+            if (nrTF.length && nrTF[0].config && nrQ2 < (nrTF[0].config.quality || 0) && !(nrTF[0].getLevel() > 0 || (nrTF[1] && nrTF[1].getLevel() > 0))) hasTF = false; }
         this._scroll_W = 345;
         this._scroll_H = hasTF ? 310 : 500;
         var posy = hasTF ? 0 : 22.5;
