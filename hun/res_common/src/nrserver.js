@@ -15711,7 +15711,7 @@ var __nrs = (function() {
               if (ids.length && ids.length <= 5) a.lineup[TEAM_ATK] = ids;
             }
             var atkHeroes = lineupHeroes(p, TEAM_ATK);
-            if (marker !== "NRLOCAL") {
+            if (marker !== "NRLOCAL" || replay.available()) {
               var quick = function quick2() {
                 var isWin = rollWin(recPower(atkHeroes), foe.fight_value);
                 var r = settle(p, foe, isWin);
