@@ -18365,7 +18365,6 @@ var __nrs = (function() {
           var BUY_MAX = 3;
           var BOT_COUNT = 100;
           var ROSTER_SIZE = 30;
-          var STARTERS = [10020, 10030, 10040, 10050, 10080];
           var APPLE = 10150;
           var CHEST = 11020;
           var FRAME_TOP = 780;
@@ -18400,7 +18399,7 @@ var __nrs = (function() {
           function heroPool() {
             var out = [];
             for (var id in Config.hero) {
-              var ok = Config.headOk.has(Number(id));
+              var ok = !Config.headOk.size || Config.headOk.has(Number(id));
               for (var q = 1; q <= 17 && ok; q++) if (!(Config.heroQuality[q] || {})[id]) ok = false;
               if (ok && Number(id) < 11e3) out.push(Number(id));
             }
@@ -18415,11 +18414,21 @@ var __nrs = (function() {
           }
           function build(revision) {
             var rnd = mulberry32(77e5 + revision);
-            var pool = heroPool().filter(function(id2) {
-              return !STARTERS.includes(id2);
+            var all = Object.keys(Config.hero).map(Number).filter(function(id2) {
+              return Config.soulItemOfHero[id2];
+            }).sort(function(a, b) {
+              return a - b;
             });
-            var roster = STARTERS.slice();
-            while (roster.length < ROSTER_SIZE && pool.length) roster.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+            var roster = [];
+            var cand = all.slice();
+            while (roster.length < ROSTER_SIZE && cand.length) roster.push(cand.splice(Math.floor(rnd() * cand.length), 1)[0]);
+            roster.sort(function(a, b) {
+              return a - b;
+            });
+            var botPool = heroPool().filter(function(id2) {
+              return roster.includes(id2);
+            });
+            if (botPool.length < 8) botPool = heroPool();
             var bots = {};
             var order = [];
             for (var rank = 1; rank <= BOT_COUNT; rank++) {
@@ -18428,7 +18437,7 @@ var __nrs = (function() {
               var quality = Math.max(1, Math.min(17, Math.round(17 * (1 - t) + t + (rnd() - 0.5) * 2)));
               var used = /* @__PURE__ */ new Set(), heroes = [];
               while (heroes.length < 5) {
-                var hid = roster[Math.floor(rnd() * roster.length)];
+                var hid = botPool[Math.floor(rnd() * botPool.length)];
                 if (used.has(hid)) continue;
                 used.add(hid);
                 var hl = Math.max(1, Math.min(Config.maxHeroLevel, lv + Math.round((rnd() - 0.5) * 4)));
