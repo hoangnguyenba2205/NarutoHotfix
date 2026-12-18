@@ -825,7 +825,6 @@ var ArenaLimitedFightNotes = BaseLayer.extend({
         this.addChild(scrollBg);
 
         NumUnit.initImage(scrollBg.width / 2, scrollBg.height - 27, resPlist.pvp_note_title, scrollBg);
-        NumUnit.initLabelYellow(scrollBg.width / 2, scrollBg.height - 27, scrollBg, 22, NR_T("CHIẾN BÁO LIMITED"));
 
         this.scroll_W = scrollBg.width - 40;
         this.scroll_H = scrollBg.height - 90;
@@ -879,10 +878,10 @@ var ArenaLimitedFightNotes = BaseLayer.extend({
         }
 
         var rankStr = resObj.newRank ? (NR_T("Hạng ") + resObj.newRank) : "";
-        NumUnit.initLabel(130, bg.height / 2, item, 22, rankStr, cc.color(255, 205, 120));
+        NumUnit.initLabel(190, bg.height / 2, item, 22, rankStr, cc.color(255, 205, 120));
 
         var dateStr = row.day || "";
-        NumUnit.initLabel(280, bg.height / 2, item, 20, dateStr, cc.color(200, 220, 240));
+        NumUnit.initLabel(360, bg.height / 2, item, 20, dateStr, cc.color(200, 220, 240));
 
         var btn_video = NumUnit.initButtonUI(resPlist.pvp_button_video, resPlist.pvp_button_video, function() {
             self.playReplay(resObj);
