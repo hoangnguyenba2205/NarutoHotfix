@@ -74,9 +74,9 @@ var ArenaModeView = BaseLayer.extend({
             title: NR_T("ĐẤU TRƯỜNG GIỚI HẠN"),
             titleColor: cc.color(255, 120, 140),
             lines: [
-                NR_T("• Đội hình theo Tướng Cho Phép hôm nay"),
+                NR_T("• Chỉ dùng 55 tướng Stamp, Doll, medal"),
                 NR_T("• Cấm tuyệt đối toàn bộ tướng ngoài danh sách"),
-                NR_T("• Tối thiểu 3 trận nhận Táo đổi Chìa Khóa Vàng")
+                NR_T("• Thưởng Táo mỗi ngày, đổi Chìa Khóa Vàng")
             ],
             btnText: NR_T("VÀO THỬ THÁCH"),
             isLimited: true
@@ -164,11 +164,9 @@ var ArenaModeView = BaseLayer.extend({
 
         // Action button
         var onEnterMode = function() {
-            if (options.isLimited) {
-                self._main.addChild(new ArenaLimitedView(self._main), tagMain.NINJA_MAIN_LAYER, self._main.popupTag);
-            } else {
-                self._main.addChild(new PkView(self._main), tagMain.NINJA_MAIN_LAYER, self._main.popupTag);
-            }
+            NR_ARENA_LIMITED = !!options.isLimited;
+            Netty.shared().sendPackage("NRArenaMode", [options.isLimited ? "limited" : "normal"]);
+            self._main.addChild(new PkView(self._main), tagMain.NINJA_MAIN_LAYER, self._main.popupTag);
             self.onClose();
         };
 
@@ -655,13 +653,13 @@ var ArenaLimitedHeroPopup = BaseLayer.extend({
         var scrollBg = NumUnit.initScale9Sprite(0, 0, 780, 520, null, 2);
         var bg = this._bg = NumUnit.initPopupBg(WINSIZE.width / 2, WINSIZE.height / 2, scrollBg, this);
 
-        NumUnit.initLabelYellow(bg.width / 2, bg.height - 40, bg, 28, NR_T("TƯỚNG GIỚI HẠN & CẤM HÔM NAY"));
+        NumUnit.initLabelYellow(bg.width / 2, bg.height - 40, bg, 28, NR_T("TƯỚNG ĐƯỢC DÙNG"));
         NumUnit.initBtnClose(bg.width - 25, bg.height - 25, bg, this.onClose, 10, this);
 
         var dateStr = (this._info && this._info.day) || "";
-        NumUnit.initLabel(bg.width / 2, bg.height - 75, bg, 20, dateStr + NR_T(" • Lượt & thưởng: mỗi ngày • BXH: theo kỳ"), cc.color(255, 215, 120));
+        NumUnit.initLabel(bg.width / 2, bg.height - 75, bg, 20, NR_T("Đấu Trường Giới Hạn"), cc.color(255, 215, 120));
 
-        var notice = NumUnit.initLabel(bg.width / 2, bg.height - 110, bg, 18, NR_T("Chỉ các tướng dưới đây được phép thi đấu hôm nay. Tất cả các tướng khác BỊ CẤM!"), cc.color(240, 240, 240));
+        var notice = NumUnit.initLabel(bg.width / 2, bg.height - 110, bg, 18, NR_T("Chỉ các tướng dưới đây được dùng. Tất cả các tướng khác BỊ CẤM!"), cc.color(240, 240, 240));
         notice.setHorizontalAlignment(cc.TEXT_ALIGNMENT_CENTER);
 
         var heroes = (this._info && this._info.heroes) || [];
@@ -702,7 +700,7 @@ var ArenaLimitedHeroPopup = BaseLayer.extend({
         }
         bg.addChild(scrollView);
 
-        NumUnit.initLabel(bg.width / 2, 25, bg, 17, NR_T("Đấu tối thiểu 3 trận/ngày để nhận Táo qua Thư lúc 00:00 UTC+7 • 100 Táo = 1 Key Vàng"), cc.color(255, 205, 100));
+        NumUnit.initLabel(bg.width / 2, 25, bg, 17, NR_T("Thưởng hạng mỗi ngày qua Thư: Táo • 100 Táo = 1 Chìa Khóa Vàng"), cc.color(255, 205, 100));
     }
 });
 
