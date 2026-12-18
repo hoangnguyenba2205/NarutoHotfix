@@ -7598,10 +7598,10 @@ var __nrs = (function() {
           if (!e) {
             if (Array.isArray(r) || (e = _unsupportedIterableToArray(r)) || t && r && "number" == typeof r.length) {
               e && (r = e);
-              var _n11 = 0, F = function F2() {
+              var _n12 = 0, F = function F2() {
               };
               return { s: F, n: function n() {
-                return _n11 >= r.length ? { done: true } : { done: false, value: r[_n11++] };
+                return _n12 >= r.length ? { done: true } : { done: false, value: r[_n12++] };
               }, e: function e2(r2) {
                 throw r2;
               }, f: F };
@@ -16581,7 +16581,7 @@ var __nrs = (function() {
           var store = require_store();
           var game = require_game();
           var TZ_OFFSET = 25200;
-          var GIFT = [[10230, 1e3], [10210, 1e3], [10140, 200], [10420, 100], [10430, 50]];
+          var GIFT = [[10230, 1e3], [10210, 1e3], [10050, 1e4], [10220, 1e3], [10140, 200], [10420, 100], [10430, 50]];
           var Config = require_config();
           var GOLD = null;
           function goldHeroes() {
@@ -16683,8 +16683,8 @@ var __nrs = (function() {
             var gs = function gs2() {
               return soul(gold[(day * 7919 + gn++ * 104729) % gold.length]);
             };
-            var add = function add2(kind2, sort, types, title2, content, conditions, items2, isGlobal) {
-              return list.push({ id: id++, kind: kind2, sort: sort, types: types, title: title2, content: content, conditions: conditions, items: items2 ? rw(items2) : "", from_time: FOREVER_FROM, to_time: FOREVER_TO, is_global: isGlobal || 0 });
+            var add = function add2(kind, sort, types, title, content, conditions, items2, isGlobal) {
+              return list.push({ id: id++, kind: kind, sort: sort, types: types, title: title, content: content, conditions: conditions, items: items2 ? rw(items2) : "", from_time: FOREVER_FROM, to_time: FOREVER_TO, is_global: isGlobal || 0 });
             };
             add(2060, 100, T.TOTAL_RECHARG, "First Recharge", "N\u1EA1p m\u1EC7nh gi\xE1 b\u1EA5t k\u1EF3 l\u1EA7n \u0111\u1EA7u<>Nh\u1EADn h\u1ED3n t\u01B0\u1EDBng Ch\xECa Kh\xF3a V\xE0ng (\u0111\u1ED5i m\u1ED7i ng\xE0y) v\xE0 t\xE0i nguy\xEAn", "1", [[A.ITEM, gs(), 10], [A.GOLD, 0, 1e6], [A.STONE, 0, 1e3], [A.SP, 0, 100]]);
             var _iterator57 = _createForOfIteratorHelper([1, 3, 7].entries()), _step57;
@@ -16702,8 +16702,8 @@ var __nrs = (function() {
             var _iterator58 = _createForOfIteratorHelper(totalTiers.entries()), _step58;
             try {
               for (_iterator58.s(); !(_step58 = _iterator58.n()).done; ) {
-                var _step58$value = _slicedToArray(_step58.value, 2), _i17 = _step58$value[0], _step58$value$ = _slicedToArray(_step58$value[1], 2), amt = _step58$value$[0], hero = _step58$value$[1];
-                add(2040, 98, T.TOTAL_RECHARG, "Cumulative Recharge", "N\u1EA1p t\xEDch l\u0169y \u0111\u1EA1t " + amt + " kim c\u01B0\u01A1ng<>M\u1ED1c " + (_i17 + 1), String(amt), [[A.ITEM, gs(), 10 + 10 * _i17], [A.GOLD, 0, 2e5 * (_i17 + 1)], [A.STONE, 0, 100 * (_i17 + 1)]]);
+                var _step58$value = _slicedToArray(_step58.value, 2), _i19 = _step58$value[0], _step58$value$ = _slicedToArray(_step58$value[1], 2), amt = _step58$value$[0], hero = _step58$value$[1];
+                add(2040, 98, T.TOTAL_RECHARG, "Cumulative Recharge", "N\u1EA1p t\xEDch l\u0169y \u0111\u1EA1t " + amt + " kim c\u01B0\u01A1ng<>M\u1ED1c " + (_i19 + 1), String(amt), [[A.ITEM, gs(), 10 + 10 * _i19], [A.GOLD, 0, 2e5 * (_i19 + 1)], [A.STONE, 0, 100 * (_i19 + 1)]]);
               }
             } catch (err) {
               _iterator58.e(err);
@@ -16713,8 +16713,8 @@ var __nrs = (function() {
             var _iterator59 = _createForOfIteratorHelper([1, 3, 5].entries()), _step59;
             try {
               for (_iterator59.s(); !(_step59 = _iterator59.n()).done; ) {
-                var _step59$value = _slicedToArray(_step59.value, 2), _i18 = _step59$value[0], n = _step59$value[1];
-                add(2030, 97, T.RECHARGE_N_TIMES, "Recharge Rebate", "N\u1EA1p " + n + " l\u1EA7n, ho\xE0n tr\u1EA3 kim c\u01B0\u01A1ng<>M\u1ED1c " + (_i18 + 1), String(n), [[A.STONE, 0, 300 * (_i18 + 1)], [A.GOLD, 0, 1e5 * (_i18 + 1)]]);
+                var _step59$value = _slicedToArray(_step59.value, 2), _i20 = _step59$value[0], _n4 = _step59$value[1];
+                add(2030, 97, T.RECHARGE_N_TIMES, "Recharge Rebate", "N\u1EA1p " + _n4 + " l\u1EA7n, ho\xE0n tr\u1EA3 kim c\u01B0\u01A1ng<>M\u1ED1c " + (_i20 + 1), String(_n4), [[A.STONE, 0, 300 * (_i20 + 1)], [A.GOLD, 0, 1e5 * (_i20 + 1)]]);
               }
             } catch (err) {
               _iterator59.e(err);
@@ -16725,8 +16725,8 @@ var __nrs = (function() {
             var _iterator60 = _createForOfIteratorHelper(vipTiers.entries()), _step60;
             try {
               for (_iterator60.s(); !(_step60 = _iterator60.n()).done; ) {
-                var _step60$value = _slicedToArray(_step60.value, 2), _i19 = _step60$value[0], _step60$value$ = _slicedToArray(_step60$value[1], 2), vip = _step60$value$[0], _hero = _step60$value$[1];
-                add(2020, 96, T.VIP_REWARD, "VIP Reward", "\u0110\u1EA1t VIP " + vip + " nh\u1EADn qu\xE0<>M\u1ED1c VIP " + vip, "1," + vip, [[A.ITEM, gs(), 20 + 10 * _i19], [A.STONE, 0, 500 * (_i19 + 1)], [A.SP, 0, 100]]);
+                var _step60$value = _slicedToArray(_step60.value, 2), _i21 = _step60$value[0], _step60$value$ = _slicedToArray(_step60$value[1], 2), vip = _step60$value$[0], _hero = _step60$value$[1];
+                add(2020, 96, T.VIP_REWARD, "VIP Reward", "\u0110\u1EA1t VIP " + vip + " nh\u1EADn qu\xE0<>M\u1ED1c VIP " + vip, "1," + vip, [[A.ITEM, gs(), 20 + 10 * _i21], [A.STONE, 0, 500 * (_i21 + 1)], [A.SP, 0, 100]]);
               }
             } catch (err) {
               _iterator60.e(err);
@@ -16737,8 +16737,8 @@ var __nrs = (function() {
             var _iterator61 = _createForOfIteratorHelper(lvTiers.entries()), _step61;
             try {
               for (_iterator61.s(); !(_step61 = _iterator61.n()).done; ) {
-                var _step61$value = _slicedToArray(_step61.value, 2), _i20 = _step61$value[0], _step61$value$ = _slicedToArray(_step61$value[1], 2), lv = _step61$value$[0], _hero2 = _step61$value$[1];
-                add(240, 90, T.LOGIN_DAYS, "Level Up", "\u0110\u1EA1t c\u1EA5p \u0111\u1ED9 " + lv + "<>M\u1ED1c c\u1EA5p " + lv, "1," + lv, [[A.ITEM, gs(), 10 + 5 * _i20], [A.GOLD, 0, 1e5 * (_i20 + 1)], [A.SP, 0, 50 * (_i20 + 1)]]);
+                var _step61$value = _slicedToArray(_step61.value, 2), _i22 = _step61$value[0], _step61$value$ = _slicedToArray(_step61$value[1], 2), lv = _step61$value$[0], _hero2 = _step61$value$[1];
+                add(240, 90, T.LOGIN_DAYS, "Level Up", "\u0110\u1EA1t c\u1EA5p \u0111\u1ED9 " + lv + "<>M\u1ED1c c\u1EA5p " + lv, "1," + lv, [[A.ITEM, gs(), 10 + 5 * _i22], [A.GOLD, 0, 1e5 * (_i22 + 1)], [A.SP, 0, 50 * (_i22 + 1)]]);
               }
             } catch (err) {
               _iterator61.e(err);
@@ -16748,8 +16748,8 @@ var __nrs = (function() {
             var _iterator62 = _createForOfIteratorHelper([5, 20, 50].entries()), _step62;
             try {
               for (_iterator62.s(); !(_step62 = _iterator62.n()).done; ) {
-                var _step62$value = _slicedToArray(_step62.value, 2), _i21 = _step62$value[0], _n4 = _step62$value[1];
-                add(230, 89, T.PK_TIMES, "Arena Ranking", "Khi\xEAu chi\u1EBFn \u0111\u1EA5u tr\u01B0\u1EDDng " + _n4 + " l\u1EA7n<>M\u1ED1c " + (_i21 + 1), String(_n4), [[A.GOLD, 0, 5e4 * (_i21 + 1)], [A.STONE, 0, 100 * (_i21 + 1)], [A.ITEM, gs(), 5 * (_i21 + 1)]]);
+                var _step62$value = _slicedToArray(_step62.value, 2), _i23 = _step62$value[0], _n5 = _step62$value[1];
+                add(230, 89, T.PK_TIMES, "Arena Ranking", "Khi\xEAu chi\u1EBFn \u0111\u1EA5u tr\u01B0\u1EDDng " + _n5 + " l\u1EA7n<>M\u1ED1c " + (_i23 + 1), String(_n5), [[A.GOLD, 0, 5e4 * (_i23 + 1)], [A.STONE, 0, 100 * (_i23 + 1)], [A.ITEM, gs(), 5 * (_i23 + 1)]]);
               }
             } catch (err) {
               _iterator62.e(err);
@@ -16759,8 +16759,8 @@ var __nrs = (function() {
             var _iterator63 = _createForOfIteratorHelper([3, 7, 15, 30].entries()), _step63;
             try {
               for (_iterator63.s(); !(_step63 = _iterator63.n()).done; ) {
-                var _step63$value = _slicedToArray(_step63.value, 2), _i22 = _step63$value[0], _n5 = _step63$value[1];
-                add(220, 88, T.LOGIN_DAYS, "Accumulated Sign-In", "\u0110\u0103ng nh\u1EADp t\xEDch l\u0169y " + _n5 + " ng\xE0y<>M\u1ED1c " + (_i22 + 1), _n5 + ",1", [[A.SP, 0, 100 * (_i22 + 1)], [A.GOLD, 0, 5e4 * (_i22 + 1)], [A.ITEM, gs(), 5 * (_i22 + 1)]]);
+                var _step63$value = _slicedToArray(_step63.value, 2), _i24 = _step63$value[0], _n6 = _step63$value[1];
+                add(220, 88, T.LOGIN_DAYS, "Accumulated Sign-In", "\u0110\u0103ng nh\u1EADp t\xEDch l\u0169y " + _n6 + " ng\xE0y<>M\u1ED1c " + (_i24 + 1), _n6 + ",1", [[A.SP, 0, 100 * (_i24 + 1)], [A.GOLD, 0, 5e4 * (_i24 + 1)], [A.ITEM, gs(), 5 * (_i24 + 1)]]);
               }
             } catch (err) {
               _iterator63.e(err);
@@ -16770,8 +16770,8 @@ var __nrs = (function() {
             var _iterator64 = _createForOfIteratorHelper([1, 3, 5].entries()), _step64;
             try {
               for (_iterator64.s(); !(_step64 = _iterator64.n()).done; ) {
-                var _step64$value = _slicedToArray(_step64.value, 2), _i23 = _step64$value[0], _n6 = _step64$value[1];
-                add(210, 87, T.BUY_SP, "Stamina Feast", "Mua th\u1EC3 l\u1EF1c " + _n6 + " l\u1EA7n<>M\u1ED1c " + (_i23 + 1), String(_n6), [[A.SP, 0, 50 * (_i23 + 1)], [A.GOLD, 0, 2e4 * (_i23 + 1)]]);
+                var _step64$value = _slicedToArray(_step64.value, 2), _i25 = _step64$value[0], _n7 = _step64$value[1];
+                add(210, 87, T.BUY_SP, "Stamina Feast", "Mua th\u1EC3 l\u1EF1c " + _n7 + " l\u1EA7n<>M\u1ED1c " + (_i25 + 1), String(_n7), [[A.SP, 0, 50 * (_i25 + 1)], [A.GOLD, 0, 2e4 * (_i25 + 1)]]);
               }
             } catch (err) {
               _iterator64.e(err);
@@ -16781,8 +16781,8 @@ var __nrs = (function() {
             var _iterator65 = _createForOfIteratorHelper([500, 2e3, 1e4].entries()), _step65;
             try {
               for (_iterator65.s(); !(_step65 = _iterator65.n()).done; ) {
-                var _step65$value = _slicedToArray(_step65.value, 2), _i24 = _step65$value[0], _n7 = _step65$value[1];
-                add(200, 86, T.STONE_COST, "Diamond Consumption", "Ti\xEAu " + _n7 + " kim c\u01B0\u01A1ng<>M\u1ED1c " + (_i24 + 1), String(_n7), [[A.ITEM, gs(), 10 * (_i24 + 1)], [A.STONE, 0, 100 * (_i24 + 1)]]);
+                var _step65$value = _slicedToArray(_step65.value, 2), _i26 = _step65$value[0], _n8 = _step65$value[1];
+                add(200, 86, T.STONE_COST, "Diamond Consumption", "Ti\xEAu " + _n8 + " kim c\u01B0\u01A1ng<>M\u1ED1c " + (_i26 + 1), String(_n8), [[A.ITEM, gs(), 10 * (_i26 + 1)], [A.STONE, 0, 100 * (_i26 + 1)]]);
               }
             } catch (err) {
               _iterator65.e(err);
@@ -16792,8 +16792,8 @@ var __nrs = (function() {
             var _iterator66 = _createForOfIteratorHelper([1e5, 5e5, 2e6].entries()), _step66;
             try {
               for (_iterator66.s(); !(_step66 = _iterator66.n()).done; ) {
-                var _step66$value = _slicedToArray(_step66.value, 2), _i25 = _step66$value[0], _n8 = _step66$value[1];
-                add(190, 85, T.GOLD_COST, "Gold Consumption", "Ti\xEAu " + _n8 + " v\xE0ng<>M\u1ED1c " + (_i25 + 1), String(_n8), [[A.GOLD, 0, 3e4 * (_i25 + 1)], [A.ITEM, gs(), 5 * (_i25 + 1)]]);
+                var _step66$value = _slicedToArray(_step66.value, 2), _i27 = _step66$value[0], _n9 = _step66$value[1];
+                add(190, 85, T.GOLD_COST, "Gold Consumption", "Ti\xEAu " + _n9 + " v\xE0ng<>M\u1ED1c " + (_i27 + 1), String(_n9), [[A.GOLD, 0, 3e4 * (_i27 + 1)], [A.ITEM, gs(), 5 * (_i27 + 1)]]);
               }
             } catch (err) {
               _iterator66.e(err);
@@ -16803,8 +16803,8 @@ var __nrs = (function() {
             var _iterator67 = _createForOfIteratorHelper([1, 3, 10].entries()), _step67;
             try {
               for (_iterator67.s(); !(_step67 = _iterator67.n()).done; ) {
-                var _step67$value = _slicedToArray(_step67.value, 2), _i26 = _step67$value[0], _n9 = _step67$value[1];
-                add(180, 84, T.BOX_TEN, "Ninja Recruit", "Chi\xEAu m\u1ED9 10 l\u1EA7n x" + _n9 + "<>M\u1ED1c " + (_i26 + 1), String(_n9), [[A.ITEM, gs(), 10 * (_i26 + 1)], [A.EQUIP, [21301, 21302, 21303][_i26], 1]]);
+                var _step67$value = _slicedToArray(_step67.value, 2), _i28 = _step67$value[0], _n0 = _step67$value[1];
+                add(180, 84, T.BOX_TEN, "Ninja Recruit", "Chi\xEAu m\u1ED9 10 l\u1EA7n x" + _n0 + "<>M\u1ED1c " + (_i28 + 1), String(_n0), [[A.ITEM, gs(), 10 * (_i28 + 1)], [A.EQUIP, [21301, 21302, 21303][_i28], 1]]);
               }
             } catch (err) {
               _iterator67.e(err);
@@ -16815,8 +16815,8 @@ var __nrs = (function() {
             var _iterator68 = _createForOfIteratorHelper(exch.entries()), _step68;
             try {
               for (_iterator68.s(); !(_step68 = _iterator68.n()).done; ) {
-                var _step68$value = _slicedToArray(_step68.value, 2), _i27 = _step68$value[0], _step68$value$ = _slicedToArray(_step68$value[1], 3), intro = _step68$value$[0], cond = _step68$value$[1], items = _step68$value$[2];
-                add(170, 80, T.ITEM_EXCHANGE, "Item Exchange", intro + "<>\u0110\u1ED5i " + (_i27 + 1), cond, items);
+                var _step68$value = _slicedToArray(_step68.value, 2), _i29 = _step68$value[0], _step68$value$ = _slicedToArray(_step68$value[1], 3), intro = _step68$value$[0], cond = _step68$value$[1], items = _step68$value$[2];
+                add(170, 80, T.ITEM_EXCHANGE, "Item Exchange", intro + "<>\u0110\u1ED5i " + (_i29 + 1), cond, items);
               }
             } catch (err) {
               _iterator68.e(err);
@@ -16824,18 +16824,28 @@ var __nrs = (function() {
               _iterator68.f();
             }
             var PUMPKIN = 10140, CANDY = 10210, STAMP = 10230, SILVER_KEY = 10420, GOLD_KEY = 10430;
-            var heroSouls = function heroSouls2(hid) {
-              return [[A.ITEM, soul(hid), (Config.hero[hid] || {}).sum_soul || 10]];
+            var heroSouls = function heroSouls2(hid2) {
+              return [[A.ITEM, soul(hid2), (Config.hero[hid2] || {}).sum_soul || 10]];
             };
-            var hn = function hn2(hid) {
-              return String((Config.hero[hid] || {}).name || hid).trim();
+            var hn = function hn2(hid2) {
+              return String((Config.hero[hid2] || {}).name || hid2).trim();
             };
-            var heroExch = function heroExch2(kind2, title2, itemId2, itemName2, rows) {
-              rows.forEach(function(_ref98, i2) {
-                var _ref99 = _slicedToArray(_ref98, 3), n2 = _ref99[0], hid = _ref99[1], times = _ref99[2];
-                add(kind2, 200 - i2, T.ITEM_EXCHANGE, title2, "\u0110\u1ED5i " + n2 + " " + itemName2 + " l\u1EA5y " + hn(hid) + "<>\u0110\u1ED5i " + (i2 + 1), (times || 1) + ";0;" + rw([[A.ITEM, itemId2, n2]]), heroSouls(hid));
-              });
-            };
+            var MEDAL = 10050, DOLL = 10220;
+            var HUN_EXCH = { medal: [[500, 10590], [500, 10550], [500, 10450], [500, 10430], [500, 10410], [500, 10440], [500, 10370], [500, 10380], [500, 10120], [500, 10460]], doll: [[50, 10530], [50, 10510], [75, 10500], [50, 10340], [50, 10350], [50, 10520], [50, 10280], [50, 10170], [50, 10480], [50, 10140], [50, 10190], [50, 10060], [50, 10470], [50, 10420], [50, 10180], [50, 10400], [50, 10050], [75, 10110], [75, 10130], [75, 10100]], stamp: [[50, 10330], [50, 10320], [50, 10150], [50, 10310], [75, 10290], [50, 10360], [50, 10160], [50, 10240], [50, 10260], [50, 10090], [50, 10270], [50, 10080], [50, 10230], [50, 10070], [50, 10250], [50, 10220], [50, 10210], [50, 10390], [50, 10200], [50, 10300], [50, 10030], [50, 10040], [50, 10020], [75, 10490], [75, 10010]] };
+            var inHun = {};
+            for (var g in HUN_EXCH) {
+              var _iterator69 = _createForOfIteratorHelper(HUN_EXCH[g]), _step69;
+              try {
+                for (_iterator69.s(); !(_step69 = _iterator69.n()).done; ) {
+                  var r = _step69.value;
+                  inHun[r[1]] = 1;
+                }
+              } catch (err) {
+                _iterator69.e(err);
+              } finally {
+                _iterator69.f();
+              }
+            }
             var rarityOf = function rarityOf2(h2) {
               if (h2.id === 11070) return 7;
               var t = h2.strength + h2.smart + h2.body + h2.vigour + h2.speed + h2.phantom + h2.skill;
@@ -16848,39 +16858,64 @@ var __nrs = (function() {
               if (t >= 44) return 1;
               return 0;
             };
-            var GROUPS = { stamp: [130, "\u0110\u1ED5i Tem", STAMP, "Tem"], candy: [120, "\u0110\u1ED5i K\u1EB9o", CANDY, "K\u1EB9o"], pumpkin: [160, "\u0110\u1ED5i B\xED Ng\xF4", PUMPKIN, "B\xED Ng\xF4"], gold: [150, "\u0110\u1ED5i Ch\xECa Kho\xE1 V\xE0ng", GOLD_KEY, "Ch\xECa Kho\xE1 V\xE0ng"] };
-            var COST = [["stamp", 15], ["stamp", 25], ["stamp", 35], ["candy", 25], ["pumpkin", 20], ["gold", 5], ["gold", 10], ["gold", 15]];
-            var rowsOf = { stamp: [], candy: [], pumpkin: [], gold: [] };
-            var _iterator69 = _createForOfIteratorHelper(Config.raw.hero), _step69;
+            var GROUPS = { candy: [120, 204, "\u0110\u1ED5i K\u1EB9o", CANDY, "K\u1EB9o"], medal: [140, 203, "\u0110\u1ED5i medal", MEDAL, "Hu\xE2n Ch\u01B0\u01A1ng"], doll: [250, 202, "\u0110\u1ED5i Doll", DOLL, "B\xFAp b\xEA"], stamp: [130, 201, "\u0110\u1ED5i Stamp", STAMP, "Tem"], pumpkin: [160, 200, "\u0110\u1ED5i B\xED Ng\xF4", PUMPKIN, "B\xED Ng\xF4"], gold: [150, 199, "\u0110\u1ED5i Ch\xECa Kho\xE1 V\xE0ng", GOLD_KEY, "Ch\xECa Kho\xE1 V\xE0ng"] };
+            var COST = [["candy", 15], ["candy", 25], ["candy", 35], ["candy", 50], ["pumpkin", 20], ["gold", 5], ["gold", 10], ["gold", 15]];
+            var rowsOf = { candy: [], medal: [], doll: [], stamp: [], pumpkin: [], gold: [] };
+            for (var _i17 = 0, _arr6 = ["medal", "doll", "stamp"]; _i17 < _arr6.length; _i17++) {
+              var _g2 = _arr6[_i17];
+              var _iterator70 = _createForOfIteratorHelper(HUN_EXCH[_g2]), _step70;
+              try {
+                for (_iterator70.s(); !(_step70 = _iterator70.n()).done; ) {
+                  var _step70$value = _slicedToArray(_step70.value, 2), n = _step70$value[0], hid = _step70$value[1];
+                  if (Config.soulItemOfHero[hid]) rowsOf[_g2].push([n, hid, 999]);
+                }
+              } catch (err) {
+                _iterator70.e(err);
+              } finally {
+                _iterator70.f();
+              }
+            }
+            var _iterator71 = _createForOfIteratorHelper(Config.raw.hero), _step71;
             try {
-              for (_iterator69.s(); !(_step69 = _iterator69.n()).done; ) {
-                var h = _step69.value;
-                if (!Config.soulItemOfHero[h.id]) continue;
-                var _COST$rarityOf = _slicedToArray(COST[rarityOf(h)], 2), _g2 = _COST$rarityOf[0], _n0 = _COST$rarityOf[1];
-                rowsOf[_g2].push([_n0, h.id, 999]);
+              for (_iterator71.s(); !(_step71 = _iterator71.n()).done; ) {
+                var h = _step71.value;
+                if (!Config.soulItemOfHero[h.id] || inHun[h.id]) continue;
+                var _COST$rarityOf = _slicedToArray(COST[rarityOf(h)], 2), _g5 = _COST$rarityOf[0], _n1 = _COST$rarityOf[1];
+                rowsOf[_g5].push([_n1, h.id, 999]);
               }
             } catch (err) {
-              _iterator69.e(err);
+              _iterator71.e(err);
             } finally {
-              _iterator69.f();
+              _iterator71.f();
             }
-            for (var g in GROUPS) {
-              var _GROUPS$g = _slicedToArray(GROUPS[g], 4), kind = _GROUPS$g[0], title = _GROUPS$g[1], itemId = _GROUPS$g[2], itemName = _GROUPS$g[3];
-              rowsOf[g].sort(function(a, b) {
+            for (var _i18 = 0, _arr7 = ["candy", "pumpkin", "gold"]; _i18 < _arr7.length; _i18++) {
+              var _g3 = _arr7[_i18];
+              rowsOf[_g3].sort(function(a, b) {
                 return a[0] - b[0] || a[1] - b[1];
               });
-              heroExch(kind, title, itemId, itemName, rowsOf[g]);
+            }
+            var _loop6 = function _loop62() {
+              var _GROUPS$_g = _slicedToArray(GROUPS[_g4], 5), kind = _GROUPS$_g[0], sort0 = _GROUPS$_g[1], title = _GROUPS$_g[2], itemId = _GROUPS$_g[3], itemName = _GROUPS$_g[4];
+              var hunG = !!HUN_EXCH[_g4];
+              rowsOf[_g4].forEach(function(_ref98, i2) {
+                var _ref99 = _slicedToArray(_ref98, 3), n2 = _ref99[0], hid2 = _ref99[1], times = _ref99[2];
+                var souls = hunG ? [[A.ITEM, soul(hid2), 50]] : heroSouls(hid2);
+                add(kind, sort0 - i2, T.ITEM_EXCHANGE, title, "\u0110\u1ED5i " + n2 + " " + itemName + " l\u1EA5y " + souls[0][2] + " h\u1ED3n " + hn(hid2) + " (kh\xF4ng gi\u1EDBi h\u1EA1n s\u1ED1 l\u1EA7n)<>\u0110\u1ED5i " + (i2 + 1), times + ";0;" + rw([[A.ITEM, itemId, n2]]), souls);
+              });
+            };
+            for (var _g4 in GROUPS) {
+              _loop6();
             }
             require_dailygift()._gold().slice().sort(function(a, b) {
               return a - b;
-            }).forEach(function(hid, i2) {
-              add(110, 300 - 2 * i2, T.ITEM_EXCHANGE, "\u0110\u1ED5i H\u1ED3n Ch\xECa Kh\xF3a V\xE0ng", "\u0110\u1ED5i 1.000 kim c\u01B0\u01A1ng l\u1EA5y " + hn(hid) + "<>Kim c\u01B0\u01A1ng", "999;0;" + rw([[A.STONE, 0, 1e3]]), heroSouls(hid));
-              add(110, 299 - 2 * i2, T.ITEM_EXCHANGE, "\u0110\u1ED5i H\u1ED3n Ch\xECa Kh\xF3a V\xE0ng", "\u0110\u1ED5i 500.000 v\xE0ng l\u1EA5y " + hn(hid) + "<>V\xE0ng", "999;0;" + rw([[A.GOLD, 0, 5e5]]), heroSouls(hid));
+            }).forEach(function(hid2, i2) {
+              add(110, 300 - 2 * i2, T.ITEM_EXCHANGE, "\u0110\u1ED5i H\u1ED3n Ch\xECa Kh\xF3a V\xE0ng", "\u0110\u1ED5i 1.000 kim c\u01B0\u01A1ng l\u1EA5y " + hn(hid2) + "<>Kim c\u01B0\u01A1ng", "999;0;" + rw([[A.STONE, 0, 1e3]]), heroSouls(hid2));
+              add(110, 299 - 2 * i2, T.ITEM_EXCHANGE, "\u0110\u1ED5i H\u1ED3n Ch\xECa Kh\xF3a V\xE0ng", "\u0110\u1ED5i 500.000 v\xE0ng l\u1EA5y " + hn(hid2) + "<>V\xE0ng", "999;0;" + rw([[A.GOLD, 0, 5e5]]), heroSouls(hid2));
             });
             add(160, 1, T.ITEM_EXCHANGE, "\u0110\u1ED5i B\xED Ng\xF4", "\u0110\u1ED5i 10 B\xED Ng\xF4 l\u1EA5y 200.000 v\xE0ng<>Th\xEAm", "10;0;" + rw([[A.ITEM, PUMPKIN, 10]]), [[A.GOLD, 0, 2e5]]);
             add(150, 1, T.ITEM_EXCHANGE, "\u0110\u1ED5i Ch\xECa Kho\xE1 V\xE0ng", "\u0110\u1ED5i 3 Ch\xECa Kho\xE1 B\u1EA1c l\u1EA5y 1 Ch\xECa Kho\xE1 V\xE0ng<>Th\xEAm", "999;0;" + rw([[A.ITEM, SILVER_KEY, 3]]), [[A.ITEM, GOLD_KEY, 1]]);
             add(150, 2, T.ITEM_EXCHANGE, "\u0110\u1ED5i Ch\xECa Kho\xE1 V\xE0ng", "\u0110\u1ED5i 100 T\xE1o (\u0110\u1EA5u Tr\u01B0\u1EDDng Gi\u1EDBi H\u1EA1n) l\u1EA5y 1 Ch\xECa Kho\xE1 V\xE0ng<>Th\xEAm", "999;0;" + rw([[A.ITEM, 10150, 100]]), [[A.ITEM, GOLD_KEY, 1]]);
-            add(130, 1, T.ITEM_EXCHANGE, "\u0110\u1ED5i Tem", "\u0110\u1ED5i 10 Tem l\u1EA5y 10 h\u1ED3n Sasuke<>Th\xEAm", "5;0;" + rw([[A.ITEM, STAMP, 10]]), heroSouls(10030));
+            add(120, 1, T.ITEM_EXCHANGE, "\u0110\u1ED5i K\u1EB9o", "\u0110\u1ED5i 10 K\u1EB9o l\u1EA5y 20 Tem<>Th\xEAm", "999;0;" + rw([[A.ITEM, CANDY, 10]]), [[A.ITEM, STAMP, 20]]);
             add(120, 1, T.ITEM_EXCHANGE, "\u0110\u1ED5i K\u1EB9o", "\u0110\u1ED5i 30 K\u1EB9o l\u1EA5y 5 V\xE9 C\xE0n Qu\xE9t<>Th\xEAm", "10;0;" + rw([[A.ITEM, CANDY, 30]]), [[A.ITEM, 40010, 5]]);
             var BONE = 60040;
             add(170, 1, T.ITEM_EXCHANGE, "Item Exchange", "\u0110\u1ED5i 100 kim c\u01B0\u01A1ng l\u1EA5y 1 X\u01B0\u01A1ng Th\u1EA7n (+1000 exp v\u0129 th\xFA)<>X\u01B0\u01A1ng Th\u1EA7n", "999;0;" + rw([[A.STONE, 0, 100]]), [[A.ITEM, BONE, 1]]);
@@ -16983,10 +17018,10 @@ var __nrs = (function() {
           }
           function takeNeeds(p, needs) {
             var a = p.attr;
-            var _iterator70 = _createForOfIteratorHelper(needs), _step70;
+            var _iterator72 = _createForOfIteratorHelper(needs), _step72;
             try {
-              for (_iterator70.s(); !(_step70 = _iterator70.n()).done; ) {
-                var n = _step70.value;
+              for (_iterator72.s(); !(_step72 = _iterator72.n()).done; ) {
+                var n = _step72.value;
                 if (n.type === A.ITEM && (p.items[n.item_id] || 0) < n.amount) return "Kh\xF4ng \u0111\u1EE7 v\u1EADt ph\u1EA9m";
                 if (n.type === A.EQUIP && (p.equips[n.item_id] || 0) < n.amount) return "Kh\xF4ng \u0111\u1EE7 nh\u1EABn thu\u1EADt";
                 if (n.type === A.GOLD && a.gold < n.amount) return "Kh\xF4ng \u0111\u1EE7 v\xE0ng";
@@ -16994,39 +17029,39 @@ var __nrs = (function() {
                 if (n.type === A.SP && a.sp < n.amount) return "Kh\xF4ng \u0111\u1EE7 th\u1EC3 l\u1EF1c";
               }
             } catch (err) {
-              _iterator70.e(err);
+              _iterator72.e(err);
             } finally {
-              _iterator70.f();
+              _iterator72.f();
             }
             var pushes = [];
-            var _iterator71 = _createForOfIteratorHelper(needs), _step71;
+            var _iterator73 = _createForOfIteratorHelper(needs), _step73;
             try {
-              for (_iterator71.s(); !(_step71 = _iterator71.n()).done; ) {
-                var _n1 = _step71.value;
-                if (_n1.type === A.ITEM) {
-                  p.items[_n1.item_id] -= _n1.amount;
-                  pushes.push(["Item", { item: { item_id: _n1.item_id, amount: p.items[_n1.item_id] } }]);
-                } else if (_n1.type === A.EQUIP) {
-                  p.equips[_n1.item_id] -= _n1.amount;
-                  pushes.push(["Equip", { equip: { equip_id: _n1.item_id, amount: p.equips[_n1.item_id] } }]);
-                } else if (_n1.type === A.GOLD) a.gold -= _n1.amount;
-                else if (_n1.type === A.STONE) a.stone -= _n1.amount;
-                else if (_n1.type === A.SP) a.sp -= _n1.amount;
+              for (_iterator73.s(); !(_step73 = _iterator73.n()).done; ) {
+                var _n10 = _step73.value;
+                if (_n10.type === A.ITEM) {
+                  p.items[_n10.item_id] -= _n10.amount;
+                  pushes.push(["Item", { item: { item_id: _n10.item_id, amount: p.items[_n10.item_id] } }]);
+                } else if (_n10.type === A.EQUIP) {
+                  p.equips[_n10.item_id] -= _n10.amount;
+                  pushes.push(["Equip", { equip: { equip_id: _n10.item_id, amount: p.equips[_n10.item_id] } }]);
+                } else if (_n10.type === A.GOLD) a.gold -= _n10.amount;
+                else if (_n10.type === A.STONE) a.stone -= _n10.amount;
+                else if (_n10.type === A.SP) a.sp -= _n10.amount;
               }
             } catch (err) {
-              _iterator71.e(err);
+              _iterator73.e(err);
             } finally {
-              _iterator71.f();
+              _iterator73.f();
             }
             return pushes;
           }
           function openBox(p, boxId) {
             var rows = Config.boxDrop[boxId] || [];
             var pushes = [];
-            var _iterator72 = _createForOfIteratorHelper(rows), _step72;
+            var _iterator74 = _createForOfIteratorHelper(rows), _step74;
             try {
-              for (_iterator72.s(); !(_step72 = _iterator72.n()).done; ) {
-                var r = _step72.value;
+              for (_iterator74.s(); !(_step74 = _iterator74.n()).done; ) {
+                var r = _step74.value;
                 var type = r.type, itemId = r.item_id, amount = r.amount;
                 if (type === 3) {
                   if (!p.heroes[itemId]) {
@@ -17044,9 +17079,9 @@ var __nrs = (function() {
                 if (push) pushes.push(push);
               }
             } catch (err) {
-              _iterator72.e(err);
+              _iterator74.e(err);
             } finally {
-              _iterator72.f();
+              _iterator74.f();
             }
             pushes.push(game.attrPush(p));
             store.save();
@@ -17056,16 +17091,16 @@ var __nrs = (function() {
           H.GetAllEvents = function(s) {
             touchLogin(s.player);
             var events = {};
-            var _iterator73 = _createForOfIteratorHelper(allEvents()), _step73;
+            var _iterator75 = _createForOfIteratorHelper(allEvents()), _step75;
             try {
-              for (_iterator73.s(); !(_step73 = _iterator73.n()).done; ) {
-                var act = _step73.value;
+              for (_iterator75.s(); !(_step75 = _iterator75.n()).done; ) {
+                var act = _step75.value;
                 (events[act.kind] = events[act.kind] || []).push(act);
               }
             } catch (err) {
-              _iterator73.e(err);
+              _iterator75.e(err);
             } finally {
-              _iterator73.f();
+              _iterator75.f();
             }
             return { events: events, process_list: processList(s.player), exchange_max_quantity: 100 };
           };
@@ -17181,8 +17216,8 @@ var __nrs = (function() {
             var e = ev(p);
             var dailyCount = Object.assign({}, p.daily, game.cardInfo(p));
             if (p.attr.had_recharge_gift) dailyCount.FIRST_RECHARGE = 1;
-            for (var _i28 = 0, _arr6 = [5, 9, 11, 13]; _i28 < _arr6.length; _i28++) {
-              var v = _arr6[_i28];
+            for (var _i30 = 0, _arr8 = [5, 9, 11, 13]; _i30 < _arr8.length; _i30++) {
+              var v = _arr8[_i30];
               if (e.vipGift[v]) dailyCount["VIP_GIFTBAG_" + v] = 1;
             }
             return { dailyCount: dailyCount };
@@ -17204,8 +17239,8 @@ var __nrs = (function() {
             var rewards = [];
             if (row.exp) rewards.push({ type: 10, item_id: 0, amount: row.exp });
             if (row.sp) rewards.push({ type: A.SP, item_id: 0, amount: row.sp });
-            for (var _i29 = 0, _arr7 = [1, 2]; _i29 < _arr7.length; _i29++) {
-              var k = _arr7[_i29];
+            for (var _i31 = 0, _arr9 = [1, 2]; _i31 < _arr9.length; _i31++) {
+              var k = _arr9[_i31];
               if (row["item_id_" + k]) rewards.push({ type: A.ITEM, item_id: row["item_id_" + k], amount: row["item_amount_" + k] || 1 });
             }
             return { data: {}, pushes: game.grantAll(p, rewards) };
@@ -18011,18 +18046,18 @@ var __nrs = (function() {
                 i32(0);
                 i32(0);
                 b.push(u.skills.length);
-                var _iterator74 = _createForOfIteratorHelper(u.skills), _step74;
+                var _iterator76 = _createForOfIteratorHelper(u.skills), _step76;
                 try {
-                  for (_iterator74.s(); !(_step74 = _iterator74.n()).done; ) {
-                    var _step74$value = _slicedToArray(_step74.value, 2), sid = _step74$value[0], lv = _step74$value[1];
+                  for (_iterator76.s(); !(_step76 = _iterator76.n()).done; ) {
+                    var _step76$value = _slicedToArray(_step76.value, 2), sid = _step76$value[0], lv = _step76$value[1];
                     i32(sid);
                     i32(lv);
                     i32(0);
                   }
                 } catch (err) {
-                  _iterator74.e(err);
+                  _iterator76.e(err);
                 } finally {
-                  _iterator74.f();
+                  _iterator76.f();
                 }
                 b.push(u.awake);
               });
@@ -18565,8 +18600,8 @@ var __nrs = (function() {
           }
           function heroRec(h) {
             var r = game.heroRecord(h);
-            if (h.statMul) for (var _i30 = 0, _arr8 = ["atk", "def", "hp", "mp", "mp_def"]; _i30 < _arr8.length; _i30++) {
-              var k = _arr8[_i30];
+            if (h.statMul) for (var _i32 = 0, _arr0 = ["atk", "def", "hp", "mp", "mp_def"]; _i32 < _arr0.length; _i32++) {
+              var k = _arr0[_i32];
               r[k] = Math.max(1, Math.round((r[k] || 0) * h.statMul));
             }
             return r;
@@ -18677,26 +18712,26 @@ var __nrs = (function() {
             var p = s.player, c = cache(), list = ranking();
             var st = stateOf(p), my = list.indexOf("p:" + p.player.id) + 1;
             var picks = [];
-            for (var _i31 = 0, _arr9 = [1, 3, 6, 10, 15, 21]; _i31 < _arr9.length; _i31++) {
-              var d = _arr9[_i31];
+            for (var _i33 = 0, _arr1 = [1, 3, 6, 10, 15, 21]; _i33 < _arr1.length; _i33++) {
+              var d = _arr1[_i33];
               var r = my - d;
               if (r >= 1 && picks.length < 3) picks.push(r);
             }
             for (var _r11 = my + 1; picks.length < 3 && _r11 <= list.length; _r11++) picks.push(_r11);
             var fighters = [];
-            var _iterator75 = _createForOfIteratorHelper(picks.sort(function(a, b) {
+            var _iterator77 = _createForOfIteratorHelper(picks.sort(function(a, b) {
               return a - b;
-            })), _step75;
+            })), _step77;
             try {
-              for (_iterator75.s(); !(_step75 = _iterator75.n()).done; ) {
-                var _r12 = _step75.value;
+              for (_iterator77.s(); !(_step77 = _iterator77.n()).done; ) {
+                var _r12 = _step77.value;
                 var rec = foeRecord(p, list[_r12 - 1], _r12);
                 if (rec) fighters.push(rec);
               }
             } catch (err) {
-              _iterator75.e(err);
+              _iterator77.e(err);
             } finally {
-              _iterator75.f();
+              _iterator77.f();
             }
             return { day: dayStr(now()), revision: c.revision, fighters: fighters };
           };
@@ -18711,17 +18746,17 @@ var __nrs = (function() {
             });
             if (!ids.length) return { error: "\u0110\u1ED9i h\xECnh tr\u1ED1ng" };
             if (ids.length > 5) return { error: "T\u1ED1i \u0111a 5 t\u01B0\u1EDBng" };
-            var _iterator76 = _createForOfIteratorHelper(ids), _step76;
+            var _iterator78 = _createForOfIteratorHelper(ids), _step78;
             try {
-              for (_iterator76.s(); !(_step76 = _iterator76.n()).done; ) {
-                var id = _step76.value;
+              for (_iterator78.s(); !(_step78 = _iterator78.n()).done; ) {
+                var id = _step78.value;
                 if (!p.heroes[id]) return { error: "B\u1EA1n ch\u01B0a c\xF3 t\u01B0\u1EDBng " + id };
                 if (!c.roster.includes(id)) return { error: "T\u01B0\u1EDBng " + id + " \u0111ang b\u1ECB c\u1EA5m" };
               }
             } catch (err) {
-              _iterator76.e(err);
+              _iterator78.e(err);
             } finally {
-              _iterator76.f();
+              _iterator78.f();
             }
             p.limited[side] = ids;
             store.save();
@@ -18951,16 +18986,16 @@ var __nrs = (function() {
             store.db.lanterns = (store.db.lanterns || []).slice(-20);
             store.db.lanterns.push(lantern);
             store.save();
-            var _iterator77 = _createForOfIteratorHelper(require_entry().sessions || []), _step77;
+            var _iterator79 = _createForOfIteratorHelper(require_entry().sessions || []), _step79;
             try {
-              for (_iterator77.s(); !(_step77 = _iterator77.n()).done; ) {
-                var o = _step77.value;
+              for (_iterator79.s(); !(_step79 = _iterator79.n()).done; ) {
+                var o = _step79.value;
                 o.push("Lantern", { lantern: lantern });
               }
             } catch (err) {
-              _iterator77.e(err);
+              _iterator79.e(err);
             } finally {
-              _iterator77.f();
+              _iterator79.f();
             }
             return {};
           };
@@ -19018,10 +19053,10 @@ var __nrs = (function() {
               return a.add_exp - b.add_exp;
             });
             var plan = [];
-            var _iterator78 = _createForOfIteratorHelper(books), _step78;
+            var _iterator80 = _createForOfIteratorHelper(books), _step80;
             try {
-              for (_iterator78.s(); !(_step78 = _iterator78.n()).done; ) {
-                var _it = _step78.value;
+              for (_iterator80.s(); !(_step80 = _iterator80.n()).done; ) {
+                var _it = _step80.value;
                 if (need <= 0) break;
                 var _use = Math.min(p.items[_it.id] || 0, Math.ceil(need / _it.add_exp));
                 if (!_use) continue;
@@ -19029,15 +19064,15 @@ var __nrs = (function() {
                 need -= _it.add_exp * _use;
               }
             } catch (err) {
-              _iterator78.e(err);
+              _iterator80.e(err);
             } finally {
-              _iterator78.f();
+              _iterator80.f();
             }
             if (need > 0) return { error: "not enough exp books" };
             var pushes = [];
             var gain = 0;
-            for (var _i32 = 0, _plan = plan; _i32 < _plan.length; _i32++) {
-              var _plan$_i = _plan[_i32], it = _plan$_i.it, use = _plan$_i.use;
+            for (var _i34 = 0, _plan = plan; _i34 < _plan.length; _i34++) {
+              var _plan$_i = _plan[_i34], it = _plan$_i.it, use = _plan$_i.use;
               p.items[it.id] -= use;
               gain += it.add_exp * use;
               pushes.push(["Item", { item: { item_id: it.id, amount: p.items[it.id] || 0 } }]);
@@ -19139,91 +19174,91 @@ var __nrs = (function() {
             return p.quest;
           }
           var NINJA_NPC = {};
-          var _iterator79 = _createForOfIteratorHelper(Config.raw.ninja_npc || []), _step79;
-          try {
-            for (_iterator79.s(); !(_step79 = _iterator79.n()).done; ) {
-              var r = _step79.value;
-              (NINJA_NPC[r.wave] = NINJA_NPC[r.wave] || {})[r.difficult] = r;
-            }
-          } catch (err) {
-            _iterator79.e(err);
-          } finally {
-            _iterator79.f();
-          }
-          var CHAPTER_BOX = {};
-          var _iterator80 = _createForOfIteratorHelper(Config.raw.chapter_box || []), _step80;
-          try {
-            for (_iterator80.s(); !(_step80 = _iterator80.n()).done; ) {
-              var _r13 = _step80.value;
-              if (_r13.box_id) (CHAPTER_BOX[_r13.chapter_id] = CHAPTER_BOX[_r13.chapter_id] || []).push(_r13);
-            }
-          } catch (err) {
-            _iterator80.e(err);
-          } finally {
-            _iterator80.f();
-          }
-          var TASK = {};
-          var _iterator81 = _createForOfIteratorHelper(Config.raw.task || []), _step81;
+          var _iterator81 = _createForOfIteratorHelper(Config.raw.ninja_npc || []), _step81;
           try {
             for (_iterator81.s(); !(_step81 = _iterator81.n()).done; ) {
-              var _r14 = _step81.value;
-              TASK[_r14.id] = _r14;
+              var r = _step81.value;
+              (NINJA_NPC[r.wave] = NINJA_NPC[r.wave] || {})[r.difficult] = r;
             }
           } catch (err) {
             _iterator81.e(err);
           } finally {
             _iterator81.f();
           }
-          var TASK_POOL = (Config.raw.task || []).filter(function(t) {
-            return t.weight > 0;
-          });
-          var DAILY_TASK = {};
-          var _iterator82 = _createForOfIteratorHelper(Config.raw.daily_task || []), _step82;
+          var CHAPTER_BOX = {};
+          var _iterator82 = _createForOfIteratorHelper(Config.raw.chapter_box || []), _step82;
           try {
             for (_iterator82.s(); !(_step82 = _iterator82.n()).done; ) {
-              var _r15 = _step82.value;
-              DAILY_TASK[_r15.task_type] = _r15;
+              var _r13 = _step82.value;
+              if (_r13.box_id) (CHAPTER_BOX[_r13.chapter_id] = CHAPTER_BOX[_r13.chapter_id] || []).push(_r13);
             }
           } catch (err) {
             _iterator82.e(err);
           } finally {
             _iterator82.f();
           }
-          var ACHIEVEMENT = {};
-          var _iterator83 = _createForOfIteratorHelper(Config.raw.achievement || []), _step83;
+          var TASK = {};
+          var _iterator83 = _createForOfIteratorHelper(Config.raw.task || []), _step83;
           try {
             for (_iterator83.s(); !(_step83 = _iterator83.n()).done; ) {
-              var _r16 = _step83.value;
-              ACHIEVEMENT[_r16.id] = _r16;
+              var _r14 = _step83.value;
+              TASK[_r14.id] = _r14;
             }
           } catch (err) {
             _iterator83.e(err);
           } finally {
             _iterator83.f();
           }
-          var SCHOOL = {};
-          var _iterator84 = _createForOfIteratorHelper(Config.raw.school || []), _step84;
+          var TASK_POOL = (Config.raw.task || []).filter(function(t) {
+            return t.weight > 0;
+          });
+          var DAILY_TASK = {};
+          var _iterator84 = _createForOfIteratorHelper(Config.raw.daily_task || []), _step84;
           try {
             for (_iterator84.s(); !(_step84 = _iterator84.n()).done; ) {
-              var _r17 = _step84.value;
-              SCHOOL[_r17.id] = _r17;
+              var _r15 = _step84.value;
+              DAILY_TASK[_r15.task_type] = _r15;
             }
           } catch (err) {
             _iterator84.e(err);
           } finally {
             _iterator84.f();
           }
-          var EQUIP_LEVEL = {};
-          var _iterator85 = _createForOfIteratorHelper(Config.raw.equip_level || []), _step85;
+          var ACHIEVEMENT = {};
+          var _iterator85 = _createForOfIteratorHelper(Config.raw.achievement || []), _step85;
           try {
             for (_iterator85.s(); !(_step85 = _iterator85.n()).done; ) {
-              var _r18 = _step85.value;
-              (EQUIP_LEVEL[_r18.lv] = EQUIP_LEVEL[_r18.lv] || {})[_r18.quality] = _r18;
+              var _r16 = _step85.value;
+              ACHIEVEMENT[_r16.id] = _r16;
             }
           } catch (err) {
             _iterator85.e(err);
           } finally {
             _iterator85.f();
+          }
+          var SCHOOL = {};
+          var _iterator86 = _createForOfIteratorHelper(Config.raw.school || []), _step86;
+          try {
+            for (_iterator86.s(); !(_step86 = _iterator86.n()).done; ) {
+              var _r17 = _step86.value;
+              SCHOOL[_r17.id] = _r17;
+            }
+          } catch (err) {
+            _iterator86.e(err);
+          } finally {
+            _iterator86.f();
+          }
+          var EQUIP_LEVEL = {};
+          var _iterator87 = _createForOfIteratorHelper(Config.raw.equip_level || []), _step87;
+          try {
+            for (_iterator87.s(); !(_step87 = _iterator87.n()).done; ) {
+              var _r18 = _step87.value;
+              (EQUIP_LEVEL[_r18.lv] = EQUIP_LEVEL[_r18.lv] || {})[_r18.quality] = _r18;
+            }
+          } catch (err) {
+            _iterator87.e(err);
+          } finally {
+            _iterator87.f();
           }
           var NINJA_WAVES = 15;
           var NINJA_CHAPTER_BASE = 6e4;
@@ -19243,10 +19278,10 @@ var __nrs = (function() {
           }
           function grantDrops(p, drops) {
             var pushes = [];
-            var _iterator86 = _createForOfIteratorHelper(drops), _step86;
+            var _iterator88 = _createForOfIteratorHelper(drops), _step88;
             try {
-              for (_iterator86.s(); !(_step86 = _iterator86.n()).done; ) {
-                var d = _step86.value;
+              for (_iterator88.s(); !(_step88 = _iterator88.n()).done; ) {
+                var d = _step88.value;
                 if (d.type === 3) {
                   if (Config.hero[d.item_id] && !p.heroes[d.item_id]) {
                     game.newHero(p, d.item_id);
@@ -19264,18 +19299,18 @@ var __nrs = (function() {
                 if (push) pushes.push(push);
               }
             } catch (err) {
-              _iterator86.e(err);
+              _iterator88.e(err);
             } finally {
-              _iterator86.f();
+              _iterator88.f();
             }
             return pushes;
           }
           function grantTaskRewards(p, rewards) {
             var pushes = [];
-            var _iterator87 = _createForOfIteratorHelper(rewards), _step87;
+            var _iterator89 = _createForOfIteratorHelper(rewards), _step89;
             try {
-              for (_iterator87.s(); !(_step87 = _iterator87.n()).done; ) {
-                var r2 = _step87.value;
+              for (_iterator89.s(); !(_step89 = _iterator89.n()).done; ) {
+                var r2 = _step89.value;
                 if (!r2.item_type || !r2.amount) continue;
                 if (r2.item_type === 10) {
                   p.attr.vip_exp += r2.amount;
@@ -19291,27 +19326,27 @@ var __nrs = (function() {
                 if (push) pushes.push(push);
               }
             } catch (err) {
-              _iterator87.e(err);
+              _iterator89.e(err);
             } finally {
-              _iterator87.f();
+              _iterator89.f();
             }
             return pushes;
           }
           function rollChapterBoxes(chapterId) {
             var out = [];
-            var _iterator88 = _createForOfIteratorHelper(CHAPTER_BOX[chapterId] || []), _step88;
+            var _iterator90 = _createForOfIteratorHelper(CHAPTER_BOX[chapterId] || []), _step90;
             try {
-              for (_iterator88.s(); !(_step88 = _iterator88.n()).done; ) {
-                var cb = _step88.value;
+              for (_iterator90.s(); !(_step90 = _iterator90.n()).done; ) {
+                var cb = _step90.value;
                 var rows = Config.boxDrop[cb.box_id];
                 if (!rows || !rows.length) continue;
                 var r2 = game.pickWeighted(rows);
                 out.push({ type: r2.type, item_id: r2.item_id, amount: r2.amount, box_id: cb.box_id });
               }
             } catch (err) {
-              _iterator88.e(err);
+              _iterator90.e(err);
             } finally {
-              _iterator88.f();
+              _iterator90.f();
             }
             return out;
           }
@@ -19326,16 +19361,16 @@ var __nrs = (function() {
             return out;
           }
           function pushHeroes(p, heroIds, pushes) {
-            var _iterator89 = _createForOfIteratorHelper(heroIds), _step89;
+            var _iterator91 = _createForOfIteratorHelper(heroIds), _step91;
             try {
-              for (_iterator89.s(); !(_step89 = _iterator89.n()).done; ) {
-                var hid = _step89.value;
+              for (_iterator91.s(); !(_step91 = _iterator91.n()).done; ) {
+                var hid = _step91.value;
                 if (p.heroes[hid]) pushes.push(["Hero", { hero: game.heroRecord(p.heroes[hid]) }]);
               }
             } catch (err) {
-              _iterator89.e(err);
+              _iterator91.e(err);
             } finally {
-              _iterator89.f();
+              _iterator91.f();
             }
           }
           var CHOICE_HEROES = null;
@@ -19542,16 +19577,16 @@ var __nrs = (function() {
             game.addTeamExp(p, cfg.team_exp);
             var ch = Config.chapter[cfg.chapter_id];
             if (ch && ch.hero_exp) {
-              var _iterator90 = _createForOfIteratorHelper(heroIds || []), _step90;
+              var _iterator92 = _createForOfIteratorHelper(heroIds || []), _step92;
               try {
-                for (_iterator90.s(); !(_step90 = _iterator90.n()).done; ) {
-                  var hid = _step90.value;
+                for (_iterator92.s(); !(_step92 = _iterator92.n()).done; ) {
+                  var hid = _step92.value;
                   if (p.heroes[hid]) game.addHeroExp(p.heroes[hid], ch.hero_exp);
                 }
               } catch (err) {
-                _iterator90.e(err);
+                _iterator92.e(err);
               } finally {
-                _iterator90.f();
+                _iterator92.f();
               }
             }
             pushHeroes(p, heroIds || [], pushes);
@@ -19667,8 +19702,8 @@ var __nrs = (function() {
           };
           function dailyRewards(cfg) {
             var out = [];
-            for (var _i33 = 0, _arr0 = [1, 2, 3]; _i33 < _arr0.length; _i33++) {
-              var i = _arr0[_i33];
+            for (var _i35 = 0, _arr10 = [1, 2, 3]; _i35 < _arr10.length; _i35++) {
+              var i = _arr10[_i35];
               var type = cfg["award_type_" + i];
               if (type > 0) out.push({ item_type: type, item_id: cfg["award_id_" + i], amount: cfg["award_amount_" + i] });
             }
@@ -19776,10 +19811,10 @@ var __nrs = (function() {
           };
           function mergePushes(list) {
             var out = [], lastIdx = {};
-            var _iterator91 = _createForOfIteratorHelper(list), _step91;
+            var _iterator93 = _createForOfIteratorHelper(list), _step93;
             try {
-              for (_iterator91.s(); !(_step91 = _iterator91.n()).done; ) {
-                var pu = _step91.value;
+              for (_iterator93.s(); !(_step93 = _iterator93.n()).done; ) {
+                var pu = _step93.value;
                 var k = pu[0];
                 if (k === "PlayerAttr" || k === "SpInfo") {
                   if (lastIdx[k] !== void 0) out[lastIdx[k]] = null;
@@ -19788,9 +19823,9 @@ var __nrs = (function() {
                 out.push(pu);
               }
             } catch (err) {
-              _iterator91.e(err);
+              _iterator93.e(err);
             } finally {
-              _iterator91.f();
+              _iterator93.f();
             }
             return out.filter(Boolean);
           }
@@ -19817,10 +19852,10 @@ var __nrs = (function() {
           H.QuickDailyTaskAward = function(s, _ref206) {
             var _ref207 = _slicedToArray(_ref206, 1), types = _ref207[0];
             var ids = [], pushes = [];
-            var _iterator92 = _createForOfIteratorHelper(String(types || "").split(",").map(Number).filter(Boolean)), _step92;
+            var _iterator94 = _createForOfIteratorHelper(String(types || "").split(",").map(Number).filter(Boolean)), _step94;
             try {
-              for (_iterator92.s(); !(_step92 = _iterator92.n()).done; ) {
-                var t = _step92.value;
+              for (_iterator94.s(); !(_step94 = _iterator94.n()).done; ) {
+                var t = _step94.value;
                 var r2 = H.DailyTaskAward(s, [t]);
                 if (r2 && !r2.error) {
                   ids.push(t);
@@ -19828,9 +19863,9 @@ var __nrs = (function() {
                 }
               }
             } catch (err) {
-              _iterator92.e(err);
+              _iterator94.e(err);
             } finally {
-              _iterator92.f();
+              _iterator94.f();
             }
             return { data: { ids: ids }, pushes: mergePushes(pushes) };
           };
@@ -19980,10 +20015,10 @@ var __nrs = (function() {
               return id !== target.id;
             });
             var mats = [];
-            var _iterator93 = _createForOfIteratorHelper(new Set(matIds)), _step93;
+            var _iterator95 = _createForOfIteratorHelper(new Set(matIds)), _step95;
             try {
-              var _loop6 = function _loop62() {
-                var id = _step93.value;
+              var _loop7 = function _loop72() {
+                var id = _step95.value;
                 var m2 = secrets.find(function(x) {
                   return x.id === id;
                 });
@@ -19991,14 +20026,14 @@ var __nrs = (function() {
                 if (m2.status === 1 || m2.hero_id) return { v: { error: "B\xED k\xEDp \u0111ang trang b\u1ECB kh\xF4ng th\u1EC3 l\xE0m nguy\xEAn li\u1EC7u" } };
                 mats.push(m2);
               }, _ret3;
-              for (_iterator93.s(); !(_step93 = _iterator93.n()).done; ) {
-                _ret3 = _loop6();
+              for (_iterator95.s(); !(_step95 = _iterator95.n()).done; ) {
+                _ret3 = _loop7();
                 if (_ret3) return _ret3.v;
               }
             } catch (err) {
-              _iterator93.e(err);
+              _iterator95.e(err);
             } finally {
-              _iterator93.f();
+              _iterator95.f();
             }
             if (!mats.length) return { error: "Ch\u01B0a ch\u1ECDn nguy\xEAn li\u1EC7u" };
             var exp = target.exp + mats.reduce(function(a, m2) {
@@ -20015,24 +20050,24 @@ var __nrs = (function() {
             target.lv = lv;
             target.exp = exp;
             var pushes = [];
-            for (var _i34 = 0, _mats = mats; _i34 < _mats.length; _i34++) {
-              var m = _mats[_i34];
+            for (var _i36 = 0, _mats = mats; _i36 < _mats.length; _i36++) {
+              var m = _mats[_i36];
               secrets.splice(secrets.indexOf(m), 1);
             }
             if (flag === "secret_delta_v1") pushes.push(["DeleteSecret", { secrets: mats.map(function(m2) {
               return m2.id;
             }) }]);
             else {
-              var _iterator94 = _createForOfIteratorHelper(mats), _step94;
+              var _iterator96 = _createForOfIteratorHelper(mats), _step96;
               try {
-                for (_iterator94.s(); !(_step94 = _iterator94.n()).done; ) {
-                  var _m = _step94.value;
+                for (_iterator96.s(); !(_step96 = _iterator96.n()).done; ) {
+                  var _m = _step96.value;
                   pushes.push(["DeleteSecret", { secret: _m.id }]);
                 }
               } catch (err) {
-                _iterator94.e(err);
+                _iterator96.e(err);
               } finally {
-                _iterator94.f();
+                _iterator96.f();
               }
             }
             pushes.push(["Secret", { secret: target }]);
@@ -20107,16 +20142,16 @@ var __nrs = (function() {
           for (var lv = 70; lv <= 230; lv += 20) BANDS.push(lv);
           function bandOf(teamLv) {
             var b = BANDS[0];
-            var _iterator95 = _createForOfIteratorHelper(BANDS), _step95;
+            var _iterator97 = _createForOfIteratorHelper(BANDS), _step97;
             try {
-              for (_iterator95.s(); !(_step95 = _iterator95.n()).done; ) {
-                var _lv = _step95.value;
+              for (_iterator97.s(); !(_step97 = _iterator97.n()).done; ) {
+                var _lv = _step97.value;
                 if (teamLv >= _lv) b = _lv;
               }
             } catch (err) {
-              _iterator95.e(err);
+              _iterator97.e(err);
             } finally {
-              _iterator95.f();
+              _iterator97.f();
             }
             return b;
           }
@@ -20228,8 +20263,8 @@ var __nrs = (function() {
               st.day = today;
               st.used = 0;
             }
-            for (var _i35 = 0, _arr1 = ["atk", "def"]; _i35 < _arr1.length; _i35++) {
-              var f = _arr1[_i35];
+            for (var _i37 = 0, _arr11 = ["atk", "def"]; _i37 < _arr11.length; _i37++) {
+              var f = _arr11[_i37];
               if (Array.isArray(st[f]) && st[f].length !== cfg.teamNum && !(cfg.key === "csArena" && f === "atk")) st[f] = null;
             }
             return st;
@@ -20287,7 +20322,7 @@ var __nrs = (function() {
             var r = { rank: st.rank, icon: p.attr.icon, win_count: st.winCount, player_lv: p.attr.team_lv, player_name: p.attr.team_name, player_id: p.player.id, fighter_id: p.player.id, fight_value: fightPower(def, cfg), server_id: 1 };
             if (cfg.cross) r.team_num = cfg.teamNum;
             for (var n = 1; n <= cfg.teamNum; n++) r["def_heros_" + n] = st.def ? defField(cfg, n, def[n - 1]) : "";
-            if (withAtk) for (var _n10 = 1; _n10 <= cfg.teamNum; _n10++) r["atk_heros_" + _n10] = st.atk && st.atk[_n10 - 1] ? st.atk[_n10 - 1].filter(function(id) {
+            if (withAtk) for (var _n11 = 1; _n11 <= cfg.teamNum; _n11++) r["atk_heros_" + _n11] = st.atk && st.atk[_n11 - 1] ? st.atk[_n11 - 1].filter(function(id) {
               return p.heroes[id];
             }).join(",") : "";
             return r;
@@ -20344,26 +20379,26 @@ var __nrs = (function() {
             var st = stateOf(p, cfg);
             var list = listFor(p, cfg);
             var picks = [];
-            for (var _i36 = 0, _arr10 = [1, 3, 6, 10, 15, 21]; _i36 < _arr10.length; _i36++) {
-              var d = _arr10[_i36];
+            for (var _i38 = 0, _arr12 = [1, 3, 6, 10, 15, 21]; _i38 < _arr12.length; _i38++) {
+              var d = _arr12[_i38];
               var r = st.rank - d;
               if (r >= 1 && picks.length < 3) picks.push(r);
             }
             for (var _r19 = st.rank + 1; picks.length < 3 && _r19 <= list.length; _r19++) picks.push(_r19);
             var out = {};
-            var _iterator96 = _createForOfIteratorHelper(picks.sort(function(a, b) {
+            var _iterator98 = _createForOfIteratorHelper(picks.sort(function(a, b) {
               return a - b;
-            })), _step96;
+            })), _step98;
             try {
-              for (_iterator96.s(); !(_step96 = _iterator96.n()).done; ) {
-                var _r20 = _step96.value;
+              for (_iterator98.s(); !(_step98 = _iterator98.n()).done; ) {
+                var _r20 = _step98.value;
                 var rec = recordOfKey(p, cfg, list[_r20 - 1]);
                 if (rec) out[_r20] = rec;
               }
             } catch (err) {
-              _iterator96.e(err);
+              _iterator98.e(err);
             } finally {
-              _iterator96.f();
+              _iterator98.f();
             }
             return out;
           }
@@ -20487,8 +20522,8 @@ var __nrs = (function() {
             var wins = [];
             var need = Math.floor(cfg.battles / 2) + 1;
             var w = 0, l = 0;
-            for (var _i37 = 0; _i37 < cfg.battles && w < need && l < need; _i37++) {
-              var win = rollWin(teamPower(atk[_i37] || []), teamPower(foe.teams[_i37] || []));
+            for (var _i39 = 0; _i39 < cfg.battles && w < need && l < need; _i39++) {
+              var win = rollWin(teamPower(atk[_i39] || []), teamPower(foe.teams[_i39] || []));
               wins.push(win ? 1 : 2);
               if (win) w++;
               else l++;
@@ -20562,8 +20597,8 @@ var __nrs = (function() {
             var st = stateOf(p, cfg);
             sessionMemo(s, cfg);
             var out = { my_info: Object.assign({ cur_rank: st.rank, lv: st.lv }, bandRange(st.lv)) };
-            for (var _i38 = 0, _BANDS = BANDS; _i38 < _BANDS.length; _i38++) {
-              var _lv2 = _BANDS[_i38];
+            for (var _i40 = 0, _BANDS = BANDS; _i40 < _BANDS.length; _i40++) {
+              var _lv2 = _BANDS[_i40];
               var list = listOf(cfg, _lv2);
               var topId = list[0];
               var top = BOTS[topId] || { icon: 10020, server_id: 1, player_name: p.attr.team_name };
@@ -20575,8 +20610,8 @@ var __nrs = (function() {
           var H = {};
           Object.defineProperty(H, "_gmSetRank", { enumerable: false, value: function value(p, rank) {
             var out = {};
-            for (var _i39 = 0, _Object$values2 = Object.values(BOARDS); _i39 < _Object$values2.length; _i39++) {
-              var cfg = _Object$values2[_i39];
+            for (var _i41 = 0, _Object$values2 = Object.values(BOARDS); _i41 < _Object$values2.length; _i41++) {
+              var cfg = _Object$values2[_i41];
               var st = stateOf(p, cfg), list = listFor(p, cfg), key = "p:" + p.player.id;
               list.splice(list.indexOf(key), 1);
               list.splice(Math.max(0, Math.min(list.length, rank - 1)), 0, key);
@@ -20684,16 +20719,16 @@ var __nrs = (function() {
               return !m2.bot;
             });
             if (!human) {
-              var _iterator97 = _createForOfIteratorHelper(room.members), _step97;
+              var _iterator99 = _createForOfIteratorHelper(room.members), _step99;
               try {
-                for (_iterator97.s(); !(_step97 = _iterator97.n()).done; ) {
-                  var m = _step97.value;
+                for (_iterator99.s(); !(_step99 = _iterator99.n()).done; ) {
+                  var m = _step99.value;
                   delete ROOM_OF[m.playerId];
                 }
               } catch (err) {
-                _iterator97.e(err);
+                _iterator99.e(err);
               } finally {
-                _iterator97.f();
+                _iterator99.f();
               }
               delete ROOMS[room.code];
               return;
@@ -20766,10 +20801,10 @@ var __nrs = (function() {
             if (room.state !== "waiting") return { error: "Ph\xF2ng \u0111\xE3 b\u1EAFt \u0111\u1EA7u" };
             if (room.members.length < 2) return { error: "C\u1EA7n \xEDt nh\u1EA5t 2 ng\u01B0\u1EDDi" };
             var humans = [];
-            var _iterator98 = _createForOfIteratorHelper(room.members), _step98;
+            var _iterator100 = _createForOfIteratorHelper(room.members), _step100;
             try {
-              for (_iterator98.s(); !(_step98 = _iterator98.n()).done; ) {
-                var m = _step98.value;
+              for (_iterator100.s(); !(_step100 = _iterator100.n()).done; ) {
+                var m = _step100.value;
                 if (!m.heroId) return { error: m.name + " ch\u01B0a ch\u1ECDn ninja" };
                 if (!m.bot) {
                   var _hp = humanOf(m.playerId);
@@ -20778,29 +20813,29 @@ var __nrs = (function() {
                 }
               }
             } catch (err) {
-              _iterator98.e(err);
+              _iterator100.e(err);
             } finally {
-              _iterator98.f();
+              _iterator100.f();
             }
             var dmg = 0;
-            var _iterator99 = _createForOfIteratorHelper(room.members), _step99;
+            var _iterator101 = _createForOfIteratorHelper(room.members), _step101;
             try {
-              for (_iterator99.s(); !(_step99 = _iterator99.n()).done; ) {
-                var _m3 = _step99.value;
+              for (_iterator101.s(); !(_step101 = _iterator101.n()).done; ) {
+                var _m3 = _step101.value;
                 var _hp2 = _m3.bot ? null : humanOf(_m3.playerId);
                 var h = _hp2 ? _hp2.heroes[_m3.heroId] : { hero_id: _m3.heroId, lv: _m3.heroLv, quality: _m3.heroQuality };
                 dmg += Math.round(heroPower(h) * 3 * (0.7 + Math.random() * 0.6));
               }
             } catch (err) {
-              _iterator99.e(err);
+              _iterator101.e(err);
             } finally {
-              _iterator99.f();
+              _iterator101.f();
             }
             room.damage = dmg;
             room.win = dmg >= bossHp(room, p);
             room.state = "done";
-            for (var _i40 = 0, _humans = humans; _i40 < _humans.length; _i40++) {
-              var hp = _humans[_i40].hp;
+            for (var _i42 = 0, _humans = humans; _i42 < _humans.length; _i42++) {
+              var hp = _humans[_i42].hp;
               var r = raidOf(hp);
               r.keys -= 1;
               if (room.win) {
@@ -20831,21 +20866,21 @@ var __nrs = (function() {
           function wheelDef() {
             var raw = { 1: [[A.GOLD, 0, 2e4, 30], [A.GOLD, 0, 5e4, 15], [A.GOLD, 0, 15e4, 4], [A.SP, 0, 10, 14], [A.ITEM, 10010, 1, 8], [A.ITEM, 10090, 1, 8], [A.PK, 0, 20, 8], [A.PK2, 0, 20, 8], [A.TEAMEXP, 0, 500, 8], [A.STONE, 0, 20, 5], [A.ITEM, 40010, 2, 6], [A.EQUIP, 20004, 1, 6]], 2: [[A.STONE, 0, 30, 25], [A.STONE, 0, 80, 12], [A.STONE, 0, 300, 3], [A.GOLD, 0, 2e5, 15], [A.SP, 0, 30, 12], [A.ITEM, 10100, 1, 8], [A.ITEM, 10130, 1, 8], [A.PK, 0, 60, 8], [A.PK2, 0, 60, 8], [A.ITEM, soul(10540), 5, 6], [A.ITEM, soul(10130), 5, 8], [A.TEAMEXP, 0, 2e3, 6]], 3: [[A.GOLD, 0, 3e4, 25], [A.STONE, 0, 15, 15], [A.SP, 0, 10, 12], [A.ITEM, 10010, 1, 10], [A.ITEM, 10090, 1, 10], [A.ITEM, 40010, 3, 8], [A.PK, 0, 25, 8], [A.PK2, 0, 25, 8], [A.EQUIP, 20003, 1, 6], [A.ITEM, soul(10370), 3, 6], [A.TEAMEXP, 0, 800, 6], [A.ITEM, 10100, 1, 6]] };
             var items = [];
-            for (var _i41 = 0, _arr11 = [1, 2, 3]; _i41 < _arr11.length; _i41++) {
-              var tab = _arr11[_i41];
+            for (var _i43 = 0, _arr13 = [1, 2, 3]; _i43 < _arr13.length; _i43++) {
+              var tab = _arr13[_i43];
               var seq = 0;
-              var _iterator100 = _createForOfIteratorHelper(raw[tab]), _step100;
+              var _iterator102 = _createForOfIteratorHelper(raw[tab]), _step102;
               try {
-                for (_iterator100.s(); !(_step100 = _iterator100.n()).done; ) {
-                  var _step100$value = _slicedToArray(_step100.value, 4), t = _step100$value[0], id = _step100$value[1], amount = _step100$value[2], weight = _step100$value[3];
+                for (_iterator102.s(); !(_step102 = _iterator102.n()).done; ) {
+                  var _step102$value = _slicedToArray(_step102.value, 4), t = _step102$value[0], id = _step102$value[1], amount = _step102$value[2], weight = _step102$value[3];
                   if (t === A.ITEM && !Config.item[id]) continue;
                   if (t === A.EQUIP && !Config.equip[id]) continue;
                   items.push({ lucky_type: tab, seq: ++seq, item_type: t, item_id: id, item_amount: amount, weight: weight });
                 }
               } catch (err) {
-                _iterator100.e(err);
+                _iterator102.e(err);
               } finally {
-                _iterator100.f();
+                _iterator102.f();
               }
             }
             return items;
@@ -20890,8 +20925,8 @@ var __nrs = (function() {
             var raw = [[A.STONE, 0, 50, 20], [A.STONE, 0, 200, 4], [A.GOLD, 0, 1e5, 18], [A.GOLD, 0, 3e5, 6], [A.SP, 0, 30, 14], [A.ITEM, 10190, 3, 14], [A.ITEM, 10190, 10, 6], [A.ITEM, 40010, 3, 10], [A.TEAMEXP, 0, 1500, 8], [A.ITEM, 10100, 1, 6], [A.ITEM, 10130, 1, 6], [A.PK, 0, 40, 8]];
             var out = [];
             var seq = 0;
-            for (var _i42 = 0, _raw = raw; _i42 < _raw.length; _i42++) {
-              var _raw$_i = _slicedToArray(_raw[_i42], 4), t = _raw$_i[0], id = _raw$_i[1], amount = _raw$_i[2], weight = _raw$_i[3];
+            for (var _i44 = 0, _raw = raw; _i44 < _raw.length; _i44++) {
+              var _raw$_i = _slicedToArray(_raw[_i44], 4), t = _raw$_i[0], id = _raw$_i[1], amount = _raw$_i[2], weight = _raw$_i[3];
               if (t === A.ITEM && !Config.item[id]) continue;
               out.push({ lucky_type: 4, seq: ++seq, item_type: t, item_id: id, item_amount: amount, weight: weight });
             }
@@ -21041,34 +21076,34 @@ var __nrs = (function() {
           var GOODS2_PRICE_FIELD = { 1: "gold", 2: "stone", 10: "arena_point", 11: "ninja_point", 12: "group_point", 13: "dark_arena_point", 14: "cs_group_point" };
           var PRICE_NAME = { gold: "v\xE0ng", stone: "kim c\u01B0\u01A1ng", arena_point: "\u0111i\u1EC3m \u0111\u1EA5u tr\u01B0\u1EDDng", ninja_point: "\u0111i\u1EC3m tranh b\xE1", group_point: "\u0111i\u1EC3m bang", dark_arena_point: "\u0111i\u1EC3m \u1EA3nh", cs_dark_arena_point: "\u0111i\u1EC3m \u1EA3nh li\xEAn server", cs_group_point: "\u0111i\u1EC3m bang li\xEAn server" };
           var shopsOfType = {};
-          var _iterator101 = _createForOfIteratorHelper(Config.raw.shop), _step101;
+          var _iterator103 = _createForOfIteratorHelper(Config.raw.shop), _step103;
           try {
-            for (_iterator101.s(); !(_step101 = _iterator101.n()).done; ) {
-              var s = _step101.value;
+            for (_iterator103.s(); !(_step103 = _iterator103.n()).done; ) {
+              var s = _step103.value;
               (shopsOfType[s.shop_type] = shopsOfType[s.shop_type] || []).push(s);
             }
           } catch (err) {
-            _iterator101.e(err);
+            _iterator103.e(err);
           } finally {
-            _iterator101.f();
+            _iterator103.f();
           }
           var dropById = {};
-          var _iterator102 = _createForOfIteratorHelper(Config.raw.box_drop), _step102;
+          var _iterator104 = _createForOfIteratorHelper(Config.raw.box_drop), _step104;
           try {
-            for (_iterator102.s(); !(_step102 = _iterator102.n()).done; ) {
-              var r = _step102.value;
+            for (_iterator104.s(); !(_step104 = _iterator104.n()).done; ) {
+              var r = _step104.value;
               dropById[r.id] = r;
             }
           } catch (err) {
-            _iterator102.e(err);
+            _iterator104.e(err);
           } finally {
-            _iterator102.f();
+            _iterator104.f();
           }
           var soulDropOfHero = {};
-          var _iterator103 = _createForOfIteratorHelper(Config.raw.box_drop), _step103;
+          var _iterator105 = _createForOfIteratorHelper(Config.raw.box_drop), _step105;
           try {
-            for (_iterator103.s(); !(_step103 = _iterator103.n()).done; ) {
-              var _r21 = _step103.value;
+            for (_iterator105.s(); !(_step105 = _iterator105.n()).done; ) {
+              var _r21 = _step105.value;
               if (_r21.type !== 6) continue;
               var it = Config.item[_r21.item_id];
               if (!it || it.item_type !== 2 || !it.merge_id) continue;
@@ -21076,9 +21111,9 @@ var __nrs = (function() {
               if (!cur || _r21.amount > cur.amount) soulDropOfHero[it.merge_id] = _r21;
             }
           } catch (err) {
-            _iterator103.e(err);
+            _iterator105.e(err);
           } finally {
-            _iterator103.f();
+            _iterator105.f();
           }
           var SOUL_HEROES = Object.keys(soulDropOfHero).map(Number).sort(function(a, b) {
             return a - b;
@@ -21090,19 +21125,19 @@ var __nrs = (function() {
             var hours = REFRESH_HOURS[shopType] || DEFAULT_HOURS;
             var dayStart = dayIndex(ts) * DAY - TZ_OFFSET;
             var best = -Infinity;
-            var _iterator104 = _createForOfIteratorHelper(hours), _step104;
+            var _iterator106 = _createForOfIteratorHelper(hours), _step106;
             try {
-              for (_iterator104.s(); !(_step104 = _iterator104.n()).done; ) {
-                var h = _step104.value;
+              for (_iterator106.s(); !(_step106 = _iterator106.n()).done; ) {
+                var h = _step106.value;
                 var _t2 = dayStart + h * 3600;
                 if (_t2 <= ts && _t2 > best) best = _t2;
                 var y = _t2 - DAY;
                 if (y <= ts && y > best) best = y;
               }
             } catch (err) {
-              _iterator104.e(err);
+              _iterator106.e(err);
             } finally {
-              _iterator104.f();
+              _iterator106.f();
             }
             return best;
           }
@@ -21128,19 +21163,19 @@ var __nrs = (function() {
           }
           function rollSlots(shopType) {
             var slots = {};
-            var _iterator105 = _createForOfIteratorHelper(shopsOfType[shopType] || []), _step105;
+            var _iterator107 = _createForOfIteratorHelper(shopsOfType[shopType] || []), _step107;
             try {
-              for (_iterator105.s(); !(_step105 = _iterator105.n()).done; ) {
-                var sh = _step105.value;
+              for (_iterator107.s(); !(_step107 = _iterator107.n()).done; ) {
+                var sh = _step107.value;
                 var rows = Config.boxDrop[sh.box_id];
                 if (!rows || !rows.length) continue;
                 var drop = game.pickWeighted(rows);
                 slots[sh.id + "_" + drop.id] = { onSell: true, discount: pickDiscount(sh.discount_info) };
               }
             } catch (err) {
-              _iterator105.e(err);
+              _iterator107.e(err);
             } finally {
-              _iterator105.f();
+              _iterator107.f();
             }
             return slots;
           }
@@ -21317,19 +21352,19 @@ var __nrs = (function() {
             var _ref249 = _slicedToArray(_ref248, 1), str = _ref249[0];
             var p = s2.player;
             var pushes = [];
-            var _iterator106 = _createForOfIteratorHelper(String(str || "").split(",")), _step106;
+            var _iterator108 = _createForOfIteratorHelper(String(str || "").split(",")), _step108;
             try {
-              for (_iterator106.s(); !(_step106 = _iterator106.n()).done; ) {
-                var idStr = _step106.value;
+              for (_iterator108.s(); !(_step108 = _iterator108.n()).done; ) {
+                var idStr = _step108.value;
                 var id = Number(idStr);
                 if (!id || !p.items[id]) continue;
                 var r2 = sellOne(p, id, p.items[id], false);
                 if (!r2.error) pushes.push(r2);
               }
             } catch (err) {
-              _iterator106.e(err);
+              _iterator108.e(err);
             } finally {
-              _iterator106.f();
+              _iterator108.f();
             }
             pushes.push(game.attrPush(p));
             store.save();
@@ -21369,27 +21404,27 @@ var __nrs = (function() {
           function cleanBuild(b) {
             var out = { s: {}, g: {}, t: {} };
             if (!b || _typeof(b) !== "object") return out;
-            for (var _i43 = 0, _arr12 = [1, 2, 3, 4, 5, 6]; _i43 < _arr12.length; _i43++) {
-              var pos = _arr12[_i43];
+            for (var _i45 = 0, _arr14 = [1, 2, 3, 4, 5, 6]; _i45 < _arr14.length; _i45++) {
+              var pos = _arr14[_i45];
               var e = Config.equip[Number((b.s || {})[pos])];
               if (e && e.type === 2 && !EXP_SCROLLS.includes(e.id) && String(e.skill_pos).split("/").includes(String(pos))) out.s[pos] = e.id;
             }
-            for (var _i44 = 0, _arr13 = [1, 2, 3]; _i44 < _arr13.length; _i44++) {
-              var _pos2 = _arr13[_i44];
+            for (var _i46 = 0, _arr15 = [1, 2, 3]; _i46 < _arr15.length; _i46++) {
+              var _pos2 = _arr15[_i46];
               var _e3 = Config.equip[Number((b.g || {})[_pos2])];
               if (_e3 && _e3.type === 3 && String(_e3.skill_pos) === String(_pos2)) out.g[_pos2] = _e3.id;
             }
-            var _iterator107 = _createForOfIteratorHelper(TOOL_TYPES), _step107;
+            var _iterator109 = _createForOfIteratorHelper(TOOL_TYPES), _step109;
             try {
-              for (_iterator107.s(); !(_step107 = _iterator107.n()).done; ) {
-                var type = _step107.value;
+              for (_iterator109.s(); !(_step109 = _iterator109.n()).done; ) {
+                var type = _step109.value;
                 var t = Config.ninja_tool && Config.ninja_tool[Number((b.t || {})[type])];
                 if (t && t.type === type) out.t[type] = t.id;
               }
             } catch (err) {
-              _iterator107.e(err);
+              _iterator109.e(err);
             } finally {
-              _iterator107.f();
+              _iterator109.f();
             }
             return out;
           }
@@ -21417,16 +21452,16 @@ var __nrs = (function() {
               var e = Config.equip[id];
               if (e && !b.g[e.skill_pos]) b.g[e.skill_pos] = id;
             });
-            var _iterator108 = _createForOfIteratorHelper(TOOL_TYPES), _step108;
+            var _iterator110 = _createForOfIteratorHelper(TOOL_TYPES), _step110;
             try {
-              for (_iterator108.s(); !(_step108 = _iterator108.n()).done; ) {
-                var type = _step108.value;
+              for (_iterator110.s(); !(_step110 = _iterator110.n()).done; ) {
+                var type = _step110.value;
                 if ((h.tools || {})[type]) b.t[type] = h.tools[type];
               }
             } catch (err) {
-              _iterator108.e(err);
+              _iterator110.e(err);
             } finally {
-              _iterator108.f();
+              _iterator110.f();
             }
             return b;
           }
@@ -21435,44 +21470,44 @@ var __nrs = (function() {
             var b = build || { s: {}, g: {}, t: {} };
             var h2 = Object.assign({}, h);
             h2.secrets = {};
-            for (var _i45 = 0, _arr14 = [1, 2, 3, 4, 5, 6]; _i45 < _arr14.length; _i45++) {
-              var pos = _arr14[_i45];
+            for (var _i47 = 0, _arr16 = [1, 2, 3, 4, 5, 6]; _i47 < _arr16.length; _i47++) {
+              var pos = _arr16[_i47];
               var eid = (b.s || {})[pos] || def.s[pos];
               if (!eid) continue;
               var lv = eid === def.s[pos] && def.lv[pos] ? def.lv[pos] : gear.secretMaxLv(Config.equip[eid]);
               h2.secrets[pos] = { id: -(h.hero_id * 10 + Number(pos)), equip_id: eid, lv: lv, pos: Number(pos) };
             }
             h2.gems = [];
-            for (var _i46 = 0, _arr15 = [1, 2, 3]; _i46 < _arr15.length; _i46++) {
-              var _pos4 = _arr15[_i46];
+            for (var _i48 = 0, _arr17 = [1, 2, 3]; _i48 < _arr17.length; _i48++) {
+              var _pos4 = _arr17[_i48];
               var g = (b.g || {})[_pos4] || def.g[_pos4];
               if (g) h2.gems.push(g);
             }
             h2.tools = {};
-            var _iterator109 = _createForOfIteratorHelper(TOOL_TYPES), _step109;
+            var _iterator111 = _createForOfIteratorHelper(TOOL_TYPES), _step111;
             try {
-              for (_iterator109.s(); !(_step109 = _iterator109.n()).done; ) {
-                var type = _step109.value;
+              for (_iterator111.s(); !(_step111 = _iterator111.n()).done; ) {
+                var type = _step111.value;
                 var t = (b.t || {})[type] || def.t[type];
                 if (t) h2.tools[type] = t;
               }
             } catch (err) {
-              _iterator109.e(err);
+              _iterator111.e(err);
             } finally {
-              _iterator109.f();
+              _iterator111.f();
             }
             return h2;
           }
           function cleanTeams(p, teams) {
             var out = [];
-            var _loop7 = function _loop72() {
+            var _loop8 = function _loop82() {
               var t = (teams || [])[i] || {};
               var seen = /* @__PURE__ */ new Set();
               var heroes = [];
-              var _iterator110 = _createForOfIteratorHelper(t.heroes || []), _step110;
+              var _iterator112 = _createForOfIteratorHelper(t.heroes || []), _step112;
               try {
-                for (_iterator110.s(); !(_step110 = _iterator110.n()).done; ) {
-                  var _id1 = _step110.value;
+                for (_iterator112.s(); !(_step112 = _iterator112.n()).done; ) {
+                  var _id1 = _step112.value;
                   var n = Number(_id1);
                   if (p.heroes[n] && !seen.has(n) && heroes.length < TEAM_MAX) {
                     seen.add(n);
@@ -21480,13 +21515,13 @@ var __nrs = (function() {
                   }
                 }
               } catch (err) {
-                _iterator110.e(err);
+                _iterator112.e(err);
               } finally {
-                _iterator110.f();
+                _iterator112.f();
               }
               var builds = {};
-              for (var _i47 = 0, _heroes2 = heroes; _i47 < _heroes2.length; _i47++) {
-                var id = _heroes2[_i47];
+              for (var _i49 = 0, _heroes2 = heroes; _i49 < _heroes2.length; _i49++) {
+                var id = _heroes2[_i49];
                 builds[id] = cleanBuild((t.builds || {})[id]);
               }
               var slots = [];
@@ -21507,7 +21542,7 @@ var __nrs = (function() {
               out.push({ name: String(t.name || (i ? "\u0110\u1ED9i B" : "\u0110\u1ED9i A")).slice(0, 24), heroes: heroes, slots: slots, builds: builds, form: FORMS.includes(t.form) ? t.form : "f23" });
             };
             for (var i = 0; i < 2; i++) {
-              _loop7();
+              _loop8();
             }
             return out;
           }
@@ -21547,19 +21582,19 @@ var __nrs = (function() {
             var data = payload(p);
             if (!data) return { ok: false, msg: "M\u1ED7i \u0111\u1ED9i c\u1EA7n \xEDt nh\u1EA5t 1 t\u01B0\u1EDBng" };
             var n = 0;
-            var _iterator111 = _createForOfIteratorHelper(sessions), _step111;
+            var _iterator113 = _createForOfIteratorHelper(sessions), _step113;
             try {
-              for (_iterator111.s(); !(_step111 = _iterator111.n()).done; ) {
-                var s = _step111.value;
+              for (_iterator113.s(); !(_step113 = _iterator113.n()).done; ) {
+                var s = _step113.value;
                 if (s.player === p) {
                   s.push("SoloStart", data);
                   n++;
                 }
               }
             } catch (err) {
-              _iterator111.e(err);
+              _iterator113.e(err);
             } finally {
-              _iterator111.f();
+              _iterator113.f();
             }
             return n ? { ok: true, msg: "\u0110\xE3 g\u1EEDi l\u1EC7nh v\xE0o game, m\u1EDF game \u0111\u1EC3 xem tr\u1EADn" } : { ok: false, msg: "Ch\u01B0a th\u1EA5y game n\xE0o \u0111ang n\u1ED1i v\u1EDBi t\xE0i kho\u1EA3n n\xE0y. M\u1EDF game tr\u01B0\u1EDBc r\u1ED3i b\u1EA5m l\u1EA1i" };
           }
@@ -21646,8 +21681,8 @@ var __nrs = (function() {
             h.quality = Math.min(17, h.quality);
             var r = game.heroRecord(h);
             r.hp = Math.round(r.hp * b.hp);
-            for (var _i48 = 0, _arr16 = ["atk", "mp"]; _i48 < _arr16.length; _i48++) {
-              var k = _arr16[_i48];
+            for (var _i50 = 0, _arr18 = ["atk", "mp"]; _i50 < _arr18.length; _i50++) {
+              var k = _arr18[_i50];
               r[k] = Math.round(r[k] * b.atk);
             }
             return r;
@@ -21838,16 +21873,16 @@ var __nrs = (function() {
           function boxDropRow(id) {
             if (!BOX_DROP_BY_ID) {
               BOX_DROP_BY_ID = {};
-              var _iterator112 = _createForOfIteratorHelper(Config.raw.box_drop), _step112;
+              var _iterator114 = _createForOfIteratorHelper(Config.raw.box_drop), _step114;
               try {
-                for (_iterator112.s(); !(_step112 = _iterator112.n()).done; ) {
-                  var r = _step112.value;
+                for (_iterator114.s(); !(_step114 = _iterator114.n()).done; ) {
+                  var r = _step114.value;
                   BOX_DROP_BY_ID[r.id] = r;
                 }
               } catch (err) {
-                _iterator112.e(err);
+                _iterator114.e(err);
               } finally {
-                _iterator112.f();
+                _iterator114.f();
               }
             }
             return BOX_DROP_BY_ID[id];
@@ -22046,41 +22081,41 @@ var __nrs = (function() {
             });
             var rewards = [];
             var grants = [];
-            var _iterator113 = _createForOfIteratorHelper(boxes), _step113;
+            var _iterator115 = _createForOfIteratorHelper(boxes), _step115;
             try {
-              for (_iterator113.s(); !(_step113 = _iterator113.n()).done; ) {
-                var b = _step113.value;
-                var _iterator115 = _createForOfIteratorHelper(Config.boxDrop[b.box_id] || []), _step115;
+              for (_iterator115.s(); !(_step115 = _iterator115.n()).done; ) {
+                var b = _step115.value;
+                var _iterator117 = _createForOfIteratorHelper(Config.boxDrop[b.box_id] || []), _step117;
                 try {
-                  for (_iterator115.s(); !(_step115 = _iterator115.n()).done; ) {
-                    var r = _step115.value;
+                  for (_iterator117.s(); !(_step117 = _iterator117.n()).done; ) {
+                    var r = _step117.value;
                     rewards.push({ type: r.type, item_id: r.item_id, amount: r.amount });
-                    var _g3 = dropToReward(r, 1);
-                    if (_g3) grants.push(_g3);
+                    var _g6 = dropToReward(r, 1);
+                    if (_g6) grants.push(_g6);
                   }
                 } catch (err) {
-                  _iterator115.e(err);
+                  _iterator117.e(err);
                 } finally {
-                  _iterator115.f();
+                  _iterator117.f();
                 }
               }
             } catch (err) {
-              _iterator113.e(err);
+              _iterator115.e(err);
             } finally {
-              _iterator113.f();
+              _iterator115.f();
             }
             if (d === 14) {
-              var _iterator114 = _createForOfIteratorHelper(towerBonus(n)), _step114;
+              var _iterator116 = _createForOfIteratorHelper(towerBonus(n)), _step116;
               try {
-                for (_iterator114.s(); !(_step114 = _iterator114.n()).done; ) {
-                  var g = _step114.value;
+                for (_iterator116.s(); !(_step116 = _iterator116.n()).done; ) {
+                  var g = _step116.value;
                   rewards.push({ type: g.type, item_id: g.item_id, amount: g.amount });
                   grants.push(g);
                 }
               } catch (err) {
-                _iterator114.e(err);
+                _iterator116.e(err);
               } finally {
-                _iterator114.f();
+                _iterator116.f();
               }
             }
             n.status = 0;
@@ -22200,10 +22235,10 @@ var __nrs = (function() {
             var now = game.now();
             var protect = 3600 * gv("TREASURE_PORTECT_HOUR", 2);
             var changed = false;
-            var _iterator116 = _createForOfIteratorHelper(t.holds), _step116;
+            var _iterator118 = _createForOfIteratorHelper(t.holds), _step118;
             try {
-              for (_iterator116.s(); !(_step116 = _iterator116.n()).done; ) {
-                var hold = _step116.value;
+              for (_iterator118.s(); !(_step118 = _iterator118.n()).done; ) {
+                var hold = _step118.value;
                 if (hold.status !== 1 || hold.raided) continue;
                 if (now - hold.create_time < protect || now - hold.create_time >= fullSeconds()) continue;
                 if (now - (hold.lastRaidCheck || hold.create_time) < 1200) continue;
@@ -22221,26 +22256,26 @@ var __nrs = (function() {
                 changed = true;
               }
             } catch (err) {
-              _iterator116.e(err);
+              _iterator118.e(err);
             } finally {
-              _iterator116.f();
+              _iterator118.f();
             }
             if (changed) store.save();
           }
           function releaseHeroes(p, ids) {
             var pushes = [];
-            var _iterator117 = _createForOfIteratorHelper(ids), _step117;
+            var _iterator119 = _createForOfIteratorHelper(ids), _step119;
             try {
-              for (_iterator117.s(); !(_step117 = _iterator117.n()).done; ) {
-                var id = _step117.value;
+              for (_iterator119.s(); !(_step119 = _iterator119.n()).done; ) {
+                var id = _step119.value;
                 delete p.heroStatus[id];
                 var push = heroPush(p, id);
                 if (push) pushes.push(push);
               }
             } catch (err) {
-              _iterator117.e(err);
+              _iterator119.e(err);
             } finally {
-              _iterator117.f();
+              _iterator119.f();
             }
             return pushes;
           }
@@ -22303,34 +22338,34 @@ var __nrs = (function() {
             });
             if (!ids.length) return { error: "\u0110\u1ED9i h\xECnh tr\u1ED1ng" };
             if (ids.length > 5) return { error: "T\u1ED1i \u0111a 5 t\u01B0\u1EDBng" };
-            var _iterator118 = _createForOfIteratorHelper(ids), _step118;
+            var _iterator120 = _createForOfIteratorHelper(ids), _step120;
             try {
-              for (_iterator118.s(); !(_step118 = _iterator118.n()).done; ) {
-                var id = _step118.value;
+              for (_iterator120.s(); !(_step120 = _iterator120.n()).done; ) {
+                var id = _step120.value;
                 if (p.heroStatus[id] === MINING_STATUS) return { error: "T\u01B0\u1EDBng \u0111ang gi\u1EEF c\u1EE9 \u0111i\u1EC3m kh\xE1c" };
                 else if (p.heroStatus[id] === 1) return { error: "T\u01B0\u1EDBng \u0111ang canh doanh tr\u1EA1i" };
               }
             } catch (err) {
-              _iterator118.e(err);
+              _iterator120.e(err);
             } finally {
-              _iterator118.f();
+              _iterator120.f();
             }
             var h = { id: t.nextId++, types: types, hero_ids: ids, create_time: game.now(), plunder_time: 0, status: 1 };
             t.holds.push(h);
             p.daily.DUG_COUNT = (p.daily.DUG_COUNT || 0) + 1;
             require_economy().bump(p, "daily_16");
             var pushes = [];
-            var _iterator119 = _createForOfIteratorHelper(ids), _step119;
+            var _iterator121 = _createForOfIteratorHelper(ids), _step121;
             try {
-              for (_iterator119.s(); !(_step119 = _iterator119.n()).done; ) {
-                var _id10 = _step119.value;
+              for (_iterator121.s(); !(_step121 = _iterator121.n()).done; ) {
+                var _id10 = _step121.value;
                 p.heroStatus[_id10] = MINING_STATUS;
                 pushes.push(heroPush(p, _id10));
               }
             } catch (err) {
-              _iterator119.e(err);
+              _iterator121.e(err);
             } finally {
-              _iterator119.f();
+              _iterator121.f();
             }
             store.save();
             return { data: { treasure: holdRecord(p, h) }, pushes: pushes };
@@ -22379,32 +22414,32 @@ var __nrs = (function() {
             });
             if (!ids.length) return { error: "\u0110\u1ED9i h\xECnh tr\u1ED1ng" };
             if (ids.length > 5) return { error: "T\u1ED1i \u0111a 5 t\u01B0\u1EDBng" };
-            var _iterator120 = _createForOfIteratorHelper(ids), _step120;
+            var _iterator122 = _createForOfIteratorHelper(ids), _step122;
             try {
-              for (_iterator120.s(); !(_step120 = _iterator120.n()).done; ) {
-                var x = _step120.value;
+              for (_iterator122.s(); !(_step122 = _iterator122.n()).done; ) {
+                var x = _step122.value;
                 if (p.heroStatus[x] === MINING_STATUS && !hold.hero_ids.includes(x)) return { error: "T\u01B0\u1EDBng \u0111ang gi\u1EEF c\u1EE9 \u0111i\u1EC3m kh\xE1c" };
               }
             } catch (err) {
-              _iterator120.e(err);
+              _iterator122.e(err);
             } finally {
-              _iterator120.f();
+              _iterator122.f();
             }
             var pushes = releaseHeroes(p, hold.hero_ids.filter(function(x2) {
               return !ids.includes(x2);
             }));
             hold.hero_ids = ids;
-            var _iterator121 = _createForOfIteratorHelper(ids), _step121;
+            var _iterator123 = _createForOfIteratorHelper(ids), _step123;
             try {
-              for (_iterator121.s(); !(_step121 = _iterator121.n()).done; ) {
-                var _x2 = _step121.value;
+              for (_iterator123.s(); !(_step123 = _iterator123.n()).done; ) {
+                var _x2 = _step123.value;
                 p.heroStatus[_x2] = MINING_STATUS;
                 pushes.push(heroPush(p, _x2));
               }
             } catch (err) {
-              _iterator121.e(err);
+              _iterator123.e(err);
             } finally {
-              _iterator121.f();
+              _iterator123.f();
             }
             store.save();
             return { data: { treasure: holdRecord(p, hold) }, pushes: pushes };
@@ -22490,33 +22525,33 @@ var __nrs = (function() {
             simulateRaids(p);
             var pushes = [];
             var sum = { harvested: 0, dug: 0, gold: 0, stone: 0, items: 0, why: "" };
-            var _iterator122 = _createForOfIteratorHelper(t.holds.slice()), _step122;
+            var _iterator124 = _createForOfIteratorHelper(t.holds.slice()), _step124;
             try {
-              for (_iterator122.s(); !(_step122 = _iterator122.n()).done; ) {
-                var h = _step122.value;
+              for (_iterator124.s(); !(_step124 = _iterator124.n()).done; ) {
+                var h = _step124.value;
                 if (!holdCanPick(h)) continue;
                 var _r22 = H.ReviceTreasure(s, [h.id]);
                 if (_r22.error) continue;
                 sum.harvested++;
                 _callSpread(pushes.push, pushes, _toConsumableArray(pushesOf(_r22)));
-                var _iterator123 = _createForOfIteratorHelper(dataOf(_r22).rewards || []), _step123;
+                var _iterator125 = _createForOfIteratorHelper(dataOf(_r22).rewards || []), _step125;
                 try {
-                  for (_iterator123.s(); !(_step123 = _iterator123.n()).done; ) {
-                    var x = _step123.value;
+                  for (_iterator125.s(); !(_step125 = _iterator125.n()).done; ) {
+                    var x = _step125.value;
                     if (x.type === 3) sum.gold += x.amount;
                     else if (x.type === 4) sum.stone += x.amount;
                     else sum.items += 1;
                   }
                 } catch (err) {
-                  _iterator123.e(err);
+                  _iterator125.e(err);
                 } finally {
-                  _iterator123.f();
+                  _iterator125.f();
                 }
               }
             } catch (err) {
-              _iterator122.e(err);
+              _iterator124.e(err);
             } finally {
-              _iterator122.f();
+              _iterator124.f();
             }
             var kind = 0;
             for (; ; ) {
@@ -22631,32 +22666,32 @@ var __nrs = (function() {
             return st.ver;
           }
           function roomOf(uid) {
-            var _iterator124 = _createForOfIteratorHelper(ROOMS.values()), _step124;
+            var _iterator126 = _createForOfIteratorHelper(ROOMS.values()), _step126;
             try {
-              for (_iterator124.s(); !(_step124 = _iterator124.n()).done; ) {
-                var r = _step124.value;
+              for (_iterator126.s(); !(_step126 = _iterator126.n()).done; ) {
+                var r = _step126.value;
                 if (r.members.some(function(m) {
                   return m.uid === uid;
                 })) return r;
               }
             } catch (err) {
-              _iterator124.e(err);
+              _iterator126.e(err);
             } finally {
-              _iterator124.f();
+              _iterator126.f();
             }
             return null;
           }
           function purge() {
-            var _iterator125 = _createForOfIteratorHelper(ROOMS), _step125;
+            var _iterator127 = _createForOfIteratorHelper(ROOMS), _step127;
             try {
-              for (_iterator125.s(); !(_step125 = _iterator125.n()).done; ) {
-                var _step125$value = _slicedToArray(_step125.value, 2), id = _step125$value[0], r = _step125$value[1];
+              for (_iterator127.s(); !(_step127 = _iterator127.n()).done; ) {
+                var _step127$value = _slicedToArray(_step127.value, 2), id = _step127$value[0], r = _step127$value[1];
                 if (now() - r.touched > 3600 || !r.members.length) ROOMS.delete(id);
               }
             } catch (err) {
-              _iterator125.e(err);
+              _iterator127.e(err);
             } finally {
-              _iterator125.f();
+              _iterator127.f();
             }
           }
           function memberHeroes(m) {
@@ -22681,10 +22716,10 @@ var __nrs = (function() {
             var invites = [];
             var mine = INVITES.get(uid);
             if (mine) {
-              var _iterator126 = _createForOfIteratorHelper(mine), _step126;
+              var _iterator128 = _createForOfIteratorHelper(mine), _step128;
               try {
-                for (_iterator126.s(); !(_step126 = _iterator126.n()).done; ) {
-                  var _step126$value = _slicedToArray(_step126.value, 1), rid = _step126$value[0];
+                for (_iterator128.s(); !(_step128 = _iterator128.n()).done; ) {
+                  var _step128$value = _slicedToArray(_step128.value, 1), rid = _step128$value[0];
                   var rr = ROOMS.get(rid);
                   if (!rr || rr.members.length >= MAX_MEMBERS || rr.members.some(function(m) {
                     return m.uid === uid;
@@ -22696,9 +22731,9 @@ var __nrs = (function() {
                   invites.push({ roomId: rid, name: inviter ? inviter.attr.team_name : "?", icon: inviter ? inviter.attr.icon : 10020, inviterId: rr.leader, difficulty: rr.difficulty, memberCount: rr.members.length });
                 }
               } catch (err) {
-                _iterator126.e(err);
+                _iterator128.e(err);
               } finally {
-                _iterator126.f();
+                _iterator128.f();
               }
             }
             return { uid: uid, serverTime: now(), snapshotVersion: nextVer(p), turns: { count: st.turns.count, nextAt: st.turns.nextAt }, room: r ? roomView(r, uid) : null, invitations: invites, lastBattle: st.lastBattle || null };
@@ -22818,29 +22853,29 @@ var __nrs = (function() {
             var list = (Array.isArray(ids) ? ids : String(ids || "").split(",")).map(Number).filter(Boolean);
             if (new Set(list).size !== list.length) return { error: "Tr\xF9ng Ninja" };
             if (list.length > MAX_NINJA) return { error: "M\u1ED7i ng\u01B0\u1EDDi ch\u1EC9 \u0111\u01B0\u1EE3c ch\u1ECDn t\u1ED1i \u0111a 2 Ninja." };
-            var _iterator127 = _createForOfIteratorHelper(list), _step127;
+            var _iterator129 = _createForOfIteratorHelper(list), _step129;
             try {
-              for (_iterator127.s(); !(_step127 = _iterator127.n()).done; ) {
-                var id = _step127.value;
+              for (_iterator129.s(); !(_step129 = _iterator129.n()).done; ) {
+                var id = _step129.value;
                 if (!p.heroes[id]) return { error: "B\u1EA1n ch\u01B0a c\xF3 Ninja n\xE0y" };
               }
             } catch (err) {
-              _iterator127.e(err);
+              _iterator129.e(err);
             } finally {
-              _iterator127.f();
+              _iterator129.f();
             }
-            var _iterator128 = _createForOfIteratorHelper(r.members), _step128;
+            var _iterator130 = _createForOfIteratorHelper(r.members), _step130;
             try {
-              for (_iterator128.s(); !(_step128 = _iterator128.n()).done; ) {
-                var o = _step128.value;
+              for (_iterator130.s(); !(_step130 = _iterator130.n()).done; ) {
+                var o = _step130.value;
                 if (o.uid !== uid && o.heroIds.some(function(id2) {
                   return list.includes(id2);
                 })) return { error: "Ninja n\xE0y \u0111\xE3 \u0111\u01B0\u1EE3c \u0111\u1ED3ng \u0111\u1ED9i ch\u1ECDn. H\xE3y ch\u1ECDn Ninja kh\xE1c." };
               }
             } catch (err) {
-              _iterator128.e(err);
+              _iterator130.e(err);
             } finally {
-              _iterator128.f();
+              _iterator130.f();
             }
             var m = r.members.find(function(x) {
               return x.uid === uid;
@@ -22871,27 +22906,27 @@ var __nrs = (function() {
               return x.chapter_id === dif.chapterId;
             }) || { hero_id: 16501, hero_quality: 9, hero_level: 100, isboss: 1 };
             var attackers = [];
-            var _iterator129 = _createForOfIteratorHelper(r.members), _step129;
+            var _iterator131 = _createForOfIteratorHelper(r.members), _step131;
             try {
-              for (_iterator129.s(); !(_step129 = _iterator129.n()).done; ) {
-                var m = _step129.value;
+              for (_iterator131.s(); !(_step131 = _iterator131.n()).done; ) {
+                var m = _step131.value;
                 var pl = playerByUid(m.uid);
-                var _iterator130 = _createForOfIteratorHelper(memberHeroes(m)), _step130;
+                var _iterator132 = _createForOfIteratorHelper(memberHeroes(m)), _step132;
                 try {
-                  for (_iterator130.s(); !(_step130 = _iterator130.n()).done; ) {
-                    var hero = _step130.value;
+                  for (_iterator132.s(); !(_step132 = _iterator132.n()).done; ) {
+                    var hero = _step132.value;
                     attackers.push({ uid: m.uid, name: pl ? pl.attr.team_name : "?", hero: hero });
                   }
                 } catch (err) {
-                  _iterator130.e(err);
+                  _iterator132.e(err);
                 } finally {
-                  _iterator130.f();
+                  _iterator132.f();
                 }
               }
             } catch (err) {
-              _iterator129.e(err);
+              _iterator131.e(err);
             } finally {
-              _iterator129.f();
+              _iterator131.f();
             }
             return { sign: "xb-" + store.randomKey(16), seed: Math.floor(Math.random() * 2e9), requestId: requestId, startedAt: now(), participants: r.members.map(function(m2) {
               return m2.uid;
@@ -22908,42 +22943,42 @@ var __nrs = (function() {
               return m2.uid === uid;
             });
             if (!memberHeroes(lead).length) return { error: "H\xE3y ch\u1ECDn 1 ho\u1EB7c 2 Ninja." };
-            var _iterator131 = _createForOfIteratorHelper(r.members), _step131;
+            var _iterator133 = _createForOfIteratorHelper(r.members), _step133;
             try {
-              for (_iterator131.s(); !(_step131 = _iterator131.n()).done; ) {
-                var m = _step131.value;
+              for (_iterator133.s(); !(_step133 = _iterator133.n()).done; ) {
+                var m = _step133.value;
                 if (m.uid !== uid) {
                   if (!m.ready) return { error: "\u0110\u1ED3ng \u0111\u1ED9i ch\u01B0a s\u1EB5n s\xE0ng." };
                   if (!memberHeroes(m).length) return { error: "\u0110\u1ED3ng \u0111\u1ED9i ch\u01B0a ch\u1ECDn Ninja." };
                 }
               }
             } catch (err) {
-              _iterator131.e(err);
+              _iterator133.e(err);
             } finally {
-              _iterator131.f();
+              _iterator133.f();
             }
-            var _iterator132 = _createForOfIteratorHelper(r.members), _step132;
+            var _iterator134 = _createForOfIteratorHelper(r.members), _step134;
             try {
-              for (_iterator132.s(); !(_step132 = _iterator132.n()).done; ) {
-                var _m4 = _step132.value;
+              for (_iterator134.s(); !(_step134 = _iterator134.n()).done; ) {
+                var _m4 = _step134.value;
                 var pl = playerByUid(_m4.uid);
                 if (stateOf(pl).turns.count < 1 && !pl.god) return { error: (pl ? pl.attr.team_name : "Ng\u01B0\u1EDDi ch\u01A1i") + " h\u1EBFt l\u01B0\u1EE3t Boss XMAS." };
               }
             } catch (err) {
-              _iterator132.e(err);
+              _iterator134.e(err);
             } finally {
-              _iterator132.f();
+              _iterator134.f();
             }
-            var _iterator133 = _createForOfIteratorHelper(r.members), _step133;
+            var _iterator135 = _createForOfIteratorHelper(r.members), _step135;
             try {
-              for (_iterator133.s(); !(_step133 = _iterator133.n()).done; ) {
-                var _m5 = _step133.value;
+              for (_iterator135.s(); !(_step135 = _iterator135.n()).done; ) {
+                var _m5 = _step135.value;
                 useTurn(playerByUid(_m5.uid));
               }
             } catch (err) {
-              _iterator133.e(err);
+              _iterator135.e(err);
             } finally {
-              _iterator133.f();
+              _iterator135.f();
             }
             r.battle = bossTicket(r, uid, requestId ? String(requestId) : "");
             r.touched = now();
@@ -22954,16 +22989,16 @@ var __nrs = (function() {
             var _ref313 = _slicedToArray(_ref312, 2), sign = _ref313[0], won = _ref313[1];
             var p = s.player, uid = uidOf(p);
             var room = null;
-            var _iterator134 = _createForOfIteratorHelper(ROOMS.values()), _step134;
+            var _iterator136 = _createForOfIteratorHelper(ROOMS.values()), _step136;
             try {
-              for (_iterator134.s(); !(_step134 = _iterator134.n()).done; ) {
-                var r = _step134.value;
+              for (_iterator136.s(); !(_step136 = _iterator136.n()).done; ) {
+                var r = _step136.value;
                 if (r.battle && r.battle.sign === String(sign)) room = r;
               }
             } catch (err) {
-              _iterator134.e(err);
+              _iterator136.e(err);
             } finally {
-              _iterator134.f();
+              _iterator136.f();
             }
             if (!room) {
               var lb = stateOf(p).lastBattle;
@@ -22980,23 +23015,23 @@ var __nrs = (function() {
                 return !(b.left || []).includes(u2);
               });
               b.result = { sign: b.sign, won: isWon, amount: amount, recipients: recipients, at: now(), granted: [], pushPending: [] };
-              var _iterator135 = _createForOfIteratorHelper(b.participants), _step135;
+              var _iterator137 = _createForOfIteratorHelper(b.participants), _step137;
               try {
-                for (_iterator135.s(); !(_step135 = _iterator135.n()).done; ) {
-                  var _u2 = _step135.value;
+                for (_iterator137.s(); !(_step137 = _iterator137.n()).done; ) {
+                  var _u2 = _step137.value;
                   var _pl = playerByUid(_u2);
                   if (_pl) stateOf(_pl).lastBattle = b.result;
                 }
               } catch (err) {
-                _iterator135.e(err);
+                _iterator137.e(err);
               } finally {
-                _iterator135.f();
+                _iterator137.f();
               }
               if (isWon && amount > 0) {
-                var _iterator136 = _createForOfIteratorHelper(recipients), _step136;
+                var _iterator138 = _createForOfIteratorHelper(recipients), _step138;
                 try {
-                  for (_iterator136.s(); !(_step136 = _iterator136.n()).done; ) {
-                    var u = _step136.value;
+                  for (_iterator138.s(); !(_step138 = _iterator138.n()).done; ) {
+                    var u = _step138.value;
                     var pl = playerByUid(u);
                     if (!pl) continue;
                     if (u === uid) _callSpread(pushes.push, pushes, _toConsumableArray(game.grantAll(pl, [{ type: 1, item_id: SNOW_ITEM, amount: amount }])));
@@ -23007,21 +23042,21 @@ var __nrs = (function() {
                     b.result.granted.push(u);
                   }
                 } catch (err) {
-                  _iterator136.e(err);
+                  _iterator138.e(err);
                 } finally {
-                  _iterator136.f();
+                  _iterator138.f();
                 }
               }
-              var _iterator137 = _createForOfIteratorHelper(room.members), _step137;
+              var _iterator139 = _createForOfIteratorHelper(room.members), _step139;
               try {
-                for (_iterator137.s(); !(_step137 = _iterator137.n()).done; ) {
-                  var m = _step137.value;
+                for (_iterator139.s(); !(_step139 = _iterator139.n()).done; ) {
+                  var m = _step139.value;
                   if (m.uid !== room.leader) m.ready = false;
                 }
               } catch (err) {
-                _iterator137.e(err);
+                _iterator139.e(err);
               } finally {
-                _iterator137.f();
+                _iterator139.f();
               }
               room.readyVersion++;
               room.touched = now();
@@ -23464,16 +23499,16 @@ var __nrs = (function() {
             var p = s.player;
             var pushes = (r.pushes || []).slice();
             for (var id in p.heroes) pushes.push(heroPush(p.heroes[id]));
-            var _iterator138 = _createForOfIteratorHelper(Config.raw.item), _step138;
+            var _iterator140 = _createForOfIteratorHelper(Config.raw.item), _step140;
             try {
-              for (_iterator138.s(); !(_step138 = _iterator138.n()).done; ) {
-                var it2 = _step138.value;
+              for (_iterator140.s(); !(_step140 = _iterator140.n()).done; ) {
+                var it2 = _step140.value;
                 if (it2.item_type === 2 && p.items[it2.id]) pushes.push(eco.itemPush(p, it2.id));
               }
             } catch (err) {
-              _iterator138.e(err);
+              _iterator140.e(err);
             } finally {
-              _iterator138.f();
+              _iterator140.f();
             }
             if ((p.secrets || []).length) pushes.push(["Secrets", { secrets: p.secrets }]);
             return Object.assign({}, r, { pushes: pushes });
@@ -23804,7 +23839,7 @@ var __nrs = (function() {
             var a = p && p.attr;
             if (!a || a.__nrTracked) return;
             Object.defineProperty(a, "__nrTracked", { value: true, enumerable: false });
-            var _loop8 = function _loop82(k2) {
+            var _loop9 = function _loop92(k2) {
               var v = Number(a[k2]) || 0;
               Object.defineProperty(a, k2, { enumerable: true, configurable: true, get: function get() {
                 return v;
@@ -23818,7 +23853,7 @@ var __nrs = (function() {
               } });
             };
             for (var k in KEYS) {
-              _loop8(k);
+              _loop9(k);
             }
           }
           module22.exports = { track: track };
@@ -23833,8 +23868,8 @@ var __nrs = (function() {
             for (var id in store.db.players) {
               var p = store.db.players[id];
               if (!p || p.god || !p.equips) continue;
-              for (var _i49 = 0, _arr17 = [20410, 20810]; _i49 < _arr17.length; _i49++) {
-                var sid = _arr17[_i49];
+              for (var _i51 = 0, _arr19 = [20410, 20810]; _i51 < _arr19.length; _i51++) {
+                var sid = _arr19[_i51];
                 if (p.equips[sid] > 0) {
                   p.items[sid] = (p.items[sid] || 0) + p.equips[sid];
                   delete p.equips[sid];
@@ -23960,16 +23995,16 @@ var __nrs = (function() {
               }
               var data = res && res.pushes ? res.data : res;
               if (res && res.pushes) {
-                var _iterator139 = _createForOfIteratorHelper(res.pushes), _step139;
+                var _iterator141 = _createForOfIteratorHelper(res.pushes), _step141;
                 try {
-                  for (_iterator139.s(); !(_step139 = _iterator139.n()).done; ) {
-                    var _step139$value = _slicedToArray(_step139.value, 2), c = _step139$value[0], d = _step139$value[1];
+                  for (_iterator141.s(); !(_step141 = _iterator141.n()).done; ) {
+                    var _step141$value = _slicedToArray(_step141.value, 2), c = _step141$value[0], d = _step141$value[1];
                     push(c, d);
                   }
                 } catch (err) {
-                  _iterator139.e(err);
+                  _iterator141.e(err);
                 } finally {
-                  _iterator139.f();
+                  _iterator141.f();
                 }
               }
               push(cmd, data);
