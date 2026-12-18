@@ -1110,7 +1110,8 @@ var ArenaLimitedView = BaseLayer.extend({
 
         var btn_banned = new cc.MenuItemImage(UiRes.button_small_up, UiRes.button_small_down, this.onHeroPopup, this);
         btn_banned.setPosition(btn_explain.x + 125, txt_rank_my.y);
-        NumUnit.initLabelYellow(btn_banned.width / 2, btn_banned.height / 2, btn_banned, 22, NR_T("Tướng cấm"));
+        var nrLb = NumUnit.initLabelYellow(btn_banned.width / 2, btn_banned.height / 2, btn_banned, 20, NR_T("Tướng được dùng"));
+        if (nrLb && nrLb.width > btn_banned.width - 14) nrLb.setScale((btn_banned.width - 14) / nrLb.width);
 
         var btn_rank = new cc.MenuItemImage(UiRes.button_small_up, UiRes.button_small_down, this.onPkRank, this);
         btn_rank.setPosition(btn_banned.x + 125, txt_rank_my.y);
