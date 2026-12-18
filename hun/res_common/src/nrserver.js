@@ -18357,6 +18357,7 @@ var __nrs = (function() {
           var Config = require_config();
           var store = require_store();
           var game = require_game();
+          var replay = require_replay_engine();
           var TZ_OFFSET = 25200;
           var DAILY_FIGHTS = 5;
           var COOLDOWN = 600;
@@ -18368,7 +18369,7 @@ var __nrs = (function() {
           var APPLE = 10150;
           var CHEST = 11020;
           var FRAME_TOP = 780;
-          var HISTORY_MAX = 30;
+          var HISTORY_MAX = 20;
           var MAIL_TYPE_SYS = 3;
           function now() {
             return game.now();
@@ -18501,7 +18502,12 @@ var __nrs = (function() {
             p.mails.push({ id: p.nextMailId++, box_id: 0, has_read: 0, message_type: MAIL_TYPE_SYS, send_name: "-1", create_time: now(), params: JSON.stringify({ intro: "Th\u01B0\u1EDFng \u0110\u1EA5u Tr\u01B0\u1EDDng Gi\u1EDBi H\u1EA1n h\xF4m qua \u2014 h\u1EA1ng " + rank, items: items }) });
           }
           function heroRec(h) {
-            return game.heroRecord(h);
+            var r = game.heroRecord(h);
+            if (h.statMul) for (var _i30 = 0, _arr8 = ["atk", "def", "hp", "mp", "mp_def"]; _i30 < _arr8.length; _i30++) {
+              var k = _arr8[_i30];
+              r[k] = Math.max(1, Math.round((r[k] || 0) * h.statMul));
+            }
+            return r;
           }
           function heroJson(list) {
             return JSON.stringify(list.map(heroRec));
@@ -18609,8 +18615,8 @@ var __nrs = (function() {
             var p = s.player, c = cache(), list = ranking();
             var st = stateOf(p), my = list.indexOf("p:" + p.player.id) + 1;
             var picks = [];
-            for (var _i30 = 0, _arr8 = [1, 3, 6, 10, 15, 21]; _i30 < _arr8.length; _i30++) {
-              var d = _arr8[_i30];
+            for (var _i31 = 0, _arr9 = [1, 3, 6, 10, 15, 21]; _i31 < _arr9.length; _i31++) {
+              var d = _arr9[_i31];
               var r = my - d;
               if (r >= 1 && picks.length < 3) picks.push(r);
             }
@@ -18670,7 +18676,7 @@ var __nrs = (function() {
             var ratio = myFv / Math.max(1, foeFv);
             return Math.random() < Math.max(0.05, Math.min(0.95, 1 / (1 + Math.exp(-(ratio - 1) * 6))));
           }
-          function addHistory(p, st, foe, isWin, newRank, atkHeroes) {
+          function addHistory(p, st, foe, isWin, newRank, atkHeroes, video) {
             var t = now();
             var team = function team2(list) {
               return list.map(function(h) {
@@ -18678,9 +18684,10 @@ var __nrs = (function() {
               });
             };
             st.history.unshift({ id: st.nextHistoryId++, defender: foe.fighter_id, day: dayStr(t), time: t, result: { isWin: isWin ? 1 : 0, newRank: newRank, match: { attack: { name: p.attr.team_name, level: p.attr.team_lv, team: team(atkHeroes) }, defense: { name: foe.player_name, level: foe.player_lv, team: team(foe.heroes) } } } });
+            if (video) Object.assign(st.history[0].result, { seed: video.seed, fight_data: video.fight_data, rv: replay.VIDEO_VERSION });
             if (st.history.length > HISTORY_MAX) st.history.length = HISTORY_MAX;
           }
-          function settle(p, foeKeyId, isWin) {
+          function settle(p, foeKeyId, isWin, video) {
             var st = stateOf(p), list = ranking();
             var foe = foeByFighterId(p, foeKeyId);
             if (!foe) return null;
@@ -18698,7 +18705,7 @@ var __nrs = (function() {
             var gold = isWin ? 2e3 + climb * 100 : 500;
             var pt = isWin ? 20 + Math.min(30, climb) : 5;
             var pushes = game.grantAll(p, [{ type: 3, item_id: 0, amount: gold }, { type: 6, item_id: 0, amount: pt }]);
-            addHistory(p, st, foe, isWin, newRank, teamHeroes(p, "attack"));
+            addHistory(p, st, foe, isWin, newRank, teamHeroes(p, "attack"), video);
             store.save();
             return { newRank: newRank, gold: gold, pt: pt, pushes: pushes };
           }
@@ -18713,13 +18720,29 @@ var __nrs = (function() {
             var atk = teamHeroes(p, "attack");
             if (!atk.length) return { error: "Ch\u01B0a c\xF3 \u0111\u1ED9i h\xECnh t\u1EA5n c\xF4ng h\u1EE3p l\u1EC7" };
             if (marker !== "NRLOCAL") {
-              var isWin = rollWin(power(atk), foe.fight_value);
               if (!p.god) {
                 st.fightCount += 1;
                 st.lastFightTime = now();
               }
-              var r = settle(p, foe.fighter_id, isWin);
-              return { data: { isWin: isWin ? 1 : 0, newRank: r.newRank, seed: 0, reward: { gold: r.gold, arena_point: r.pt } }, pushes: r.pushes };
+              var quick = function quick2() {
+                var isWin = rollWin(power(atk), foe.fight_value);
+                var r = settle(p, foe.fighter_id, isWin);
+                return { data: { isWin: isWin ? 1 : 0, newRank: r.newRank, seed: 0, reward: { gold: r.gold, arena_point: r.pt } }, pushes: r.pushes };
+              };
+              if (!replay.available()) return quick();
+              var seed = Math.floor(Math.random() * 2e9);
+              var atkRecs = atk.map(heroRec), defRecs = foe.heroes.map(heroRec), fid = foe.fighter_id;
+              return { async: function async(done) {
+                replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
+                  if (!sim) {
+                    console.log("[limited] kh\xF4ng m\xF4 ph\u1ECFng \u0111\u01B0\u1EE3c tr\u1EADn, t\xEDnh nhanh:", replay.lastError());
+                    return done(quick());
+                  }
+                  var r = settle(p, fid, sim.result, { seed: seed, fight_data: sim.fight_data });
+                  if (!r) return done({ error: "Kh\xF4ng t\xECm th\u1EA5y \u0111\u1ED1i th\u1EE7" });
+                  done({ data: { isWin: sim.result ? 1 : 0, newRank: r.newRank, seed: seed, fight_data: sim.fight_data, reward: { gold: r.gold, arena_point: r.pt } }, pushes: r.pushes });
+                });
+              } };
             }
             if (!p.god) {
               st.fightCount += 1;
@@ -18756,7 +18779,7 @@ var __nrs = (function() {
           H.LimitedArenaHistory = function(s, _ref160) {
             var _ref161 = _slicedToArray(_ref160, 1), mode = _ref161[0];
             var st = stateOf(s.player);
-            if (mode === "replay_v1") return { error: "Tr\u1EADn n\xE0y kh\xF4ng c\xF3 video (b\u1EA3n local ch\u1EC9 t\xEDnh k\u1EBFt qu\u1EA3)" };
+            if (mode === "replay_v1") return { error: "Tr\u1EADn n\xE0y kh\xF4ng c\xF3 video" };
             return { history: st.history };
           };
           H.LimitedArenaClearCD = function(s, _ref162) {
@@ -18951,8 +18974,8 @@ var __nrs = (function() {
             if (need > 0) return { error: "not enough exp books" };
             var pushes = [];
             var gain = 0;
-            for (var _i31 = 0, _plan = plan; _i31 < _plan.length; _i31++) {
-              var _plan$_i = _plan[_i31], it = _plan$_i.it, use = _plan$_i.use;
+            for (var _i32 = 0, _plan = plan; _i32 < _plan.length; _i32++) {
+              var _plan$_i = _plan[_i32], it = _plan$_i.it, use = _plan$_i.use;
               p.items[it.id] -= use;
               gain += it.add_exp * use;
               pushes.push(["Item", { item: { item_id: it.id, amount: p.items[it.id] || 0 } }]);
@@ -19582,8 +19605,8 @@ var __nrs = (function() {
           };
           function dailyRewards(cfg) {
             var out = [];
-            for (var _i32 = 0, _arr9 = [1, 2, 3]; _i32 < _arr9.length; _i32++) {
-              var i = _arr9[_i32];
+            for (var _i33 = 0, _arr0 = [1, 2, 3]; _i33 < _arr0.length; _i33++) {
+              var i = _arr0[_i33];
               var type = cfg["award_type_" + i];
               if (type > 0) out.push({ item_type: type, item_id: cfg["award_id_" + i], amount: cfg["award_amount_" + i] });
             }
@@ -19930,8 +19953,8 @@ var __nrs = (function() {
             target.lv = lv;
             target.exp = exp;
             var pushes = [];
-            for (var _i33 = 0, _mats = mats; _i33 < _mats.length; _i33++) {
-              var m = _mats[_i33];
+            for (var _i34 = 0, _mats = mats; _i34 < _mats.length; _i34++) {
+              var m = _mats[_i34];
               secrets.splice(secrets.indexOf(m), 1);
             }
             if (flag === "secret_delta_v1") pushes.push(["DeleteSecret", { secrets: mats.map(function(m2) {
@@ -20143,8 +20166,8 @@ var __nrs = (function() {
               st.day = today;
               st.used = 0;
             }
-            for (var _i34 = 0, _arr0 = ["atk", "def"]; _i34 < _arr0.length; _i34++) {
-              var f = _arr0[_i34];
+            for (var _i35 = 0, _arr1 = ["atk", "def"]; _i35 < _arr1.length; _i35++) {
+              var f = _arr1[_i35];
               if (Array.isArray(st[f]) && st[f].length !== cfg.teamNum && !(cfg.key === "csArena" && f === "atk")) st[f] = null;
             }
             return st;
@@ -20259,8 +20282,8 @@ var __nrs = (function() {
             var st = stateOf(p, cfg);
             var list = listFor(p, cfg);
             var picks = [];
-            for (var _i35 = 0, _arr1 = [1, 3, 6, 10, 15, 21]; _i35 < _arr1.length; _i35++) {
-              var d = _arr1[_i35];
+            for (var _i36 = 0, _arr10 = [1, 3, 6, 10, 15, 21]; _i36 < _arr10.length; _i36++) {
+              var d = _arr10[_i36];
               var r = st.rank - d;
               if (r >= 1 && picks.length < 3) picks.push(r);
             }
@@ -20402,8 +20425,8 @@ var __nrs = (function() {
             var wins = [];
             var need = Math.floor(cfg.battles / 2) + 1;
             var w = 0, l = 0;
-            for (var _i36 = 0; _i36 < cfg.battles && w < need && l < need; _i36++) {
-              var win = rollWin(teamPower(atk[_i36] || []), teamPower(foe.teams[_i36] || []));
+            for (var _i37 = 0; _i37 < cfg.battles && w < need && l < need; _i37++) {
+              var win = rollWin(teamPower(atk[_i37] || []), teamPower(foe.teams[_i37] || []));
               wins.push(win ? 1 : 2);
               if (win) w++;
               else l++;
@@ -20477,8 +20500,8 @@ var __nrs = (function() {
             var st = stateOf(p, cfg);
             sessionMemo(s, cfg);
             var out = { my_info: Object.assign({ cur_rank: st.rank, lv: st.lv }, bandRange(st.lv)) };
-            for (var _i37 = 0, _BANDS = BANDS; _i37 < _BANDS.length; _i37++) {
-              var _lv2 = _BANDS[_i37];
+            for (var _i38 = 0, _BANDS = BANDS; _i38 < _BANDS.length; _i38++) {
+              var _lv2 = _BANDS[_i38];
               var list = listOf(cfg, _lv2);
               var topId = list[0];
               var top = BOTS[topId] || { icon: 10020, server_id: 1, player_name: p.attr.team_name };
@@ -20490,8 +20513,8 @@ var __nrs = (function() {
           var H = {};
           Object.defineProperty(H, "_gmSetRank", { enumerable: false, value: function value(p, rank) {
             var out = {};
-            for (var _i38 = 0, _Object$values2 = Object.values(BOARDS); _i38 < _Object$values2.length; _i38++) {
-              var cfg = _Object$values2[_i38];
+            for (var _i39 = 0, _Object$values2 = Object.values(BOARDS); _i39 < _Object$values2.length; _i39++) {
+              var cfg = _Object$values2[_i39];
               var st = stateOf(p, cfg), list = listFor(p, cfg), key = "p:" + p.player.id;
               list.splice(list.indexOf(key), 1);
               list.splice(Math.max(0, Math.min(list.length, rank - 1)), 0, key);
@@ -20714,8 +20737,8 @@ var __nrs = (function() {
             room.damage = dmg;
             room.win = dmg >= bossHp(room, p);
             room.state = "done";
-            for (var _i39 = 0, _humans = humans; _i39 < _humans.length; _i39++) {
-              var hp = _humans[_i39].hp;
+            for (var _i40 = 0, _humans = humans; _i40 < _humans.length; _i40++) {
+              var hp = _humans[_i40].hp;
               var r = raidOf(hp);
               r.keys -= 1;
               if (room.win) {
@@ -20746,8 +20769,8 @@ var __nrs = (function() {
           function wheelDef() {
             var raw = { 1: [[A.GOLD, 0, 2e4, 30], [A.GOLD, 0, 5e4, 15], [A.GOLD, 0, 15e4, 4], [A.SP, 0, 10, 14], [A.ITEM, 10010, 1, 8], [A.ITEM, 10090, 1, 8], [A.PK, 0, 20, 8], [A.PK2, 0, 20, 8], [A.TEAMEXP, 0, 500, 8], [A.STONE, 0, 20, 5], [A.ITEM, 40010, 2, 6], [A.EQUIP, 20004, 1, 6]], 2: [[A.STONE, 0, 30, 25], [A.STONE, 0, 80, 12], [A.STONE, 0, 300, 3], [A.GOLD, 0, 2e5, 15], [A.SP, 0, 30, 12], [A.ITEM, 10100, 1, 8], [A.ITEM, 10130, 1, 8], [A.PK, 0, 60, 8], [A.PK2, 0, 60, 8], [A.ITEM, soul(10540), 5, 6], [A.ITEM, soul(10130), 5, 8], [A.TEAMEXP, 0, 2e3, 6]], 3: [[A.GOLD, 0, 3e4, 25], [A.STONE, 0, 15, 15], [A.SP, 0, 10, 12], [A.ITEM, 10010, 1, 10], [A.ITEM, 10090, 1, 10], [A.ITEM, 40010, 3, 8], [A.PK, 0, 25, 8], [A.PK2, 0, 25, 8], [A.EQUIP, 20003, 1, 6], [A.ITEM, soul(10370), 3, 6], [A.TEAMEXP, 0, 800, 6], [A.ITEM, 10100, 1, 6]] };
             var items = [];
-            for (var _i40 = 0, _arr10 = [1, 2, 3]; _i40 < _arr10.length; _i40++) {
-              var tab = _arr10[_i40];
+            for (var _i41 = 0, _arr11 = [1, 2, 3]; _i41 < _arr11.length; _i41++) {
+              var tab = _arr11[_i41];
               var seq = 0;
               var _iterator98 = _createForOfIteratorHelper(raw[tab]), _step98;
               try {
@@ -20805,8 +20828,8 @@ var __nrs = (function() {
             var raw = [[A.STONE, 0, 50, 20], [A.STONE, 0, 200, 4], [A.GOLD, 0, 1e5, 18], [A.GOLD, 0, 3e5, 6], [A.SP, 0, 30, 14], [A.ITEM, 10190, 3, 14], [A.ITEM, 10190, 10, 6], [A.ITEM, 40010, 3, 10], [A.TEAMEXP, 0, 1500, 8], [A.ITEM, 10100, 1, 6], [A.ITEM, 10130, 1, 6], [A.PK, 0, 40, 8]];
             var out = [];
             var seq = 0;
-            for (var _i41 = 0, _raw = raw; _i41 < _raw.length; _i41++) {
-              var _raw$_i = _slicedToArray(_raw[_i41], 4), t = _raw$_i[0], id = _raw$_i[1], amount = _raw$_i[2], weight = _raw$_i[3];
+            for (var _i42 = 0, _raw = raw; _i42 < _raw.length; _i42++) {
+              var _raw$_i = _slicedToArray(_raw[_i42], 4), t = _raw$_i[0], id = _raw$_i[1], amount = _raw$_i[2], weight = _raw$_i[3];
               if (t === A.ITEM && !Config.item[id]) continue;
               out.push({ lucky_type: 4, seq: ++seq, item_type: t, item_id: id, item_amount: amount, weight: weight });
             }
@@ -21284,13 +21307,13 @@ var __nrs = (function() {
           function cleanBuild(b) {
             var out = { s: {}, g: {}, t: {} };
             if (!b || _typeof(b) !== "object") return out;
-            for (var _i42 = 0, _arr11 = [1, 2, 3, 4, 5, 6]; _i42 < _arr11.length; _i42++) {
-              var pos = _arr11[_i42];
+            for (var _i43 = 0, _arr12 = [1, 2, 3, 4, 5, 6]; _i43 < _arr12.length; _i43++) {
+              var pos = _arr12[_i43];
               var e = Config.equip[Number((b.s || {})[pos])];
               if (e && e.type === 2 && !EXP_SCROLLS.includes(e.id) && String(e.skill_pos).split("/").includes(String(pos))) out.s[pos] = e.id;
             }
-            for (var _i43 = 0, _arr12 = [1, 2, 3]; _i43 < _arr12.length; _i43++) {
-              var _pos2 = _arr12[_i43];
+            for (var _i44 = 0, _arr13 = [1, 2, 3]; _i44 < _arr13.length; _i44++) {
+              var _pos2 = _arr13[_i44];
               var _e3 = Config.equip[Number((b.g || {})[_pos2])];
               if (_e3 && _e3.type === 3 && String(_e3.skill_pos) === String(_pos2)) out.g[_pos2] = _e3.id;
             }
@@ -21350,16 +21373,16 @@ var __nrs = (function() {
             var b = build || { s: {}, g: {}, t: {} };
             var h2 = Object.assign({}, h);
             h2.secrets = {};
-            for (var _i44 = 0, _arr13 = [1, 2, 3, 4, 5, 6]; _i44 < _arr13.length; _i44++) {
-              var pos = _arr13[_i44];
+            for (var _i45 = 0, _arr14 = [1, 2, 3, 4, 5, 6]; _i45 < _arr14.length; _i45++) {
+              var pos = _arr14[_i45];
               var eid = (b.s || {})[pos] || def.s[pos];
               if (!eid) continue;
               var lv = eid === def.s[pos] && def.lv[pos] ? def.lv[pos] : gear.secretMaxLv(Config.equip[eid]);
               h2.secrets[pos] = { id: -(h.hero_id * 10 + Number(pos)), equip_id: eid, lv: lv, pos: Number(pos) };
             }
             h2.gems = [];
-            for (var _i45 = 0, _arr14 = [1, 2, 3]; _i45 < _arr14.length; _i45++) {
-              var _pos4 = _arr14[_i45];
+            for (var _i46 = 0, _arr15 = [1, 2, 3]; _i46 < _arr15.length; _i46++) {
+              var _pos4 = _arr15[_i46];
               var g = (b.g || {})[_pos4] || def.g[_pos4];
               if (g) h2.gems.push(g);
             }
@@ -21400,8 +21423,8 @@ var __nrs = (function() {
                 _iterator108.f();
               }
               var builds = {};
-              for (var _i46 = 0, _heroes2 = heroes; _i46 < _heroes2.length; _i46++) {
-                var id = _heroes2[_i46];
+              for (var _i47 = 0, _heroes2 = heroes; _i47 < _heroes2.length; _i47++) {
+                var id = _heroes2[_i47];
                 builds[id] = cleanBuild((t.builds || {})[id]);
               }
               var slots = [];
@@ -21561,8 +21584,8 @@ var __nrs = (function() {
             h.quality = Math.min(17, h.quality);
             var r = game.heroRecord(h);
             r.hp = Math.round(r.hp * b.hp);
-            for (var _i47 = 0, _arr15 = ["atk", "mp"]; _i47 < _arr15.length; _i47++) {
-              var k = _arr15[_i47];
+            for (var _i48 = 0, _arr16 = ["atk", "mp"]; _i48 < _arr16.length; _i48++) {
+              var k = _arr16[_i48];
               r[k] = Math.round(r[k] * b.atk);
             }
             return r;
@@ -23748,8 +23771,8 @@ var __nrs = (function() {
             for (var id in store.db.players) {
               var p = store.db.players[id];
               if (!p || p.god || !p.equips) continue;
-              for (var _i48 = 0, _arr16 = [20410, 20810]; _i48 < _arr16.length; _i48++) {
-                var sid = _arr16[_i48];
+              for (var _i49 = 0, _arr17 = [20410, 20810]; _i49 < _arr17.length; _i49++) {
+                var sid = _arr17[_i49];
                 if (p.equips[sid] > 0) {
                   p.items[sid] = (p.items[sid] || 0) + p.equips[sid];
                   delete p.equips[sid];
