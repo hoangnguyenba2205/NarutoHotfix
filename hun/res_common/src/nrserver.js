@@ -14916,7 +14916,26 @@ var __nrs = (function() {
               return fail(e);
             }
           }
+          var queue = [];
+          var busy = false;
           function simulateAsync(atkRecs, defRecs, seed, cb, maxMs) {
+            queue.push([atkRecs, defRecs, seed, cb, maxMs]);
+            pump();
+          }
+          function pump() {
+            if (busy || !queue.length) return;
+            busy = true;
+            var _queue$shift = queue.shift(), _queue$shift2 = _slicedToArray(_queue$shift, 5), a = _queue$shift2[0], d = _queue$shift2[1], s = _queue$shift2[2], cb = _queue$shift2[3], m = _queue$shift2[4];
+            runAsync(a, d, s, function(r) {
+              busy = false;
+              try {
+                cb(r);
+              } finally {
+                pump();
+              }
+            }, m);
+          }
+          function runAsync(atkRecs, defRecs, seed, cb, maxMs) {
             var g = glob();
             var later = typeof g.setTimeout === "function" ? g.setTimeout : typeof setTimeout === "function" ? setTimeout : null;
             if (!later) return cb(simulate(atkRecs, defRecs, seed));
@@ -15274,42 +15293,104 @@ var __nrs = (function() {
           var RAID_DAY_MAX = 30;
           var RAID_CATCHUP = 6;
           var RAID_CHANCE = 0.8;
-          function botRaids(p) {
+          function planRaids(p) {
             var a = arenaOf(p);
             var now = game.now();
             if (!a.raidAt) {
               a.raidAt = now;
-              return;
+              return 0;
             }
             var slots = Math.min(RAID_CATCHUP, Math.floor((now - a.raidAt) / RAID_EVERY));
-            if (slots <= 0) return;
+            if (slots <= 0) return 0;
             a.raidAt = now;
             var today = dayOf(now);
             if (a.raidDay !== today) {
               a.raidDay = today;
               a.raidCount = 0;
             }
-            var myKey = "p:" + p.player.id;
+            var n = 0;
             for (; slots > 0 && a.raidCount < RAID_DAY_MAX; slots--) {
               if (Math.random() >= RAID_CHANCE) continue;
-              var my = rankOf(myKey);
-              var cand = [];
-              for (var r2 = my + 1; r2 <= Math.min(RANKING.length, my + 10); r2++) if (typeof RANKING[r2 - 1] === "number") cand.push(r2);
-              if (!cand.length) break;
               a.raidCount += 1;
-              var r = cand[Math.floor(Math.random() * cand.length)];
-              var bot = dynFoe(BOTS[RANKING[r - 1]], p);
-              var botWin = rollWin(bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF)));
-              if (botWin) {
-                RANKING[my - 1] = bot.fighter_id;
-                RANKING[r - 1] = myKey;
-                a.rank = r;
-                BOTS[bot.fighter_id].win_count += 1;
-              } else a.winCount += 1;
-              var hd = addDefHistory(p, bot, botWin, botWin ? r - my : 0);
-              hd.raid = { my: my, r: r, key: bot.fighter_id };
+              n += 1;
+            }
+            return n;
+          }
+          function pickRaider(p) {
+            var my = rankOf("p:" + p.player.id);
+            var cand = [];
+            for (var r2 = my + 1; r2 <= Math.min(RANKING.length, my + 10); r2++) if (typeof RANKING[r2 - 1] === "number") cand.push(r2);
+            if (!cand.length) return null;
+            var r = cand[Math.floor(Math.random() * cand.length)];
+            return { my: my, r: r, bot: dynFoe(BOTS[RANKING[r - 1]], p) };
+          }
+          function applyRaid(p, rd, botWin, video) {
+            var a = arenaOf(p);
+            var my = rd.my, r = rd.r, bot = rd.bot;
+            if (botWin) {
+              RANKING[my - 1] = bot.fighter_id;
+              RANKING[r - 1] = "p:" + p.player.id;
+              a.rank = r;
+              BOTS[bot.fighter_id].win_count += 1;
+            } else a.winCount += 1;
+            var hd = addDefHistory(p, bot, botWin, botWin ? r - my : 0);
+            hd.raid = { my: my, r: r, key: bot.fighter_id };
+            if (video) {
+              hd.seed = video.seed;
+              hd.fight_data = video.fight_data;
+              hd.rv = replay.VIDEO_VERSION;
+              hd.real = 1;
+            }
+          }
+          function raidQuick(p, n) {
+            for (var i = 0; i < n; i++) {
+              var rd = pickRaider(p);
+              if (!rd) break;
+              applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))));
             }
             store.save();
+          }
+          var RAID_REAL_MS = 2e4;
+          function raidReal(p, n, done) {
+            var t0 = Date.now();
+            var left = n;
+            var _next = function next() {
+              if (left <= 0) {
+                store.save();
+                return done();
+              }
+              left -= 1;
+              var rd = pickRaider(p);
+              if (!rd) {
+                left = 0;
+                return _next();
+              }
+              if (Date.now() - t0 > RAID_REAL_MS) {
+                applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))));
+                return _next();
+              }
+              var seed = Math.floor(Math.random() * 2e9);
+              var atkRecs = rd.bot.heroes.map(botHeroRecord), defRecs = lineupHeroes(p, TEAM_DEF).map(botHeroRecord);
+              replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
+                if (sim) applyRaid(p, rd, sim.result, { seed: seed, fight_data: sim.fight_data });
+                else {
+                  console.log("[arena] tr\u1EADn bot l\u1ED7i, t\xEDnh nhanh:", replay.lastError());
+                  applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))));
+                }
+                _next();
+              });
+            };
+            _next();
+          }
+          function withRaids(p, reply) {
+            var n = planRaids(p);
+            if (n > 0 && replay.available()) return { async: function async(done) {
+              raidReal(p, n, function() {
+                return done(reply());
+              });
+            } };
+            if (n > 0) raidQuick(p, n);
+            return reply();
           }
           function arenaOf(p) {
             buildBots();
@@ -15476,11 +15557,12 @@ var __nrs = (function() {
           var H = {};
           H.ArenaInfo = function(s) {
             var p = s.player;
-            var a = arenaOf(p);
+            arenaOf(p);
             settleDailyReward(p);
-            botRaids(p);
             store.save();
-            return { rank: myRecord(p), fightCount: a.fightCount, lastFightTime: a.lastFightTime };
+            return withRaids(p, function() {
+              return { rank: myRecord(p), fightCount: arenaOf(p).fightCount, lastFightTime: arenaOf(p).lastFightTime };
+            });
           };
           H.MatchFighters = function(s) {
             var p = s.player;
@@ -15686,15 +15768,16 @@ var __nrs = (function() {
             return { representative: leaderboardRepresentative(s.player) };
           };
           H.ArenaFightHistory = function(s) {
-            botRaids(s.player);
-            var a = arenaOf(s.player);
-            if (a.history.length > HISTORY_MAX) {
-              a.history.length = HISTORY_MAX;
-              store.save();
-            }
-            return { history: a.history.map(function(h) {
-              return Object.assign({}, h, { fight_data: "" });
-            }) };
+            return withRaids(s.player, function() {
+              var a = arenaOf(s.player);
+              if (a.history.length > HISTORY_MAX) {
+                a.history.length = HISTORY_MAX;
+                store.save();
+              }
+              return { history: a.history.map(function(h) {
+                return Object.assign({}, h, { fight_data: "" });
+              }) };
+            });
           };
           function fixRaidResult(p, h, botWin) {
             var a = arenaOf(p);
@@ -15738,7 +15821,7 @@ var __nrs = (function() {
             return { async: function async(done) {
               var tries = 0;
               var t0 = Date.now();
-              var _next = function next() {
+              var _next2 = function next() {
                 var seed = (base + tries * 104729) % 2e9;
                 replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
                   tries++;
@@ -15751,7 +15834,7 @@ var __nrs = (function() {
                     store.save();
                     return done({ history: { id: h.id, fight_data: h.fight_data } });
                   }
-                  if (tries < REPLAY_TRIES && Date.now() - t0 < 6e4) return _next();
+                  if (tries < REPLAY_TRIES && Date.now() - t0 < 6e4) return _next2();
                   fixRaidResult(s.player, h, sim.result);
                   h.seed = seed;
                   h.fight_data = sim.fight_data;
@@ -15760,7 +15843,7 @@ var __nrs = (function() {
                   done({ history: { id: h.id, fight_data: h.fight_data } });
                 });
               };
-              _next();
+              _next2();
             } };
           };
           H.ClearArenaFightCD = function(s) {
