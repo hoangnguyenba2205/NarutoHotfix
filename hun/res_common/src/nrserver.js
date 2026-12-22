@@ -21744,7 +21744,8 @@ var __nrs = (function() {
           var solo = require_solo();
           var H = {};
           H.SoloInfo = function(s) {
-            return { teams: solo.soloOf(s.player).teams };
+            var st = solo.state(s.player);
+            return { teams: st.teams, defaults: st.defaults, defaultBuild: st.defaultBuild };
           };
           H.SoloSave = function(s, _ref256) {
             var _ref257 = _slicedToArray(_ref256, 1), json = _ref257[0];

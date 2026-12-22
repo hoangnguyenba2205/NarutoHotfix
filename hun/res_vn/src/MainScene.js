@@ -3753,7 +3753,7 @@ var RaidTeamView=BaseLayer.extend({
         RaidTeam.installEventEntry(this);
     };
     var enter=MainSceneLayer.prototype.onEnter;
-    MainSceneLayer.prototype.onEnter=function(){enter.apply(this,arguments);RaidTeam.installEventEntry(this);if(RaidTeam._reopen){RaidTeam._reopen=false;this.scheduleOnce(function(){RaidTeam.open();},.3);}};
+    MainSceneLayer.prototype.onEnter=function(){enter.apply(this,arguments);RaidTeam.installEventEntry(this);if(SoloTeam._reopen){SoloTeam._reopen=false;this.scheduleOnce(function(){SoloTeam.open();},.3);}if(RaidTeam._reopen){RaidTeam._reopen=false;this.scheduleOnce(function(){RaidTeam.open();},.3);}};
 })();
 
 /* Existing game sprites and the chapter hero-card component; no external UI assets. */
@@ -3922,6 +3922,8 @@ var SoloTeam = {
     view: null,
     open: function() {
         if (this.view) return;
+        // ảnh tướng, bí kíp, nhẫn cụ: màn chính chưa chắc đã nạp
+        try { Loading.addPlist(["res/hero_head.plist", "res/equip.plist", "res/tactic.plist", "res/ninja_tool.plist"]); } catch (e) { cc.log("solo plist: " + e); }
         this.view = new SoloTeamView();
         cc.director.getRunningScene().addChild(this.view, 10000);
     }
@@ -4264,6 +4266,8 @@ var SoloTeamView = BaseLayer.extend({
             this.call('SoloFight', [], function(r) {
                 SoloTeam.view = null;
                 this.removeFromParent(true);
+                MAINSCENE.currentViewStatus = null;
+                SoloTeam._reopen = true;
                 NR_LocalBattle(r);
             });
         });
