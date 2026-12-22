@@ -1626,15 +1626,17 @@ var NRQualityPicker = BaseLayer.extend({
     },
 
     nrBuild: function() {
-        var W = 600, H = 420, cx = this.nrCx = WINSIZE.width / 2, cy = this.nrCy = WINSIZE.height / 2;
+        var W = 620, H = this._hero ? 420 : 450, cx = this.nrCx = WINSIZE.width / 2, cy = this.nrCy = WINSIZE.height / 2;
         NumUnit.initScale9Sprite(cx, cy, W, H, this, 2);
-        var title = NumUnit.initLabelYellow(cx, cy + 170, this, 28, this._hero ? NR_T("Đổi phẩm") + ": " + this._hero.config.name : NR_T("Đổi phẩm tất cả tướng"));
+        var title = NumUnit.initLabelYellow(cx, cy + H / 2 - 36, this, 28, this._hero ? NR_T("Đổi phẩm") + ": " + this._hero.config.name : NR_T("Đổi phẩm tất cả tướng"));
         if (title.width > W - 120) title.setScale((W - 120) / title.width);
-        this._line = NumUnit.initLabel(cx, cy + 128, this, 20, "", cc.color(200, 225, 255));
+        this._line = NumUnit.initLabel(cx, cy + H / 2 - 72, this, 20, "", cc.color(200, 225, 255));
 
-        this.nrBtn(cx - 185, cy + 60, "-1", function() { this.nrPick(this._q - 1); });
-        this.nrBtn(cx + 185, cy + 60, "+1", function() { this.nrPick(this._q + 1); });
-        this._num = NumUnit.initLabel(cx, cy + 36, this, 20, "", cc.color(255, 255, 255));
+        // ô chọn mức phẩm: tâm nrRowY
+        var y = this.nrRowY = this._hero ? cy + 60 : cy + 70;
+        this.nrBtn(cx - 150, y, "-", function() { this.nrPick(this._q - 1); });
+        this.nrBtn(cx + 150, y, "+", function() { this.nrPick(this._q + 1); });
+        this._num = NumUnit.initLabel(cx, y - 22, this, 20, "", cc.color(255, 255, 255));
 
         if (this._hero) {
             this.nrBtn(cx - 185, cy - 25, NR_T("Thấp nhất"), function() { this.nrPick(this._info.min); });
@@ -1642,12 +1644,15 @@ var NRQualityPicker = BaseLayer.extend({
             this.nrBtn(cx + 185, cy - 25, NR_T("Cao nhất"), function() { this.nrPick(this._info.max); });
             this.nrBtn(cx, cy - 100, NR_T("Áp dụng"), function() { this.nrSend("set", this._q); }, true);
         } else {
-            this.nrBtn(cx, cy - 18, NR_T("Đặt tất cả"), function() { this.nrSend("set", this._q); }, true);
-            this.nrBtn(cx - 185, cy - 95, NR_T("Giảm 1"), function() { this.nrSend("add", -1); });
-            this.nrBtn(cx, cy - 95, NR_T("Phẩm gốc"), function() { this.nrSend("restore", 0); });
-            this.nrBtn(cx + 185, cy - 95, NR_T("Tăng 1"), function() { this.nrSend("add", 1); });
+            var gold = cc.color(255, 225, 120);
+            NumUnit.initLabel(cx, cy + 122, this, 20, NR_T("Đặt mọi tướng về cùng một phẩm:"), gold);
+            this._setBtn = this.nrBtn(cx, cy - 2, "", function() { this.nrSend("set", this._q); }, true);
+            NumUnit.initLabel(cx, cy - 58, this, 20, NR_T("Hoặc đổi từng tướng so với phẩm hiện tại:"), gold);
+            this.nrBtn(cx - 195, cy - 108, NR_T("Mỗi tướng -1"), function() { this.nrSend("add", -1); }, true);
+            this.nrBtn(cx, cy - 108, NR_T("Về phẩm gốc"), function() { this.nrSend("restore", 0); }, true);
+            this.nrBtn(cx + 195, cy - 108, NR_T("Mỗi tướng +1"), function() { this.nrSend("add", 1); }, true);
         }
-        NumUnit.initLabel(cx, cy - 168, this, 18, NR_T("Miễn phí. Cấp, kỹ năng và đồ đang đeo được giữ nguyên."), cc.color(140, 255, 140));
+        NumUnit.initLabel(cx, cy - H / 2 + 38, this, 18, NR_T("Miễn phí. Cấp, kỹ năng và đồ đang đeo được giữ nguyên."), cc.color(140, 255, 140));
         NumUnit.initBtnClose(cx + W / 2 - 10, cy + H / 2 - 10, this, this.onClose, 4, this);
         this.nrRefresh();
     },
@@ -1658,8 +1663,8 @@ var NRQualityPicker = BaseLayer.extend({
         btn.setPosition(x, y);
         this.addChild(btn, 3);
         var w = big ? 181 : 114;
-        var lb = (big ? NumUnit.initLabelYellow : NumUnit.initLabelBlue)(w / 2, 32, btn, big ? 26 : 22, text);
-        if (lb.width > w - 18) lb.setScale((w - 18) / lb.width);
+        var lb = btn.nrLb = (big ? NumUnit.initLabelYellow : NumUnit.initLabelBlue)(w / 2, 32, btn, big ? 26 : 22, text);
+        NR_fitLabel(lb, w - 24);
         return btn;
     },
 
@@ -1671,7 +1676,11 @@ var NRQualityPicker = BaseLayer.extend({
     nrRefresh: function() {
         var i = this._info;
         if (this._img) this._img.removeFromParent();
-        this._img = NumUnit.initImage(this.nrCx, this.nrCy + 72, "#ninja_level_" + this._q + ".png", this, 3);
+        this._img = NumUnit.initImage(this.nrCx, this.nrRowY + 14, "#ninja_level_" + this._q + ".png", this, 3);
+        if (this._setBtn) {
+            this._setBtn.nrLb.setString(NR_T("Đặt về phẩm") + " " + this._q);
+            NR_fitLabel(this._setBtn.nrLb, 157);
+        }
         this._num.setString(NR_T("Phẩm") + " " + this._q + " / " + i.max);
         this._line.setString(this._hero
             ? NR_T("Hiện tại") + ": " + i.low + "    " + NR_T("Phẩm gốc") + ": " + i.base
@@ -1723,7 +1732,7 @@ NRQualityPicker.open = function(hero, owner) {
         EventDispatcher.shared().removeListenerByDelgate(key, "NRQualityInfo");
         Loading.remove();
         if (pkgReader.getPkgError(data)) return;
-        cc.director.getRunningScene().addChild(new NRQualityPicker(hero, data.data, owner), 150);
+        cc.director.getRunningScene().addChild(new NRQualityPicker(hero, data.data, owner), 90);
     }, key);
     Loading.add();
     Netty.shared().sendPackage("NRQualityInfo", [hero ? hero.config.id : 0]);
