@@ -3965,13 +3965,17 @@ var SoloTeamView = BaseLayer.extend({
             this.refresh();
         });
     },
+    // vị trí tự xếp như đấu trường: slots[k] = thứ hạng từ trước ra sau của heroes[k]
+    arenaSlots: function(team) {
+        var reach = function(id) { return Number(Config.skill[id] && Config.skill[id].getValByKey("target_point")) || 0; };
+        var order = team.heroes.slice(0).sort(function(a, b) { return (reach(a) - reach(b)) || (a - b); });
+        team.slots = [];
+        for (var k = 0; k < team.heroes.length; k++) team.slots.push(order.indexOf(team.heroes[k]));
+    },
     normalize: function() {
         for (var t = 0; t < 2; t++) {
             var team = this._teams[t];
-            if (!team.slots || team.slots.length !== team.heroes.length) {
-                team.slots = [];
-                for (var k = 0; k < team.heroes.length; k++) team.slots.push(k);
-            }
+            this.arenaSlots(team);
             if (!team.builds) team.builds = {};
         }
     },
@@ -3995,8 +3999,8 @@ var SoloTeamView = BaseLayer.extend({
             }
             cb.call(self, packet.data);
         }, this);
+        this.scheduleOnce(timer, cmd === 'SoloFight' ? 60 : 20);
         Netty.shared().sendPackage(cmd, args);
-        this.scheduleOnce(timer, 20);
     },
     readNames: function() {
         for (var t = 0; t < 2; t++) {
@@ -4058,7 +4062,7 @@ var SoloTeamView = BaseLayer.extend({
         this._root.addChild(top, 6);
         var ready = this._teams[0].heroes.length > 0 && this._teams[1].heroes.length > 0;
         this.action(top, NR_T('BẮT ĐẦU SOLO'), this._W / 2, 585, function() { self.start(); }, ready && !this._pending, 250);
-        this._msgLabel.setString(this._msg || (ready ? NR_T('Kéo tướng để đổi ô · Chạm tướng để chỉnh đồ · Chạm lần nữa để bỏ chọn') : NR_T('Mỗi đội cần ít nhất 1 tướng')));
+        this._msgLabel.setString(this._msg || (ready ? NR_T('Vị trí tự xếp như đấu trường · Chạm tướng để chỉnh đồ · Chạm lần nữa để bỏ khỏi đội') : NR_T('Mỗi đội cần ít nhất 1 tướng')));
     },
     // cột hai bên: nhãn đội, kiểu đội hình, số tướng
     refreshSide: function() {
@@ -4066,24 +4070,17 @@ var SoloTeamView = BaseLayer.extend({
         if (this._side) this._side.removeFromParent(true);
         var side = this._side = new cc.Node();
         this._root.addChild(side, 4);
-        var forms = [['f23', '2-3'], ['f32', '3-2'], ['f122', '1-2-2'], ['f212', '2-1-2']];
         for (var t = 0; t < 2; t++) (function(tt) {
             var cx = tt === 0 ? 88 : self._W - 88, team = self._teams[tt];
             self.txt(side, tt === 0 ? NR_T('ĐỘI 1') : NR_T('ĐỘI 2'), cx, 540, 18, tt === 0 ? cc.color(120, 190, 255) : cc.color(255, 140, 120));
-            var cur = team.form || 'f23';
-            for (var k = 0; k < 4; k++) (function(def, idx) {
-                var b = self.action(side, def[1], cx - 33 + (idx % 2) * 66, 456 - Math.floor(idx / 2) * 52, function() { self.setForm(tt, def[0]); }, true, 62);
-                if (b && def[0] === cur) b.setColor(cc.color(255, 225, 130));
-            })(forms[k], k);
-            self.txt(side, team.heroes.length + NR_T('/5 tướng'), cx, 362, 15);
+            self.txt(side, team.heroes.length + NR_T('/5 tướng'), cx, 464, 16);
         })(t);
     },
     // vị trí ô i của đội t trên sân
     slotPos: function(t, i) {
-        var F = this.FIELD, sxw = F.sx * this._W / 1080, form = NR_FORMS[this._teams[t].form || 'f23'] || NR_FORMS.f23;
-        var p = form[i] || form[form.length - 1];
-        var lx = t === 0 ? p[0] : 1920 - p[0];
-        return { x: this._W / 2 + (lx - 960) * sxw, y: F.by + p[1] * F.sy };
+        // hàng so le như trận đấu trường: ô 0 gần giữa sân nhất, ô 1 và 3 thấp hơn
+        var near = 72, step = Math.min(112, (this._W / 2 - 205 - near) / 4), dx = near + i * step;
+        return { x: this._W / 2 + (t === 0 ? -dx : dx), y: i % 2 ? 356 : 436 };
     },
     heroAt: function(t, i) {
         var team = this._teams[t];
@@ -4162,7 +4159,7 @@ var SoloTeamView = BaseLayer.extend({
                 var d = self._drag;
                 if (!d) return;
                 var p = self._root.convertToNodeSpace(touch.getLocation());
-                if (!d.moved && d.hero && Math.abs(p.x - d.start.x) + Math.abs(p.y - d.start.y) > 14) { d.moved = true; self.startGhost(d.hero, p); }
+                /* vị trí tự xếp như đấu trường: không kéo thả */
                 if (d.moved && self._ghost) self._ghost.setPosition(p.x, p.y + 30);
             },
             onTouchEnded: function(touch) {
@@ -4231,17 +4228,13 @@ var SoloTeamView = BaseLayer.extend({
         this.changed(true);
     },
     changed: function(keepBottom) {
+        this.normalize();
+        this._sel = null;   // ô đổi chủ sau khi xếp lại
         this.queueSave();
         this.refreshTop();
         this.refreshSide();
         this.refreshField();
         this.refreshBottom(keepBottom);
-    },
-    setForm: function(t, f) {
-        this._teams[t].form = f;
-        this.queueSave();
-        this.refreshSide();
-        this.refreshField();
     },
     // ---- lưu lặng lẽ: gộp thay đổi liên tiếp, bắt đầu trận thì lưu chắc chắn
     queueSave: function() {
@@ -4263,12 +4256,13 @@ var SoloTeamView = BaseLayer.extend({
         this.readNames();
         this.call('SoloSave', [JSON.stringify({ teams: this._teams })], function(d) {
             this._teams = d.teams;
+            this.setMsg(NR_T('Đang tính trận…'));
             this.call('SoloFight', [], function(r) {
                 SoloTeam.view = null;
                 this.removeFromParent(true);
                 MAINSCENE.currentViewStatus = null;
                 SoloTeam._reopen = true;
-                NR_LocalBattle(r);
+                if (r.fight_data) NR_PlayReplay(r.fight_data, r); else NR_LocalBattle(r);
             });
         });
     },

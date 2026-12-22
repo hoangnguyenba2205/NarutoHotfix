@@ -972,9 +972,6 @@ var FightLayer = cc.Layer.extend({
                 }
             }
 
-            if (bm.nrForm && !bm.nrReportCmd) {
-                try { NumUnit.prompts((bm.result ? bm.atk_name : bm.def_name) + NR_T(" THẮNG!")); } catch (e) { cc.log("solo result: " + e); }
-            }
             if (bm.nrReportCmd) {
                 try { Netty.shared().sendPackage(bm.nrReportCmd, [bm.nrReportArg, bm.result ? 1 : 0, bm.arenaSeed || this.seed || 0, replayStr]); } catch (e) { cc.log("report error: " + e); }
             }

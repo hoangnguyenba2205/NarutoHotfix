@@ -21626,7 +21626,6 @@ var __nrs = (function() {
           var TEAM_MAX = 5;
           var EXP_SCROLLS = [30104, 30105, 30106, 30107];
           var TOOL_TYPES = [1, 2, 3, 5];
-          var FORMS = ["f23", "f32", "f122", "f212"];
           function soloOf(p) {
             if (!p.solo) p.solo = { teams: [{ name: "\u0110\u1ED9i A", heroes: [] }, { name: "\u0110\u1ED9i B", heroes: [] }] };
             return p.solo;
@@ -21769,7 +21768,7 @@ var __nrs = (function() {
                 slots[k] = q;
                 used.add(q);
               }
-              out.push({ name: String(t.name || (i ? "\u0110\u1ED9i B" : "\u0110\u1ED9i A")).slice(0, 24), heroes: heroes, slots: slots, builds: builds, form: FORMS.includes(t.form) ? t.form : "f23" });
+              out.push({ name: String(t.name || (i ? "\u0110\u1ED9i B" : "\u0110\u1ED9i A")).slice(0, 24), heroes: heroes, slots: slots, builds: builds });
             };
             for (var i = 0; i < 2; i++) {
               _loop9();
@@ -21806,7 +21805,19 @@ var __nrs = (function() {
           function payload(p) {
             var _soloOf$teams = _slicedToArray(soloOf(p).teams, 2), a = _soloOf$teams[0], b = _soloOf$teams[1];
             if (!a.heroes.length || !b.heroes.length) return null;
-            return { solo: 1, pk_classic: soloOf(p).classic ? 1 : 0, seed: Math.floor(Math.random() * 2e9), atk_heros: teamJson(p, a), def_heros: teamJson(p, b), atk_name: a.name, atk_lv: lvOf(p, a), def_name: b.name, def_lv: lvOf(p, b), atk_form: a.form || "f23", def_form: b.form || "f23", atk_slots: a.slots, def_slots: b.slots };
+            return {
+              solo: 1,
+              pk_classic: soloOf(p).classic ? 1 : 0,
+              seed: Math.floor(Math.random() * 2e9),
+              atk_heros: teamJson(p, a),
+              def_heros: teamJson(p, b),
+              atk_name: a.name,
+              atk_lv: lvOf(p, a),
+              def_name: b.name,
+              def_lv: lvOf(p, b),
+              plain: 1
+              // client xếp vị trí như đấu trường (BattleManager.placeUnit), không dùng đội hình riêng
+            };
           }
           function start(p, sessions) {
             var data = payload(p);
@@ -21876,6 +21887,7 @@ var __nrs = (function() {
           init_define_process_env();
           var store = require_store();
           var solo = require_solo();
+          var replay = require_replay_engine();
           var H = {};
           H.SoloInfo = function(s) {
             var st = solo.state(s.player);
@@ -21893,7 +21905,18 @@ var __nrs = (function() {
             return { teams: solo.soloOf(s.player).teams };
           };
           H.SoloFight = function(s) {
-            return solo.payload(s.player) || { error: "M\u1ED7i \u0111\u1ED9i c\u1EA7n \xEDt nh\u1EA5t 1 t\u01B0\u1EDBng" };
+            var d = solo.payload(s.player);
+            if (!d) return { error: "M\u1ED7i \u0111\u1ED9i c\u1EA7n \xEDt nh\u1EA5t 1 t\u01B0\u1EDBng" };
+            if (!replay.available()) return d;
+            return { async: function async(done) {
+              replay.simulateAsync(JSON.parse(d.atk_heros), JSON.parse(d.def_heros), d.seed, function(sim) {
+                if (!sim) {
+                  console.log("[solo] kh\xF4ng m\xF4 ph\u1ECFng \u0111\u01B0\u1EE3c tr\u1EADn:", replay.lastError());
+                  return done({ error: "Kh\xF4ng ch\u1EA1y \u0111\u01B0\u1EE3c tr\u1EADn n\xE0y, th\u1EED l\u1EA1i" });
+                }
+                done({ solo: 1, seed: d.seed, fight_data: sim.fight_data, isWin: sim.result ? 1 : 0, atk_name: d.atk_name, atk_lv: d.atk_lv, def_name: d.def_name, def_lv: d.def_lv });
+              });
+            } };
           };
           var Config = require_config();
           var game = require_game();

@@ -92,9 +92,9 @@ var ArenaModeView = BaseLayer.extend({
             title: NR_T("SOLO HAI ĐỘI"),
             titleColor: cc.color(140, 205, 255),
             lines: [
-                NR_T("• Tự chọn tướng và vị trí cho cả hai đội"),
+                NR_T("• Tự chọn tướng cho cả hai đội"),
                 NR_T("• Chỉnh bí kíp, ngọc, nhẫn cụ từng tướng"),
-                NR_T("• Đánh không giới hạn, không tính hạng")
+                NR_T("• Luật như đấu trường, không giới hạn lượt")
             ],
             btnText: NR_T("XẾP ĐỘI"),
             isSolo: true

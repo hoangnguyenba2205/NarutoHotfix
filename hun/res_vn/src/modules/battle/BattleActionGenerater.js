@@ -817,7 +817,6 @@ var BattleActionGenerater = cc.Class.extend({
         var sk = act.skill;
         var cfg = sk.config;
         var target = act.target;
-        if (sk && actor && actor.hero && actor.hero.config) sk.nrFrom = actor.hero.config.name; // offline: tên tướng gây hiệu ứng (bảng hiệu ứng ở trận Solo)
         var ske = sk.effects[effindex - 1];
         var dmgpersentup = 1;
 
