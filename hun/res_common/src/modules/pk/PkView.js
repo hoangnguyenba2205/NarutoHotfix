@@ -2,7 +2,7 @@
  * Created by Administrator on 2014/7/3.
  */
 
-var NR_ARENA_LIMITED = false;
+var NR_ARENA_LIMITED = false, NR_LIMITED_ALLOWED = null;
 var PkView = BaseLayer.extend({
 
     _bg:null,
@@ -293,11 +293,20 @@ var PkView = BaseLayer.extend({
                 }, nrSelf);
                 Netty.shared().sendPackage("LimitedArenaInfo", []);
             }, this);
-            nrBtn.setPosition(btn_team_change.x, btn_team_change.y - 70);
+            nrBtn.setPosition(btn_explain.x - 130, btn_explain.y);   // 3.26.7: cùng hàng, bên trái nút Quy tắc (trước đây đè nút Đổi thưởng)
             var nrLb = NumUnit.initLabelYellow(nrBtn.width / 2, nrBtn.height / 2, nrBtn, 20, NR_T("Tướng được dùng"));
             if (nrLb && nrLb.width > nrBtn.width - 14) nrLb.setScale((nrBtn.width - 14) / nrLb.width);
             menu.addChild(nrBtn);
             NumUnit.initLabelYellow(this._bg.width / 2, this._bg.height - 45, this._bg, 26, NR_T("ĐẤU TRƯỜNG GIỚI HẠN"));
+            // danh sách tướng được dùng cho màn xếp đội (PkTeamSet đánh dấu tướng bị cấm)
+            EventDispatcher.shared().addListener("LimitedArenaInfo", function(cmd, data) {
+                EventDispatcher.shared().removeListenerByDelgate(nrSelf._nrAllowDelegate, "LimitedArenaInfo");
+                if (pkgReader.getPkgError(data) || !data.data) return;
+                var ids = data.data.heroIds || [], m = {};
+                for (var k = 0; k < ids.length; k++) m[ids[k]] = true;
+                NR_LIMITED_ALLOWED = m;
+            }, nrSelf._nrAllowDelegate = {});
+            Netty.shared().sendPackage("LimitedArenaInfo", []);
         }
 
         if(gamePlayer.team_name == null || gamePlayer.team_name == "") {
@@ -613,6 +622,7 @@ var PkView = BaseLayer.extend({
     },
 
     onExit:function() {
+        NR_ARENA_LIMITED = false;   // PkTeamSet ở màn khác không đánh dấu tướng cấm
         var str = "";
         if(this._myPkData) {
             for(var i in this._myPkData.def_heros)
