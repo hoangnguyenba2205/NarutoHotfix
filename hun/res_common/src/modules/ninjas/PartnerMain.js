@@ -405,6 +405,22 @@ var PartnerMain = BaseLayer.extend({
         }, Delgate.delgate_PartnerMain);
     },
 
+    nrClipHero: function() {
+        var clip = this._nrHeroClip;
+        if (!clip) return;
+        var B = 3000, st = clip.nrShape, H = this.bg.height;
+        var box = function(x0, y0, x1, y1) {
+            st.drawPoly([cc.p(x0, y0), cc.p(x1, y0), cc.p(x1, y1), cc.p(x0, y1)], cc.color.WHITE, 1, cc.color.WHITE);
+        };
+        st.clear();
+        if (this.select == PARTNER.NONE) box(-B, -B, B, B);
+        else
+        {
+            box(1, -B, B, B);        // khung phải
+            box(-B, H + 1, 1, B);    // phía trên khung trái
+        }
+    },
+
     addScroll: function() {
         this.addArmatureHero(this._hero);   // 忍者动画
     },
@@ -614,7 +630,13 @@ var PartnerMain = BaseLayer.extend({
 
             _this.armatureHero.setPosition(160, 310);
             _this.armatureHero.scaleX = _this.armatureHero.scaleY = 1.2;
-            _this.bg.addChild(_this.armatureHero, 1);
+            if (_this._nrHeroClip) _this._nrHeroClip.removeFromParent();
+            var nrClip = _this._nrHeroClip = cc.ClippingNode.create();
+            nrClip.nrShape = cc.DrawNode.create();
+            nrClip.stencil = nrClip.nrShape;
+            nrClip.addChild(_this.armatureHero);
+            _this.bg.addChild(nrClip, 1);
+            _this.nrClipHero();
             _this.armatureHero.gotoAndPlay("wait");
 
             // 忍者动作还原
@@ -1391,6 +1413,7 @@ var PartnerMain = BaseLayer.extend({
                 this.popup1.runAction(cc.Sequence.create(action4, cc.CallFunc.create(function() {
                     this.removeChild(this.popup1);
                     this.select = PARTNER.NONE;
+                    this.nrClipHero();
                     this.isMoving = false;
                 }, this)));
 
@@ -1411,6 +1434,7 @@ var PartnerMain = BaseLayer.extend({
                 this.popup1 = this.popup2;
                 this.popup1.setLocalZOrder(6);   // 完成动作后 设至上层
                 this.select = btnType;
+                this.nrClipHero();
                 this.isMoving = false;
             }, this)));
 
@@ -1427,6 +1451,7 @@ var PartnerMain = BaseLayer.extend({
             this.popup1.runAction(cc.Sequence.create(action2, cc.CallFunc.create(function() {
                 this.popup1.setLocalZOrder(6);   // 完成动作后 设至上层
                 this.select = btnType;
+                this.nrClipHero();
                 this.isMoving = false;
             }, this)));
 
