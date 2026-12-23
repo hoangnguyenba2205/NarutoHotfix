@@ -3393,7 +3393,7 @@ var BattlePassDevView = BaseLayer.extend({
         this.art(root,'season_fire_legacy.png',lx-75,368,150,115);
 
         // Season & Level Info
-        this.text(root,'MÙA 01: DI SẢN HỎA CHÍ',lx,340,13,gold);
+        this.text(root,(data&&data.season.name)||'MÙA 01: DI SẢN HỎA CHÍ',lx,340,13,gold);
         this.text(root,'CÒN '+days+' NGÀY  ·  30 CẤP',lx,318,11,muted);
         this.text(root,'CẤP HIỆN TẠI: '+level,lx,292,16,white);
 
