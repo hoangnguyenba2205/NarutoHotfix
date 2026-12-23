@@ -156,14 +156,14 @@ var SkillView = cc.Layer.extend({
         this._scroll_H = hasTF ? 310 : 500;
         var posy = hasTF ? 0 : 22.5;
 
-        var len = 4;
-        if (this._hero.quality.quality >= Hero.QUALITY_JUEXING)
+        var len = 0, nrRows = {};
+        for (var nrI in skills)
         {
-            len = (skills.length - 1);
-            if(hasTF)
-            {
-                len--;
-            }
+            var nrRow = skills[nrI].config.quality;
+            if (nrRow == 0 || nrRow == 6 || nrRows[nrRow] || (nrRow == 5 && this._hero.quality.quality < Hero.QUALITY_JUEXING))
+                continue;
+            nrRows[nrRow] = nrI;   // mỗi dòng một chiêu, chiêu chính đứng trước chiêu phụ
+            len = Math.max(len, nrRow);
         }
 
         this._all_content_height = 125 * len;
@@ -183,6 +183,8 @@ var SkillView = cc.Layer.extend({
             if (index == 0 || index == 6)
                 continue;
             if (this._hero.quality.quality < Hero.QUALITY_JUEXING && index == 5)
+                continue;
+            if (nrRows[index] !== i)
                 continue;
             var skill = skills[i];
             // 觉醒功能天天、鸣人特殊处理
@@ -239,7 +241,7 @@ var SkillView = cc.Layer.extend({
         if(hasTF)
         {
             this.initTFSkill();
-            this.img_remain.y = 330;
+            this.img_remain.y = 545;
             this.txt_point.y = this.img_remain.y;
             this.txt_time[0].y = this.img_remain.y - 10;
             this.txt_time[1].y = this.img_remain.y - 10;
@@ -274,7 +276,7 @@ var SkillView = cc.Layer.extend({
             var skill = skills[i];
             var skillItem = new SkillItemTF(skill, this._hero);
             skillItem.x = 100 + i * 190;
-            skillItem.y = 480;
+            skillItem.y = 437;
             this.container .addChild(skillItem, 1);
         }
     },
