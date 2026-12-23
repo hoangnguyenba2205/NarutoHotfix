@@ -14953,14 +14953,18 @@ var __nrs = (function() {
           }
           var queue = [];
           var busy = false;
-          function simulateAsync(atkRecs, defRecs, seed, cb, maxMs) {
-            queue.push([atkRecs, defRecs, seed, cb, maxMs]);
+          function simulateAsync(atkRecs, defRecs, seed, cb, maxMs, sliceMs) {
+            var ctl = { cancelled: false, cancel: function cancel() {
+              ctl.cancelled = true;
+            } };
+            queue.push([atkRecs, defRecs, seed, cb, maxMs, sliceMs || SLICE_MS, ctl]);
             pump();
+            return ctl;
           }
           function pump() {
             if (busy || !queue.length) return;
             busy = true;
-            var _queue$shift = queue.shift(), _queue$shift2 = _slicedToArray(_queue$shift, 5), a = _queue$shift2[0], d = _queue$shift2[1], s = _queue$shift2[2], cb = _queue$shift2[3], m = _queue$shift2[4];
+            var _queue$shift = queue.shift(), _queue$shift2 = _slicedToArray(_queue$shift, 7), a = _queue$shift2[0], d = _queue$shift2[1], s = _queue$shift2[2], cb = _queue$shift2[3], m = _queue$shift2[4], slice = _queue$shift2[5], ctl = _queue$shift2[6];
             runAsync(a, d, s, function(r) {
               busy = false;
               try {
@@ -14968,9 +14972,9 @@ var __nrs = (function() {
               } finally {
                 pump();
               }
-            }, m);
+            }, m, slice, ctl);
           }
-          function runAsync(atkRecs, defRecs, seed, cb, maxMs) {
+          function runAsync(atkRecs, defRecs, seed, cb, maxMs, sliceMs, ctl) {
             var g = glob();
             var later = typeof g.setTimeout === "function" ? g.setTimeout : typeof setTimeout === "function" ? setTimeout : null;
             if (!later) return cb(simulate(atkRecs, defRecs, seed));
@@ -14983,10 +14987,11 @@ var __nrs = (function() {
             var t0 = Date.now(), limit = maxMs || MAX_WALL_MS;
             var _tick = function tick() {
               var r;
+              if (ctl.cancelled) return cb(fail(new Error("\u0111\xE3 hu\u1EF7")));
               try {
                 var ts = Date.now();
                 var done = false;
-                while (!done && Date.now() - ts < SLICE_MS) done = step(st, 5);
+                while (!done && Date.now() - ts < sliceMs) done = step(st, 5);
                 if (done) r = finish(st);
                 else if (Date.now() - t0 > limit) return cb(fail(new Error("m\xF4 ph\u1ECFng qu\xE1 " + limit + " ms")));
               } catch (e) {
@@ -15903,10 +15908,11 @@ var __nrs = (function() {
               }
               store.save();
             }
-            var RAID_REAL_MS = 2e4;
-            function raidReal(p, times, done) {
-              var t0 = Date.now();
+            function raidReal(p, times, job, done) {
               var i = 0;
+              var quick = function quick2(rd, at) {
+                return applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))), null, at);
+              };
               var _next = function next() {
                 if (i >= times.length) {
                   store.save();
@@ -15918,23 +15924,25 @@ var __nrs = (function() {
                   i = times.length;
                   return _next();
                 }
-                if (Date.now() - t0 > RAID_REAL_MS) {
-                  applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))), null, at);
+                if (job.hurry) {
+                  quick(rd, at);
                   return _next();
                 }
                 var seed = Math.floor(Math.random() * 2e9);
                 var atkRecs = rd.bot.heroes.map(botHeroRecord), defRecs = lineupHeroes(p, TEAM_DEF).map(botHeroRecord);
-                replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
+                job.sim = replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
                   if (sim) applyRaid(p, rd, sim.result, { seed: seed, fight_data: sim.fight_data }, at);
                   else {
-                    console.log("[arena] tr\u1EADn bot l\u1ED7i, t\xEDnh nhanh:", replay.lastError());
-                    applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))), null, at);
+                    if (!job.hurry) console.log("[arena] tr\u1EADn bot l\u1ED7i, t\xEDnh nhanh:", replay.lastError());
+                    quick(rd, at);
                   }
                   _next();
-                });
+                }, 0, RAID_SLICE_MS);
               };
               _next();
             }
+            var RAID_WAIT_MS = 8e3;
+            var RAID_SLICE_MS = 100;
             var RAID_JOB = null;
             function startRaids(p) {
               if (RAID_JOB) return;
@@ -15944,29 +15952,32 @@ var __nrs = (function() {
                 raidQuick(p, times);
                 return;
               }
-              var job = RAID_JOB = { waiters: [] };
-              raidReal(p, times, function() {
+              var job = RAID_JOB = { waiters: [], hurry: false, sim: null };
+              var timer = setTimeout(function() {
+                job.hurry = true;
+                if (job.sim) job.sim.cancel();
+              }, RAID_WAIT_MS);
+              raidReal(p, times, job, function() {
+                clearTimeout(timer);
                 RAID_JOB = null;
                 job.waiters.forEach(function(f) {
                   return f();
                 });
               });
             }
-            var HISTORY_WAIT_MS = 8e3;
-            function withRaids(p, reply, wait) {
-              startRaids(p);
-              if (!wait || !RAID_JOB) return reply();
+            function afterRaids(reply) {
+              if (!RAID_JOB) return reply();
               var job = RAID_JOB;
               return { async: function async(done) {
-                var sent = false;
-                var fin = function fin2() {
-                  if (!sent) {
-                    sent = true;
-                    done(reply());
+                job.waiters.push(function() {
+                  var r;
+                  try {
+                    r = reply();
+                  } catch (e) {
+                    r = { error: String(e && e.message || e) };
                   }
-                };
-                job.waiters.push(fin);
-                setTimeout(fin, HISTORY_WAIT_MS);
+                  done(r);
+                });
               } };
             }
             function arenaOf(p) {
@@ -16147,41 +16158,44 @@ var __nrs = (function() {
               var p = s.player;
               arenaOf(p);
               settleDailyReward(p);
+              startRaids(p);
               store.save();
-              return withRaids(p, function() {
+              return afterRaids(function() {
                 return { rank: myRecord(p), fightCount: arenaOf(p).fightCount, lastFightTime: arenaOf(p).lastFightTime };
               });
             };
             H2.MatchFighters = function(s) {
-              var p = s.player;
-              var a = arenaOf(p);
-              var my = a.rank;
-              var n = RANKING.length;
-              var pool = [];
-              for (var r = 1; r <= Math.min(10, n); r++) if (r !== my) pool.push(r);
-              for (var i = pool.length - 1; i > 0; i--) {
-                var j = Math.floor(Math.random() * (i + 1));
-                var _ref55 = [pool[j], pool[i]];
-                pool[i] = _ref55[0];
-                pool[j] = _ref55[1];
-              }
-              var ranks = new Set(pool.slice(0, 6));
-              var out = {};
-              var _iterator54 = _createForOfIteratorHelper(_toConsumableArray(ranks).sort(function(x, y) {
-                return x - y;
-              })), _step54;
-              try {
-                for (_iterator54.s(); !(_step54 = _iterator54.n()).done; ) {
-                  var _r12 = _step54.value;
-                  var rec = recordOfKey(p, RANKING[_r12 - 1]);
-                  if (rec) out[_r12] = rec;
+              return afterRaids(function() {
+                var p = s.player;
+                var a = arenaOf(p);
+                var my = a.rank;
+                var n = RANKING.length;
+                var pool = [];
+                for (var r = 1; r <= Math.min(10, n); r++) if (r !== my) pool.push(r);
+                for (var i = pool.length - 1; i > 0; i--) {
+                  var j = Math.floor(Math.random() * (i + 1));
+                  var _ref55 = [pool[j], pool[i]];
+                  pool[i] = _ref55[0];
+                  pool[j] = _ref55[1];
                 }
-              } catch (err) {
-                _iterator54.e(err);
-              } finally {
-                _iterator54.f();
-              }
-              return out;
+                var ranks = new Set(pool.slice(0, 6));
+                var out = {};
+                var _iterator54 = _createForOfIteratorHelper(_toConsumableArray(ranks).sort(function(x, y) {
+                  return x - y;
+                })), _step54;
+                try {
+                  for (_iterator54.s(); !(_step54 = _iterator54.n()).done; ) {
+                    var _r12 = _step54.value;
+                    var rec = recordOfKey(p, RANKING[_r12 - 1]);
+                    if (rec) out[_r12] = rec;
+                  }
+                } catch (err) {
+                  _iterator54.e(err);
+                } finally {
+                  _iterator54.f();
+                }
+                return out;
+              });
             };
             H2.PlayerArenaInfo = function(s, _ref56) {
               var _ref57 = _slicedToArray(_ref56, 1), fighterId = _ref57[0];
@@ -16365,7 +16379,7 @@ var __nrs = (function() {
               return { representative: leaderboardRepresentative(s.player) };
             };
             H2.ArenaFightHistory = function(s) {
-              return withRaids(s.player, function() {
+              return afterRaids(function() {
                 var a = arenaOf(s.player);
                 if (a.history.length > HISTORY_MAX) {
                   a.history.length = HISTORY_MAX;
@@ -16374,7 +16388,7 @@ var __nrs = (function() {
                 return { history: a.history.map(function(h) {
                   return Object.assign({}, h, { fight_data: "" });
                 }) };
-              }, true);
+              });
             };
             function fixRaidResult(p, h, botWin) {
               var a = arenaOf(p);
