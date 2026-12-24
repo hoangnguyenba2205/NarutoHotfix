@@ -37,6 +37,7 @@ var SkillView = cc.Layer.extend({
 
         this.img_remain = NumUnit.initImage(30, 545, resPlist.remain_skill_point, this, 0, 0);
         this.txt_point = NumUnit.initLabel(this.img_remain.x + this.img_remain.width + 5, this.img_remain.y, this, Cache.languageConfig.SkillView_pointSize, " 0  (01:00)", cc.color.WHITE, null, 0, 0, 0);
+        if (this.txt_point.enableStroke) this.txt_point.enableStroke(cc.color(10, 25, 50), 2);
         this.txt_time = NumUnit.initLabelTwoColor(80, 535, this, 24, "01:00", cc.color.WHITE, LANSTR.SkillView_getskillpoint, gameColor.gold);
         this.txt_time[0].visible = this.txt_time[1].visible = false;
         this.btn_buySkill = NumUnit.initButtonUI(resPlist.button_skill_buy, resPlist.button_skill_buy, this.buySkill, this);

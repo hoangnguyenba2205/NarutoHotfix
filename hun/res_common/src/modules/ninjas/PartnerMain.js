@@ -141,10 +141,11 @@ var PartnerMain = BaseLayer.extend({
     initBg: function() {
         this.bg = NumUnit.initImage(WINSIZE.width / 2 + 188, WINSIZE.height / 2, resPlist.ninjia_baseboard, this, 7);
         // 初始显示 详细信息
-        this.popup1 = new PartnerPopup(PARTNER.ATTRIBUTE, this._hero);
+        this.popup1 = new PartnerPopup(PARTNER.NONE);
         this.popup1.setPosition(-255, 0);
         this.addChild(this.popup1, 6);
         this.select = PARTNER.ATTRIBUTE;
+        this.nrShowContent(PARTNER.ATTRIBUTE);
 
         // 经验条
         this._expBottom = NumUnit.initImage(215, 110, resPlist.bar_hun_floor, this.bg);
@@ -405,20 +406,19 @@ var PartnerMain = BaseLayer.extend({
         }, Delgate.delgate_PartnerMain);
     },
 
-    nrClipHero: function() {
-        var clip = this._nrHeroClip;
-        if (!clip) return;
-        var B = 3000, st = clip.nrShape, H = this.bg.height;
-        var box = function(x0, y0, x1, y1) {
-            st.drawPoly([cc.p(x0, y0), cc.p(x1, y0), cc.p(x1, y1), cc.p(x0, y1)], cc.color.WHITE, 1, cc.color.WHITE);
-        };
-        st.clear();
-        if (this.select == PARTNER.NONE) box(-B, -B, B, B);
-        else
-        {
-            box(1, -B, B, B);        // khung phải
-            box(-B, H + 1, 1, B);    // phía trên khung trái
-        }
+    // gỡ nội dung khung trái
+    nrDropContent: function() {
+        if (this._nrContent) this._nrContent.removeFromParent();
+        this._nrContent = null;
+    },
+
+    // đặt nội dung khung trái vào khung phải, đúng vị trí nền khung trái khi đã mở (khung phải lệch +188, khung trái -255)
+    nrShowContent: function(btnType) {
+        this.nrDropContent();
+        var floor = this.popup1.popup;
+        var content = this._nrContent = btnType == PARTNER.MANNER ? new SkillView(this._hero) : new AttributeView(this._hero);
+        content.setPosition(this.bg.width / 2 - 188 - 255 - floor.width / 2, (this.bg.height - floor.height) / 2);
+        this.bg.addChild(content, 2);
     },
 
     addScroll: function() {
@@ -630,13 +630,7 @@ var PartnerMain = BaseLayer.extend({
 
             _this.armatureHero.setPosition(160, 310);
             _this.armatureHero.scaleX = _this.armatureHero.scaleY = 1.2;
-            if (_this._nrHeroClip) _this._nrHeroClip.removeFromParent();
-            var nrClip = _this._nrHeroClip = cc.ClippingNode.create();
-            nrClip.nrShape = cc.DrawNode.create();
-            nrClip.stencil = nrClip.nrShape;
-            nrClip.addChild(_this.armatureHero);
-            _this.bg.addChild(nrClip, 1);
-            _this.nrClipHero();
+            _this.bg.addChild(_this.armatureHero, 1);
             _this.armatureHero.gotoAndPlay("wait");
 
             // 忍者动作还原
@@ -1402,6 +1396,14 @@ var PartnerMain = BaseLayer.extend({
 
         if (this.select != PARTNER.NONE) // 当左侧有弹窗时
         {
+            if (this.select != btnType)
+            {
+                this.nrShowContent(btnType);
+                this.select = btnType;
+                this.isMoving = false;
+                return;
+            }
+            this.nrDropContent();
             this.popup1.setLocalZOrder(1);  // 重新设置层级
 
             if (this.select == btnType)  // 当选中当前按钮时
@@ -1413,45 +1415,25 @@ var PartnerMain = BaseLayer.extend({
                 this.popup1.runAction(cc.Sequence.create(action4, cc.CallFunc.create(function() {
                     this.removeChild(this.popup1);
                     this.select = PARTNER.NONE;
-                    this.nrClipHero();
                     this.isMoving = false;
                 }, this)));
 
                 return;
             }
-
-            // 新建一弹窗popup2 与 popup1 切换
-            var action_1 = cc.MoveTo.create(0.1, cc.p(this.popup1.x + 350, this.popup1.y));
-            this.popup1.runAction(cc.Sequence.create(action_1, cc.CallFunc.create(function() {
-                this.removeChild(this.popup1);
-            }, this)));
-
-            this.popup2 = new PartnerPopup(btnType, this._hero);
-            this.addChild(this.popup2, 0);
-
-            var action_2 = cc.MoveTo.create(0.3, cc.p(this.popup2.x - 255, this.popup2.y));
-            this.popup2.runAction(cc.Sequence.create(action_2, cc.CallFunc.create(function() {
-                this.popup1 = this.popup2;
-                this.popup1.setLocalZOrder(6);   // 完成动作后 设至上层
-                this.select = btnType;
-                this.nrClipHero();
-                this.isMoving = false;
-            }, this)));
-
         }
         else    // 左侧没有弹窗时
         {
             var action1 = cc.MoveTo.create(0.3, cc.p(this.bg.x + 188, this.bg.y));
             this.bg.runAction(cc.Sequence.create(action1));
 
-            this.popup1 = new PartnerPopup(btnType, this._hero);
+            this.popup1 = new PartnerPopup(PARTNER.NONE);
             this.addChild(this.popup1, 1);
 
             var action2 = cc.MoveTo.create(0.3, cc.p(this.popup1.x - 255, this.popup1.y));
             this.popup1.runAction(cc.Sequence.create(action2, cc.CallFunc.create(function() {
                 this.popup1.setLocalZOrder(6);   // 完成动作后 设至上层
+                this.nrShowContent(btnType);
                 this.select = btnType;
-                this.nrClipHero();
                 this.isMoving = false;
             }, this)));
 
