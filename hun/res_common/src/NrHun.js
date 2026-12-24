@@ -10,6 +10,10 @@ var NrHun = {
             if (!txt) return;
             var ov = JSON.parse(txt);
             for (var name in ov) {
+                if (name.charAt(0) == "+") {
+                    NrHun._append(alldata, name.substring(1), ov[name]);
+                    continue;
+                }
                 if (!alldata[name]) alldata[name] = [];
                 NrHun._apply(alldata[name], ov[name]);
             }
@@ -33,6 +37,12 @@ var NrHun = {
                 rows.push(copy);
             }
         }
+    },
+
+    // Bảng không có cột id (khoá "+tên bảng", tạo bởi tools/add_kawaki.py): thêm nguyên dòng vào cuối, Config.js đọc sau thì đè dòng trước.
+    _append: function(alldata, name, add) {
+        var rows = alldata[name] = alldata[name] || [];
+        for (var i = 0; i < add.length; i++) rows.push(add[i]);
     },
 
     _apply: function(rows, changes) {

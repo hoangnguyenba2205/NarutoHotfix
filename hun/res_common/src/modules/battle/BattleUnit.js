@@ -696,6 +696,22 @@ var BattleUnit = cc.Class.extend({
             this.hero.addSkillNoSort(linkskill2);
         }
 
+        // [Ninja Rebirth] Kawaki (bản online 1.0.3.90): phẩm 7 thêm chiêu phụ 21086, siêu thức tỉnh 2 thêm 21087 (cả đội công +15%, miễn đẩy lùi 15 giây)
+        if (this.hero.config.id == 11080)
+        {
+            var nrKw = [[Hero.RANK_MAX, 21086], [Hero.QUALITY_SUPER_AWAKETWO, 21087]];
+            for (var kw = 0; kw < nrKw.length; kw++)
+            {
+                if (!(this.hero.quality.quality >= nrKw[kw][0])) continue;
+                var kwHave = false, kwSks = this.hero.getSkills();
+                for (var kj in kwSks) if (kwSks[kj].id == nrKw[kw][1]) kwHave = true;
+                if (kwHave) continue;
+                var kwSk = new Skill(Config.skill[nrKw[kw][1]]);
+                kwSk.setLevel(1);
+                this.hero.addSkillNoSort(kwSk);
+            }
+        }
+
         //如果是三代雷影，则增加两个链接技能
         // [Ninja Rebirth] (người dùng chọn A 2026-11-13): addSkill -> addSkillNoSort như mọi tướng khác. addSkill sắp xếp lại _skills của
         // CHÍNH tướng người chơi (getUnzipObj dùng chung mảng) -> Hero.initReplaceSkill thay chiêu thức tỉnh theo vị trí bị lệch -> mất ô chiêu trong hồ sơ tướng
@@ -2760,7 +2776,7 @@ var BattleUnit = cc.Class.extend({
             for (var j = 0; j < 3; j++)
             {
                 var ske = sk.effects[j];
-                if (ske.isactive && ske._buffStatus == SKILLEFFECT_CHARM)
+                if (ske.isactive && (ske._buffStatus == SKILLEFFECT_CHARM || ske._buffStatus == SKILLEFFECT_STRONGCHARM))
                 {
                     rtn = ske;
                     break;
@@ -2769,6 +2785,37 @@ var BattleUnit = cc.Class.extend({
         }
 
         return rtn;
+    },
+
+    /**
+     * [Ninja Rebirth] Cuồng loạn (chiêu 1+ của Kawaki, dựng lại từ BattleUnit.jsc bản online 1.0.3.90): lượt kế tiếp bị ép tung nộ vào đồng đội
+     */
+    hasStrongCharmBuffer: function() {
+        var acts = this.actions;
+        for (var i = 0; i < acts.length; i++)
+        {
+            for (var j = 0; j < 3; j++)
+            {
+                var ske = acts[i].skill.effects[j];
+                if (ske.isactive && ske._buffStatus == SKILLEFFECT_STRONGCHARM) return ske;
+            }
+        }
+        return null;
+    },
+
+    // Nộ dùng được lúc cuồng loạn (bỏ loại tụ lực / dẫn); không có thì chỉ hỗn loạn
+    getDrivingSkill: function() {
+        var sks = this.hero.getSkills();
+        for (var i = 0; i < sks.length; i++)
+        {
+            var sk = sks[i];
+            if (sk.getLevel() <= 0 || sk.status > 0) continue;
+            if (sk.config.getValByKey("type") != SKILLTYPE_DRIVING) continue;
+            var cat = sk.config.getValByKey("category");
+            if (cat == SKILLCATAGORY_LAST || cat == SKILLCATAGORY_GUIDE) continue;
+            return sk;
+        }
+        return null;
     },
 
     /**
@@ -4707,8 +4754,22 @@ var BattleUnit = cc.Class.extend({
         //施法者出手
         if (getAction)
         {
+            // [Ninja Rebirth] Cuồng loạn: ép tung nộ ngay, không cần đủ chakra
+            var strongCharmForce = false;
+            if (unit.hasStrongCharmBuffer() && unit.getDrivingSkill() != null)
+            {
+                strongCharmForce = unit.castSkill(bmg, timepoint, true);
+                if (!strongCharmForce)
+                {
+                    return;
+                }
+                if (unit.idea)
+                {
+                    unit.idea.strongCharmForce = true;
+                }
+            }
             //再次检查单位能量是否能发大招
-            if (bmg._runningout > 0 || unit.isMonster || bmg.replaydata || bmg.isCheck())
+            else if (bmg._runningout > 0 || unit.isMonster || bmg.replaydata || bmg.isCheck())
             {
                 if (! unit.isMonster && bmg.isCheck())
                 {
@@ -4801,6 +4862,13 @@ var BattleUnit = cc.Class.extend({
             unit.roundIncrease();
             //清空目标，下次行动重新定位目标
             unit.removeIdea();
+
+            // [Ninja Rebirth] Cuồng loạn: tung nộ xong thì hết chakra và hết hiệu ứng
+            if (strongCharmForce)
+            {
+                unit.setPower(0);
+                bag.endStrongCharm(unit, timepoint);
+            }
         }
     },
 
@@ -4808,7 +4876,7 @@ var BattleUnit = cc.Class.extend({
      * 释放大招
      * @param unitid                单位id
      */
-    castSkill: function(bmg, timepoint) {
+    castSkill: function(bmg, timepoint, force) {   // [Ninja Rebirth] force: bị cuồng loạn ép; trả về có ra được chiêu không
         var unit = this;
         var bm = bmg.battleModle;
         var bag = BattleActionGenerater.instance();
@@ -4816,12 +4884,12 @@ var BattleUnit = cc.Class.extend({
         {
             //正在蓄力,设置为当前时间，下次轮询则会释放该技能
             unit.skillcatagroyMaxTo = timepoint;
-            return;
+            return false;
         }
 
-        var cancast = this.canCastSkill(bmg, timepoint);
+        var cancast = this.canCastSkill(bmg, timepoint, false, force);
 
-        if (cancast && !unit.isMonster)
+        if (cancast && !unit.isMonster && !force)
         {
             //需要打断正在释放的技能，并重置该技能的冷却（下次轮询使用该技能）
             var sk = bag.breakCast(bm, unit, timepoint, null);
@@ -4856,7 +4924,11 @@ var BattleUnit = cc.Class.extend({
                 {
                     cc.log("找不到技能ID为" + unit.idea.skill.config.id + "的技能表现配置！");
                 }
-                return;
+                if (!force)
+                {
+                    return false;
+                }
+                skillEffectInfo = { pause_time: 0 };
             }
             unit.idea.skill.castpause = unit.isMonster ? 0 : skillEffectInfo.pause_time; //如果是怪物暂停时间为0
             //如果是尾兽也需要暂停
@@ -4931,6 +5003,7 @@ var BattleUnit = cc.Class.extend({
                 cc.log("[" + bm + "]" + unit.hero.config.name + "(id:" + unit.id + ") 使用了大招：" + unit.idea.skill.config.name + ",暂停时间：" + unit.idea.skill.castpause);
             }
         }
+        return cancast;
     },
 
 
@@ -4951,7 +5024,7 @@ var BattleUnit = cc.Class.extend({
             for (var j = 0; j < 3; j++)
             {
                 var ske = sk.effects[j];
-                if (ske.isactive && (ske._buffStatus == SKILLEFFECT_SILENT || ske._buffStatus == SKILLEFFECT_CHARM))
+                if (ske.isactive && (ske._buffStatus == SKILLEFFECT_SILENT || ske._buffStatus == SKILLEFFECT_CHARM || ske._buffStatus == SKILLEFFECT_STRONGCHARM))
                 {
                     rtn = ske.buffStatus;
                     break;
@@ -4972,18 +5045,18 @@ var BattleUnit = cc.Class.extend({
      * @param timepoint
      * @param isProbe 为 true 时仅作 UI/可放探测：getIdea 可能消耗 SCRandom，探测结束后恢复种子，避免污染战斗随机流
      */
-    canCastSkill: function(bmg, timepoint, isProbe) {
+    canCastSkill: function(bmg, timepoint, isProbe, force) {
         var cancast = false;
         var unit = this;
 
         //单位能量未满
-        if (unit.getPower() != unit.getMaxPower() && !unit.inSkillPowerStatus && !unit.inSkillGuildStatus)
+        if (!force && unit.getPower() != unit.getMaxPower() && !unit.inSkillPowerStatus && !unit.inSkillGuildStatus)
         {
             return false;
         }
 
         //沉默状态
-        if (unit.isUnitInSilent() > 0)
+        if (!force && unit.isUnitInSilent() > 0)
         {
             return false;
         }
@@ -5009,9 +5082,9 @@ var BattleUnit = cc.Class.extend({
 
         try
         {
-            unit.nextidea = bmg.getIdea(unit, true);
+            unit.nextidea = force ? unit.idea : bmg.getIdea(unit, true);
 
-            if (this.canTouchTarget(bmg, unit.nextidea.target, unit.nextidea.skill))
+            if (unit.nextidea && this.canTouchTarget(bmg, unit.nextidea.target, unit.nextidea.skill))
             {
                 cancast = true;
             }

@@ -242,7 +242,7 @@ function NR_killCritOf(unit) {
 }
 
 // [Ninja Rebirth] tướng có chiêu giải ấn: 1 toàn đội, 2 đơn, 4 đơn mạnh (danh sách của HUN)
-var NR_JIEYIN_HERO = { 10410: 1, 10570: 1, 10640: 1, 10790: 1, 10810: 1, 10820: 1, 10830: 2, 10840: 2, 10860: 2, 10880: 2, 10900: 2, 10930: 2, 10940: 2, 10960: 2, 10970: 2, 11000: 2, 11020: 2, 11040: 4, 11060: 6, 17000: 1, 17001: 1 };
+var NR_JIEYIN_HERO = { 10410: 1, 10570: 1, 10640: 1, 10790: 1, 10810: 1, 10820: 1, 10830: 2, 10840: 2, 10860: 2, 10880: 2, 10900: 2, 10930: 2, 10940: 2, 10960: 2, 10970: 2, 11000: 2, 11020: 2, 11040: 4, 11060: 6, 11080: 4, 17000: 1, 17001: 1 };
 
 var BattleActionGenerater = cc.Class.extend({
 
@@ -421,6 +421,10 @@ var BattleActionGenerater = cc.Class.extend({
                 efba.jumpAction = cfg.getValByKey("lauch_num");
             }
 
+            if (idea && idea.strongCharmForce)
+            {
+                efba.strongCharmCast = true;   // [Ninja Rebirth] nộ do cuồng loạn ép ra: vùng đánh tính theo phe mình
+            }
 
             target.addBattleAction(efba);
 
@@ -910,7 +914,7 @@ var BattleActionGenerater = cc.Class.extend({
             }
 
             BattleManager.shared().removeGroundUnit(target);
-            var eg = actor.getAliveEnemy(bm, false, false);
+            var eg = act.strongCharmCast ? actor.getAliveFriends(bm) : actor.getAliveEnemy(bm, false, false);
             if (eg.length > 0)
             {
                 var arng = cfg.getValByKey("arng");
@@ -998,7 +1002,8 @@ var BattleActionGenerater = cc.Class.extend({
                     case SKILLARNG_MUTIRANDOMLOCKRPEAT:
                         //随机可重复多目标
                         var targetsAppend = new Array();
-                        targetsAppend = BattleAI.shared().getRandomEnemyRepeat(bm, actor, cfg.getValByKey("lauch_num"), false, true);
+                        targetsAppend = act.strongCharmCast ? BattleAI.shared().getRandomFriendRepeat(bm, actor, cfg.getValByKey("lauch_num")) :
+                            BattleAI.shared().getRandomEnemyRepeat(bm, actor, cfg.getValByKey("lauch_num"), false, true);
                         for (var i = 0; i < targetsAppend.length; i++)
                         {
                             var na = act.clone();
@@ -1057,7 +1062,7 @@ var BattleActionGenerater = cc.Class.extend({
                         {
 
                         }
-                        var ctarget = actor.nearlyEnemy(bm, false, true);
+                        var ctarget = act.strongCharmCast ? actor.nearlyFriend(bm, false, true) : actor.nearlyEnemy(bm, false, true);
                         if (ctarget)
                         {
                             target.setCurPosition(ctarget.getCurPosition());
@@ -3119,7 +3124,7 @@ var BattleActionGenerater = cc.Class.extend({
 
 
         //混乱
-        else if (vareffect == SKILLEFFECT_CHARM)
+        else if (vareffect == SKILLEFFECT_CHARM || vareffect == SKILLEFFECT_STRONGCHARM)
         {
             //检查魔免buff
             var mc = (this.magicBuffCounter(actor, target, bm, timepoint, ske.magicDmg)).v;
@@ -3138,7 +3143,7 @@ var BattleActionGenerater = cc.Class.extend({
 
             } else
             {
-                ske.buffStatus = SKILLEFFECT_CHARM;
+                ske.buffStatus = vareffect;
                 ske.buffEffVal = effval;
                 ske.breakcast = true;
                 this.breakCast(bm, target, timepoint, null);
@@ -5340,6 +5345,28 @@ var BattleActionGenerater = cc.Class.extend({
         }
     },
 
+    // [Ninja Rebirth] Cuồng loạn kết thúc ngay sau khi tung nộ (không chờ hết giờ)
+    endStrongCharm: function(target, timepoint) {
+        var acts = target.actions;
+        for (var i = 0; i < acts.length; i++)
+        {
+            var sk = acts[i].skill;
+            for (var j = 0; j < 3; j++)
+            {
+                var ske = sk.effects[j];
+                if (ske.isactive && ske.buffStatus == SKILLEFFECT_STRONGCHARM)
+                {
+                    ske.isactive = false;
+                    ske.doEffStarted = false;
+                    delete ske.limited;
+                    this.resumeBuff(target, ske, timepoint, sk);
+                    return true;
+                }
+            }
+        }
+        return false;
+    },
+
     resumeBuff: function(target, ske, timepoint, skill) {
 
         var bs = ske.buffStatus;
@@ -5545,7 +5572,7 @@ var BattleActionGenerater = cc.Class.extend({
             }
 
             //如果是魅惑类型的buff,则需要清空单位想法
-            if (bs == SKILLEFFECT_CHARM)
+            if (bs == SKILLEFFECT_CHARM || bs == SKILLEFFECT_STRONGCHARM)
             {
                 target.removeIdea();
             }
