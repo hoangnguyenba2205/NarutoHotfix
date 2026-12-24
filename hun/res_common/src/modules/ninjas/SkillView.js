@@ -241,10 +241,11 @@ var SkillView = cc.Layer.extend({
         if(hasTF)
         {
             this.initTFSkill();
-            this.img_remain.y = 545;
+            this.img_remain.y = 330;
             this.txt_point.y = this.img_remain.y;
             this.txt_time[0].y = this.img_remain.y - 10;
             this.txt_time[1].y = this.img_remain.y - 10;
+            this.btn_buySkill.y = this.img_remain.y + 2;
         }
         else{
             if(this.container ) {
@@ -255,6 +256,7 @@ var SkillView = cc.Layer.extend({
             this.txt_point.y = this.img_remain.y;
             this.txt_time[0].y = this.img_remain.y - 10;
             this.txt_time[1].y = this.img_remain.y - 10;
+            this.btn_buySkill.y = this.img_remain.y + 2;
         }
     },
 
@@ -276,7 +278,7 @@ var SkillView = cc.Layer.extend({
             var skill = skills[i];
             var skillItem = new SkillItemTF(skill, this._hero);
             skillItem.x = 100 + i * 190;
-            skillItem.y = 437;
+            skillItem.y = 480;
             this.container .addChild(skillItem, 1);
         }
     },
