@@ -22442,9 +22442,14 @@ var __nrs = (function() {
           var SITS = require_skill_drill_sits();
           var TZ_OFFSET = 25200;
           var EX = roster.HUN_EXCH;
-          var IDS = [].concat(EX.stamp, EX.doll, EX.medal).map(function(r) {
+          var FAMILIAR = [].concat(EX.stamp, EX.doll, EX.medal).map(function(r) {
             return r[1];
           });
+          var IDS = FAMILIAR.concat(Object.keys(Config.hero).map(Number).filter(function(id) {
+            return id >= 10010 && id <= 11070 && id !== 10580 && Config.hero[id].skill_id_5 && !FAMILIAR.includes(id);
+          }).sort(function(a, b) {
+            return a - b;
+          }));
           var DAYS = [1, 1, 3, 7, 14, 30];
           var KNOWN = 2;
           var LESSONS = function() {
@@ -22537,7 +22542,7 @@ var __nrs = (function() {
             } finally {
               _iterator142.f();
             }
-            return { ids: IDS, lv: lv, due: l.due, known: IDS.filter(function(id2) {
+            return { ids: IDS, fam: FAMILIAR.length, lv: lv, due: l.due, known: IDS.filter(function(id2) {
               return lv[id2] >= KNOWN;
             }).length, sits: SITS.length, won: SITS.filter(function(s) {
               return (st.f[s.id] || {}).w;
@@ -22581,13 +22586,10 @@ var __nrs = (function() {
             if (heroId) {
               var id = Number(heroId);
               if (!IDS.includes(id)) return { error: "Ch\u01B0a c\xF3 b\xE0i luy\u1EC7n cho t\u01B0\u1EDBng n\xE0y" };
-              var mate = id === 10210 ? 10070 : 10210;
-              return { watch: 1, ids: IDS, learn: [id], review: [], sit: null, heros: JSON.stringify([id, mate].map(function(x) {
-                return maxHero(x, ONE);
-              })) };
+              return { watch: 1, ids: IDS, fam: FAMILIAR.length, learn: [id], review: [], sit: null, heros: JSON.stringify([maxHero(id, ONE)]) };
             }
             var l = lesson(s.player), on = l.learn.concat(l.review);
-            return { watch: 0, ids: IDS, learn: l.learn, review: l.review, sit: l.sit && sitView(l.sit), heros: JSON.stringify(on.map(function(id2) {
+            return { watch: 0, ids: IDS, fam: FAMILIAR.length, learn: l.learn, review: l.review, sit: l.sit && sitView(l.sit), heros: JSON.stringify(on.map(function(id2) {
               return maxHero(id2, ONE);
             })) };
           };
