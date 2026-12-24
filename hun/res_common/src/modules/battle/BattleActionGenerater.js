@@ -241,6 +241,9 @@ function NR_killCritOf(unit) {
     return 0;
 }
 
+// [Ninja Rebirth] tướng có chiêu giải ấn: 1 toàn đội, 2 đơn, 4 đơn mạnh (danh sách của HUN)
+var NR_JIEYIN_HERO = { 10410: 1, 10570: 1, 10640: 1, 10790: 1, 10810: 1, 10820: 1, 10830: 2, 10840: 2, 10860: 2, 10880: 2, 10900: 2, 10930: 2, 10940: 2, 10960: 2, 10970: 2, 11000: 2, 11020: 2, 11040: 4, 11060: 6, 17000: 1, 17001: 1 };
+
 var BattleActionGenerater = cc.Class.extend({
 
     /**
@@ -630,11 +633,26 @@ var BattleActionGenerater = cc.Class.extend({
         var ac;
 
 
+        var nrT = null, nrJy = null;
         var len = acts.length;
         for (var i = 0; i < len; i++)
         {
             var isoneactive = false;
 
+            // [Ninja Rebirth] phần lớn hành động chỉ nằm chờ: không có ô nào tới lúc bắt đầu, hết hạn hay xoá thì bỏ qua các bước đó
+            var nrIdle = false;
+            if (acts[i])
+            {
+                var nrE = acts[i].skill.effects, e0 = nrE[0], e1 = nrE[1], e2 = nrE[2];
+                nrIdle = !(e0.doEffStarted ? e0.removePoint <= timepoint : (e0.isactive && e0.startCountPoint <= timepoint)) &&
+                    !(e1.doEffStarted ? e1.removePoint <= timepoint : (e1.isactive && e1.startCountPoint <= timepoint)) &&
+                    !(e2.doEffStarted ? e2.removePoint <= timepoint : (e2.isactive && e2.startCountPoint <= timepoint)) &&
+                    (e0.isactive != false || e1.isactive != false || e2.isactive != false ||
+                        !(e0.removePoint <= timepoint) || !(e1.removePoint <= timepoint) || !(e2.removePoint <= timepoint));
+            }
+
+            if (!nrIdle)
+            {
             if (acts[i] && acts[i].skill.effects[0].startCountPoint <= timepoint && acts[i].skill.effects[0].isactive && !acts[i].skill.effects[0].doEffStarted)
             {
                 ac = this.countSkillEffectByAction(acts[i], 1, bm, timepoint);
@@ -664,45 +682,39 @@ var BattleActionGenerater = cc.Class.extend({
             }
 
 
-            //特殊：如果有全体解印，需要解除debuff并广播解印技能的onHurt消息
-            if (acts[i] && acts[i].target && (acts[i].target.hero.config.id == 10410 || acts[i].target.hero.config.id == 10570 || acts[i].target.hero.config.id == 10640 || acts[i].target.hero.config.id == 10790 || acts[i].target.hero.config.id == 10810 || acts[i].target.hero.config.id == 10820 || acts[i].target.hero.config.id == 17000 || acts[i].target.hero.config.id == 17001) && acts[i].target.hasDebuff())
+            }
+
+            // [Ninja Rebirth] Giải ấn (toàn đội, đơn, đơn mạnh): thay 3 khối if quét lại mọi hiệu ứng ở từng hành động. Kết quả quét được nhớ
+            // cho tới khi có gì thay đổi trong vòng lặp này (nrT = null), nên giống hệt bản gốc mà thời gian không tăng theo bình phương số hành động.
+            if (isoneactive) nrT = null;
+            var nrTar = acts[i] ? acts[i].target : null;
+            var nrKind = nrTar ? NR_JIEYIN_HERO[nrTar.hero.config.id] : 0;
+            if (nrKind)
             {
-                var jysk = acts[i].target.hasJieYin();
-                if (jysk)
+                if (nrT !== nrTar)
                 {
-                    acts[i].target.willJieYin = true;
-                    acts[i].target.willJieYinSkillId = jysk.id
+                    nrT = nrTar;
+                    nrJy = null;
+                    var nrDeb = (nrKind & 3) ? nrTar.hasDebuff() : false;
+                    if ((nrKind & 1) && nrDeb) nrJy = nrTar.hasJieYin() || nrJy;
+                    if ((nrKind & 2) && nrDeb) nrJy = nrTar.hasJieYinDanTi() || nrJy;
+                    if ((nrKind & 4) && nrTar.hasDebuffEx()) nrJy = nrTar.hasJieYinDanTiEx() || nrJy;
+                }
+                if (nrJy)
+                {
+                    nrTar.willJieYin = true;
+                    nrTar.willJieYinSkillId = nrJy.id;
                 }
             }
 
-            //特殊：如果有单体解印，需要解除debuff并广播解印技能的onHurt消息
-            if (acts[i] && acts[i].target && (acts[i].target.hero.config.id == 10830 || acts[i].target.hero.config.id == 10840 || acts[i].target.hero.config.id == 10860 || acts[i].target.hero.config.id == 10880 || acts[i].target.hero.config.id == 10900 || acts[i].target.hero.config.id == 10930 || acts[i].target.hero.config.id == 10940 || acts[i].target.hero.config.id == 10960 ||
-                acts[i].target.hero.config.id == 10970 || acts[i].target.hero.config.id == 11000 || acts[i].target.hero.config.id == 11060 || acts[i].target.hero.config.id == 11020) && acts[i].target.hasDebuff())
-            {
-                var jysk = acts[i].target.hasJieYinDanTi();
-                if (jysk) // 单体解控
-                {
-                    acts[i].target.willJieYin = true;
-                    acts[i].target.willJieYinSkillId = jysk.id
-                }
-            }
 
-            //特殊：如果有强力单体解控，需要解除debuff并广播解印技能的onHurt消息
-            if (acts[i] && acts[i].target && (acts[i].target.hero.config.id == 11040 || acts[i].target.hero.config.id == 11060) && acts[i].target.hasDebuffEx())
-            {
-                var jysk = acts[i].target.hasJieYinDanTiEx();
-                if (jysk) // 强力单体解控
-                {
-                    acts[i].target.willJieYin = true;
-                    acts[i].target.willJieYinSkillId = jysk.id
-                }
-            }
-
+            if (nrIdle) continue;
 
             //清空已过时的技能影响。若3个效果已全部超时，则此action已完成使命，可以删除
             if (acts[i] && acts[i].skill.effects[0].doEffStarted && acts[i].skill.effects[0].removePoint <= timepoint)
             {
                 acts[i].skill.effects[0].isactive = false;
+                nrT = null;
                 delete acts[i].skill.effects[0].limited;
                 //如果是改变数值的buff，则需要相应恢复原数值
                 this.resumeBuff(acts[i].target, acts[i].skill.effects[0], timepoint, acts[i].skill);
@@ -710,12 +722,14 @@ var BattleActionGenerater = cc.Class.extend({
             if (acts[i] && acts[i].skill.effects[1].doEffStarted && acts[i].skill.effects[1].removePoint <= timepoint)
             {
                 acts[i].skill.effects[1].isactive = false;
+                nrT = null;
                 delete acts[i].skill.effects[1].limited;
                 this.resumeBuff(acts[i].target, acts[i].skill.effects[1], timepoint, acts[i].skill);
             }
             if (acts[i] && acts[i].skill.effects[2].doEffStarted && acts[i].skill.effects[2].removePoint <= timepoint)
             {
                 acts[i].skill.effects[2].isactive = false;
+                nrT = null;
                 delete acts[i].skill.effects[2].limited;
                 this.resumeBuff(acts[i].target, acts[i].skill.effects[2], timepoint, acts[i].skill);
             }
@@ -728,6 +742,7 @@ var BattleActionGenerater = cc.Class.extend({
             )
             {
                 delarr = acts.splice(i, 1);
+                nrT = null;
                 i--;
             }
 
