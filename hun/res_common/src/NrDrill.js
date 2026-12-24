@@ -752,7 +752,7 @@ var NrDrillView = BaseLayer.extend({
         NrDrillUI.button(p, "big", NR_T("BẮT ĐẦU"), 145, 50, 262, function() { self.start(); }, 26);
         // phải: danh sách tướng cuộn được
         NrDrillUI.pane(bg, 625, 254, 614, 470);
-        var tabs = [[NR_T("Quen"), d.ids.slice(0, d.fam)], [NR_T("Kẹo, key"), d.ids.slice(d.fam)], [NR_T("Cần ôn"), d.due]], list = tabs[this.tab][1], N = 6, cw = 98, ch = 112;
+        var tabs = [[NR_T("Tướng cũ"), d.ids.slice(0, d.fam)], [NR_T("Tướng mới"), d.ids.slice(d.fam)], [NR_T("Cần ôn"), d.due]], list = tabs[this.tab][1], N = 6, cw = 98, ch = 112;
         var sv = this.sv = ccui.ScrollView.create(), H = 420, inner = Math.max(H, Math.ceil(list.length / N) * ch + 6);
         sv.setDirection(ccui.ScrollView.DIR_VERTICAL);
         sv.setTouchEnabled(true);
