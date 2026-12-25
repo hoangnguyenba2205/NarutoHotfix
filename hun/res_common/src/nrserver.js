@@ -15302,7 +15302,6 @@ var __nrs = (function() {
             } finally {
               _iterator69.f();
             }
-            bm.nrHpTimeout = true;
             var mgr = g.BattleManager.shared();
             mgr.init();
             mgr.beginWithModle(bm, true, seed);
@@ -15959,7 +15958,7 @@ var __nrs = (function() {
             }
             st.pending = { foeId: foe.fighter_id, at: now() };
             store.save();
-            return { local: 1, need: 1, battles: [{ seed: Math.floor(Math.random() * 2e9), report: { cmd: "LimitedArenaReport", arg: String(foe.fighter_id) }, hp_timeout: true, atk_heros: heroJson(atk), def_heros: heroJson(foe.heroes), atk_name: p.attr.team_name, atk_lv: p.attr.team_lv, def_name: foe.player_name, def_lv: foe.player_lv }] };
+            return { local: 1, need: 1, battles: [{ seed: Math.floor(Math.random() * 2e9), report: { cmd: "LimitedArenaReport", arg: String(foe.fighter_id) }, atk_heros: heroJson(atk), def_heros: heroJson(foe.heroes), atk_name: p.attr.team_name, atk_lv: p.attr.team_lv, def_name: foe.player_name, def_lv: foe.player_lv }] };
           };
           H.LimitedArenaReport = function(s, _ref59) {
             var _ref60 = _slicedToArray(_ref59, 2), arg = _ref60[0], isWinRaw = _ref60[1];
@@ -19501,7 +19500,7 @@ var __nrs = (function() {
               c.pending = { type: type, at: now() };
               pushes.push(game.attrPush(p));
               store.save();
-              return { data: { local: 1, battles: [{ seed: Math.floor(Math.random() * 2e9), report: { cmd: "CrossBossReport", arg: "boss" }, hp_timeout: false, chain: false, atk_heros: JSON.stringify(atk.map(game.heroRecord)), def_heros: JSON.stringify(defs), atk_name: p.attr.team_name, atk_lv: p.attr.team_lv, def_name: "Boss li\xEAn server", def_lv: c.lv }] }, pushes: pushes };
+              return { data: { local: 1, battles: [{ seed: Math.floor(Math.random() * 2e9), report: { cmd: "CrossBossReport", arg: "boss" }, chain: false, atk_heros: JSON.stringify(atk.map(game.heroRecord)), def_heros: JSON.stringify(defs), atk_name: p.attr.team_name, atk_lv: p.attr.team_lv, def_name: "Boss li\xEAn server", def_lv: c.lv }] }, pushes: pushes };
             }
             var dmg = Math.round(teamPower(atk) * 30 * (0.85 + Math.random() * 0.3) * (type ? 1.5 : 1));
             var fightData = replayJson(atk, boss, true, dmg);
@@ -21668,7 +21667,7 @@ var __nrs = (function() {
                 var a = atk[i] || [], d = foe.teams[i] || [];
                 if (!a.length) return { error: "\u0110\u1ED9i " + (i + 1) + " ch\u01B0a c\xF3 Ninja ra tr\u1EADn" };
                 if (!d.length) return { error: "\u0110\u1ED1i th\u1EE7 ch\u01B0a c\xF3 \u0111\u1ED9i " + (i + 1) };
-                battles.push({ seed: Math.floor(Math.random() * 2e9), report: { cmd: "CrossFightReport", arg: cfg.key + ":" + i }, hp_timeout: true, chain: true, atk_heros: heroJson(a), def_heros: heroJson(d), atk_name: p.attr.team_name, atk_lv: p.attr.team_lv, def_name: foe.player_name, def_lv: foe.player_lv });
+                battles.push({ seed: Math.floor(Math.random() * 2e9), report: { cmd: "CrossFightReport", arg: cfg.key + ":" + i }, chain: true, atk_heros: heroJson(a), def_heros: heroJson(d), atk_name: p.attr.team_name, atk_lv: p.attr.team_lv, def_name: foe.player_name, def_lv: foe.player_lv });
               }
               st.used += 1;
               st.lastFightTime = now();
