@@ -887,7 +887,8 @@ var NrDrillStage = cc.Layer.extend({
             if (run) run.t += dt;
             NrDrill.tick(bm);
             NrDrill.brawl(bm, dt);
-            if (run && run === bm.nrDrill.run && run.dirty) self.drawRun();
+            run = bm.nrDrill.run;
+            if (run && run.dirty) self.drawRun();
         }, 0);
         this.next();
     },
@@ -917,6 +918,7 @@ var NrDrillStage = cc.Layer.extend({
     // bảng dưới: rộng vừa màn, chừa tai thỏ
     frame: function() {
         this.unfx();
+        this.strip = null;      // gỡ khỏi màn là mất đối tượng gốc, gọi tiếp sẽ ném lỗi
         if (this.root) this.root.removeFromParent(true);
         this.pad.clear();
         var W = this.W = Math.min(1190, WINSIZE.width - 130), H = this.H = 256, r = this.root = new cc.Node();
@@ -1004,7 +1006,7 @@ var NrDrillStage = cc.Layer.extend({
     },
     // Đánh thử: hàng trên là các lượt đã ra (chạm để đọc lại), dưới là giải thích chiêu của lượt đang chọn
     drawRun: function() {
-        var self = this, bm = this.bm, run = bm.nrDrill.run, off = this.stripOff(), r = this.frame(), W = this.W, w = W - 382, id = run.id, now = run.list[run.view], i;
+        var self = this, bm = this.bm, run = bm.nrDrill.run, off = this.off = this.stripOff(), r = this.frame(), W = this.W, w = W - 382, id = run.id, now = run.list[run.view], i;
         run.dirty = false;
         var head = this.who(r, id, "");
         if (!run.ult && !run.spent) {
@@ -1050,17 +1052,16 @@ var NrDrillStage = cc.Layer.extend({
             var i = 4 + n, t = NrDrill.data(run.id, i), top = n === 1 ? 239 : 123, on = run.talent === n, x = 226, ww = w - 56 - 104, h1, tag;
             NrDrillUI.icon(r, run.id, i, 192, top - 26, 46, on);
             tag = NrDrillUI.label(r, NrDrill.kind(run.id, i), x + ww, top - 4, 15, NR_DRILL_C.dim, 0, 1);
-            h1 = NrDrillUI.title(r, NrDrill.label(i) + ": " + String(NrDrill.skill(run.id, i).name).trim() + (on ? NR_T(" (đang dùng)") : ""), x, top - 12, 19, 0);
+            h1 = NrDrillUI.title(r, NrDrill.label(i) + ": " + String(NrDrill.skill(run.id, i).name).trim(), x, top - 12, 19, 0);
             NrDrillUI.fit(h1, ww - tag.width - 16);
             NrDrillUI.rows(r, NrDrill.rowsOf({ w: t.w, z: t.z, k: t.k, d: t.d, l: t.l, r: t.r }, st, NrDrill.passive(run.id, i)), x, top - 28, ww, 82);
-            NrDrillUI.button(r, "blue", on ? NR_T("Bỏ") : NR_T("Dùng"), 170 + w - 44, top - 52, 86, function() {
-                NrDrill.startRun(self.bm, run.id, on ? 0 : n);
-                self.drawRun();
-            }, 17);
+            if (on) { NrDrillUI.center(r, NR_T("Đang chọn"), 170 + w - 44, top - 52, 17, NR_DRILL_C.ok); return; }
+            // đổi nội tại: đóng bảng, đánh lại từ lượt 1
+            NrDrillUI.button(r, "blue", NR_T("Chọn"), 170 + w - 44, top - 52, 86, function() { NrDrill.startRun(self.bm, run.id, n).dirty = true; }, 17);
         });
         NrDrillUI.button(r, "mid", NR_T("Về trận"), this.W - 112, 48, 184, function() { run.peek = false; run.t = 0; run.dirty = true; }, 24);
     },
-    stripOff: function() { return this.strip && this.root && this.strip.getParent() === this.root ? this.strip.getInnerContainer().getPositionX() : 0; },
+    stripOff: function() { return this.strip ? this.strip.getInnerContainer().getPositionX() : this.off || 0; },
     // một ô trong hàng lượt: chạm để đọc lại và diễn lại chiêu của lượt đó
     tile: function(p, run, k) {
         var e = run.list[k], x = 30 + k * 78, on = k === run.view, size = on ? 56 : 46, at = NrDrill.slotOf(run.id, e.id), t = NR_DRILL_TURN[e.id], b;
