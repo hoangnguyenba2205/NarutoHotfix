@@ -95,7 +95,8 @@ var ActiveView = BaseLayer.extend({
         kind = parseInt(kind);
         if (isNaN(kind))
             return 99;
-        if (kind == 155) return 2;
+        if (kind == 155 || kind == 145) return 2;
+        if (kind >= 180 && kind <= 240) return 3;
         if (this._kindToLabel.hasOwnProperty(kind))
             return this._kindToLabel[kind];
         return 99;
