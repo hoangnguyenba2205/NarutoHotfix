@@ -817,7 +817,7 @@ var NrDrillView = BaseLayer.extend({
     // bước 3: chọn 1 trong 4 tướng cho tình huống
     drawSit: function(sit) {
         var self = this, bg = this.frame(NR_T("DÙNG ĐÚNG NGƯỜI")), i;
-        NrDrillUI.center(bg, sit.ask, 475, 466, 19, null, 890);
+        NrDrillUI.center(bg, NR_T("Chọn 1 tướng vào đội để thắng trận này"), 475, 466, 19, null, 890);
         var team = function(ids, x, name, color) {
             NrDrillUI.center(bg, name, x, 418, 17, color);
             for (var k = 0; k < ids.length; k++) {
