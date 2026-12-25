@@ -320,6 +320,57 @@ var NrDrill = {
     }
 };
 
+// ---------------------------------------------------------------- màn chọn của Học Viện Ninja, cùng kiểu thẻ với Đấu Trường
+var NrAcademy = {
+    lv: function() { return Math.min(ConfigGlobalVar.ARENA_OPEN_LV, ConfigGlobalVar.SCHOOL_OPEN_LV); },
+    view: function() {
+        if (this._view) return this._view;
+        return this._view = ArenaModeView.extend({
+            ctor: function(main, school) { this._school = school; this._super(main); },
+            initLayer: function() {
+                var self = this, W = WINSIZE.width, H = WINSIZE.height, old = gamePlayer.team_lv < ConfigGlobalVar.SCHOOL_OPEN_LV;
+                this.addChild(cc.LayerColor.create(cc.color(10, 15, 25, 240), W, H));
+                NumUnit.initLabelYellow(W / 2, H - 95, this, 26, NR_T("HỌC VIỆN NINJA")).enableStroke(cc.color(50, 25, 0), 2);
+                NumUnit.initLabel(W / 2, H - 120, this, 14, NR_T("Nơi rèn luyện, học chiêu và thử đội hình"), cc.color(190, 215, 240));
+                var line = cc.LayerColor.create(cc.color(210, 165, 75, 180), 420, 2);
+                line.setPosition(W / 2 - 210, H - 134);
+                this.addChild(line);
+                NumUnit.initBtnBack(50, H - 45, this, this.onClose, 3);
+                // màn hẹp thì thu nhỏ 3 thẻ cho vừa
+                var w = Math.min(350, Math.floor((W - 60) / 3)), h = 445, y = (H - 145) / 2 + 10, gap = w + Math.min(24, Math.floor((W - w * 3) / 4));
+                this.createModeCard(W / 2 - gap, y, w, h, {
+                    bgImage: "res/background/academy_mode_school.jpg",
+                    badge: NR_T("RÈN LUYỆN MỖI NGÀY"), badgeColor: cc.color(210, 120, 20, 240), borderColor: cc.color(240, 180, 50, 255),
+                    title: NR_T("HỌC VIỆN"), titleColor: cc.color(255, 225, 100),
+                    lines: [NR_T("• Huấn luyện theo bài, nhận Bí Kíp"), NR_T("• Khảm Bí Kíp cho tướng"), NR_T("• Ghép để nâng cấp Bí Kíp")],
+                    btnText: old ? NR_T("MỞ Ở LV") + ConfigGlobalVar.SCHOOL_OPEN_LV : NR_T("VÀO HỌC VIỆN"),
+                    open: function() {
+                        if (old) { NumUnit.prompts(LANSTR.teamlevelto + ConfigGlobalVar.SCHOOL_OPEN_LV + LANSTR.jiopen); return; }
+                        self._school();
+                        self.onClose();
+                    }
+                });
+                this.createModeCard(W / 2, y, w, h, {
+                    bgImage: "res/background/academy_mode_drill.jpg",
+                    badge: NR_T("HỌC CHIÊU TỪNG TƯỚNG"), badgeColor: cc.color(30, 130, 80, 240), borderColor: cc.color(95, 205, 135, 255),
+                    title: NR_T("LUYỆN SKILL"), titleColor: cc.color(150, 240, 175),
+                    lines: [NR_T("• Xem chiêu trên người rơm, đủ 107 tướng"), NR_T("• Trả lời câu hỏi, ôn lại theo ngày"), NR_T("• Chọn tướng hợp để thắng từng trận")],
+                    btnText: NR_T("VÀO LUYỆN"),
+                    open: function() { self.scheduleOnce(function() { NrDrill.open(); }, 0); }
+                });
+                this.createModeCard(W / 2 + gap, y, w, h, {
+                    bgImage: "res/background/arena_mode_solo.jpg",
+                    badge: NR_T("TỰ XẾP CẢ HAI ĐỘI"), badgeColor: cc.color(35, 100, 190, 240), borderColor: cc.color(90, 165, 240, 255),
+                    title: NR_T("SOLO HAI ĐỘI"), titleColor: cc.color(140, 205, 255),
+                    lines: [NR_T("• Tự chọn tướng cho cả hai đội"), NR_T("• Chỉnh bí kíp, ngọc, nhẫn cụ từng tướng"), NR_T("• Luật như đấu trường, không giới hạn lượt")],
+                    btnText: NR_T("XẾP ĐỘI"),
+                    open: function() { SoloTeam.open(); }
+                });
+            }
+        });
+    }
+};
+
 // ---------------------------------------------------------------- hình khống chế bị thiếu, cho mọi trận
 // Khoảng 38 chiêu có khống chế nhưng bảng buff_effect gốc (cả bản online) không có dòng hình (Sai chiêu 2+...), nên tướng trúng chiêu
 // mà không thấy gì. Hiện hình chung của game: choáng / bị nhốt, ngủ, câm lặng, khóa chakra. Chỉ là hình: chỉ đọc trạng thái, không đụng cách tính.
@@ -482,14 +533,19 @@ var NrMark = {
             if (NrDrill._back) { NrDrill._back = false; this.scheduleOnce(function() { NrDrill.open(); }, 0.3); }
         };
     }
-    if (typeof ArenaModeView !== "undefined") {
-        var init = ArenaModeView.prototype.initLayer;
-        ArenaModeView.prototype.initLayer = function() {
-            init.apply(this, arguments);
-            try {
-                var self = this;
-                NrDrillUI.button(this, "mid", NR_T("LUYỆN SKILL"), WINSIZE.width - 84 - 90, WINSIZE.height - 106, 176, function() { self.scheduleOnce(function() { NrDrill.open(); }, 0); }, 21);
-            } catch (e) { cc.log("drill button: " + e); }
+    // Học Viện Ninja: bấm vào thì chọn tính năng cũ, Luyện skill hoặc Solo hai đội. Hai phần sau mở cùng cấp Đấu Trường như trước,
+    // chỉ thẻ Học Viện giữ cấp gốc (52). Đánh xong bài tập của Học Viện thì initView gọi goSchool: vào thẳng tính năng cũ
+    if (typeof MainSceneLayer !== "undefined" && typeof ArenaModeView !== "undefined") {
+        var school = MainSceneLayer.prototype.goSchool, view = MainSceneLayer.prototype.initView;
+        MainSceneLayer.prototype.initView = function() {
+            this._nrBack = true;
+            try { return view.apply(this, arguments); } finally { this._nrBack = false; }
+        };
+        MainSceneLayer.prototype.goSchool = function() {
+            if (this._nrBack) return school.apply(this, arguments);
+            if (gamePlayer.team_lv < NrAcademy.lv()) { NumUnit.prompts(LANSTR.teamlevelto + NrAcademy.lv() + LANSTR.jiopen); return; }
+            var self = this;
+            this.addChild(new (NrAcademy.view())(this, function() { school.call(self); }), tagMain.NINJA_MAIN_LAYER, this.popupTag);
         };
     }
 })();

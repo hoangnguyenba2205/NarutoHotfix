@@ -42,12 +42,11 @@ var ArenaModeView = BaseLayer.extend({
         }
 
         // 3. Two Mode Cards
-        var cardW = Math.min(350, Math.floor((WINSIZE.width - 60) / 3));
+        var cardW = 350;
         var cardH = 445;
         var cardY = (WINSIZE.height - 145) / 2 + 10;
-        var cardGap = cardW + Math.min(24, Math.floor((WINSIZE.width - cardW * 3) / 4));
-        var leftX = WINSIZE.width / 2 - cardGap;
-        var rightX = WINSIZE.width / 2;
+        var leftX = WINSIZE.width / 2 - 195;
+        var rightX = WINSIZE.width / 2 + 195;
 
         // Card 1: Classic Arena (Team 7 Banner)
         this.createModeCard(leftX, cardY, cardW, cardH, {
@@ -81,23 +80,6 @@ var ArenaModeView = BaseLayer.extend({
             ],
             btnText: NR_T("VÀO THỬ THÁCH"),
             isLimited: true
-        });
-
-        // Card 3: Solo hai đội
-        this.createModeCard(rightX + cardGap, cardY, cardW, cardH, {
-            bgImage: "res/background/arena_mode_solo.jpg",
-            badge: NR_T("TỰ XẾP CẢ HAI ĐỘI"),
-            badgeColor: cc.color(35, 100, 190, 240),
-            borderColor: cc.color(90, 165, 240, 255),
-            title: NR_T("SOLO HAI ĐỘI"),
-            titleColor: cc.color(140, 205, 255),
-            lines: [
-                NR_T("• Tự chọn tướng cho cả hai đội"),
-                NR_T("• Chỉnh bí kíp, ngọc, nhẫn cụ từng tướng"),
-                NR_T("• Luật như đấu trường, không giới hạn lượt")
-            ],
-            btnText: NR_T("XẾP ĐỘI"),
-            isSolo: true
         });
     },
     createModeCard: function(centerX, centerY, width, height, options) {
@@ -182,7 +164,7 @@ var ArenaModeView = BaseLayer.extend({
 
         // Action button
         var onEnterMode = function() {
-            if (options.isSolo) { SoloTeam.open(); return; }
+            if (options.open) { options.open(); return; }
             NR_ARENA_LIMITED = !!options.isLimited;
             Netty.shared().sendPackage("NRArenaMode", [options.isLimited ? "limited" : "normal"]);
             self._main.addChild(new PkView(self._main), tagMain.NINJA_MAIN_LAYER, self._main.popupTag);

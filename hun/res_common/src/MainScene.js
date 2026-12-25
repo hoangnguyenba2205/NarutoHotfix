@@ -500,7 +500,7 @@ var MainSceneLayer = cc.Layer.extend({
 
         // NR: lên cấp là gỡ khoá ngay (trước đây đoạn này bị tắt: Học viện / Lôi Đài / Shop Boruto vẫn hiện ổ khoá tới khi
         // thoát game vào lại, dù bấm vào được vì nút kiểm tra cấp hiện tại)
-        if (gamePlayer.team_lv >= ConfigGlobalVar.SCHOOL_OPEN_LV && this.school_name)
+        if (gamePlayer.team_lv >= NrAcademy.lv() && this.school_name)
         {
             this.school_name.setColor(cc.color.YELLOW);
             if (this.school_lock)
@@ -742,10 +742,10 @@ var MainSceneLayer = cc.Layer.extend({
         this.school_area = this.initArea(1510, 250, resPlist.mainbg_school, this.goSchool, this.scrollView);
         var school_name_floor = NumUnit.initImage(this.school_area.x, this.school_area.y - this.school_area.height / 2 + 25, resPlist.mainbg_panel, this.scrollView, 5);
         this.school_name = NumUnit.initLabel(school_name_floor.width / 2, school_name_floor.height / 2, school_name_floor, Cache.languageConfig.MainScene_plagueSize, LANSTR.menushool);
-        if (gamePlayer.team_lv < ConfigGlobalVar.SCHOOL_OPEN_LV)
+        if (gamePlayer.team_lv < NrAcademy.lv())
         {
             this.school_lock = NumUnit.initImage(-10, school_name_floor.height / 2, resPlist.lock, school_name_floor);
-            NumUnit.initLabelBlack(27, 22, this.school_lock, 16, "LV" + ConfigGlobalVar.SCHOOL_OPEN_LV);
+            NumUnit.initLabelBlack(27, 22, this.school_lock, 16, "LV" + NrAcademy.lv());
         }
 
         // 竞技场 PK
