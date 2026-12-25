@@ -76,8 +76,9 @@ var NrDrill = {
     },
     num: function(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); },
     pct: function(v) { return String(Math.round(v * 1000) / 10).replace(".", ",") + "%"; },
-    // tên phẩm 1..12 lấy của game
-    rank: function(q) { return (Hero.QUALITY_NAME && Hero.QUALITY_NAME[q]) || NR_T("phẩm ") + q; },
+    // tên phẩm 1..12, chữ theo dòng "Bậc cần: ..." ở màn kỹ năng của game. Không dùng Hero.QUALITY_NAME: nó dựng lúc LANSTR chưa nạp nên toàn undefined
+    RANK: ["Genin", "Chunin", "Chunin+1", "Jounin", "Jounin+1", "Jounin+2", "Kage", "Kage+1", "Kage+2", "Kage+3", "Lục Đạo", "Lục Đạo+1"],
+    rank: function(q) { return NR_T(this.RANK[q - 1]); },
     // tên mốc mở thêm: 13-14 Thức tỉnh, 15-17 Vượt qua, 0 lúc thức tỉnh; own: phẩm mở chiêu, trùng thì có ngay từ đầu
     gate: function(q, own) {
         if (!q) return NR_T("Thức tỉnh");
@@ -427,7 +428,7 @@ var NrDrillUI = {
     },
     // bảng mô tả chiêu: cột nhãn + nội dung, tự thu nhỏ chữ cho vừa chiều cao h. Trả số pixel đã dùng.
     // phần tử thứ 4 của dòng: đứng cạnh dòng trước nếu cả hai đều ngắn hơn nửa bảng
-    rows: function(p, rows, x, top, w, h, min) {
+    rows: function(p, rows, x, top, w, h) {
         for (var z = 18; ; z--) {
             var y = top, made = [], col = 0, prev = null, py = 0, k, a, b, half;
             for (k = 0; k < rows.length; k++) {
@@ -450,13 +451,8 @@ var NrDrillUI = {
                 made.push(b);
                 prev = b;
             }
-            if (top - y <= h + z * 0.28) return top - y;
-            if (z <= (min || 12)) {
-                if (!min) return top - y;
-                z = 0;
-            }
+            if (top - y <= h + z * 0.28 || z <= 12) return top - y;
             for (k = 0; k < made.length; k++) made[k].removeFromParent(true);
-            if (!z) return 0;
         }
     }
 };
@@ -611,14 +607,8 @@ var NrDrillStage = cc.Layer.extend({
         var h1 = NrDrillUI.title(r, NrDrill.label(i) + (i >= 5 ? NR_T(" (chọn 1 trong 2)") : "") + ": " + String(NrDrill.skill(id, i).name).trim(), x, top - 12, 21, 0);
         var tag = NrDrillUI.label(r, NrDrill.kind(id, i) + (t.k ? "  |  " + (t.k === "v" ? NR_T("Sát thương vật lý") : t.k === "c" ? NR_T("Sát thương chakra") : NR_T("Vật lý và chakra")) : "") + "  |  " + NR_T("Mở ở ") + NrDrill.rank(t.q), x + w, top - 12, 16, NR_DRILL_C[t.k === "v" ? "phy" : t.k === "c" ? "mag" : t.k ? "mix" : "dim"], 0, 1);
         NrDrillUI.fit(h1, w - tag.width - 20);
-        var keep = !!note;
-        if (note === undefined && st && t.d.length) note = st.own ? NR_T("Lượt: một lần ra đòn của tướng. Sát thương tính theo tướng của bạn, chưa trừ thủ của địch.") : NR_T("Lượt: một lần ra đòn của tướng. Sát thương tính theo tướng max, chưa trừ thủ của địch.");
-        // câu ghi chú chung nhường chỗ khi mô tả dài
-        var rows = NrDrill.rows(id, i, st);
-        if (note && !NrDrillUI.rows(r, rows, x, top - 32, w, top - 68, keep ? 12 : 15)) note = keep ? note : "";
-        else if (note) rows = null;
-        if (note) NrDrillUI.fit(NrDrillUI.label(r, note, x, 24, 14, NR_DRILL_C.dim, 0, 0), w);
-        if (rows) NrDrillUI.rows(r, rows, x, top - 32, w, top - (note ? 68 : 50));
+        if (note) NrDrillUI.fit(NrDrillUI.label(r, note, x, 21, 14, NR_DRILL_C.dim, 0, 0), w);
+        NrDrillUI.rows(r, NrDrill.rows(id, i, st), x, top - 32, w, top - (note ? 64 : 50));
     },
     cast: function(s) { return s.i >= 0 && NrDrill.cast(this.bm, s.id, s.i); },
     next: function() {
@@ -681,8 +671,10 @@ var NrDrillStage = cc.Layer.extend({
             this.cast(s);
             this.who(r, s.id, (this.d.review.indexOf(s.id) >= 0 ? NR_T("Ôn lại. ") : "") + left);
             NrDrillUI.button(r, "blue", NR_T("Xem lại skill"), W - 88, 216, 104, function() { self.peek(s); }, 14);
+            // diễn lại đúng chiêu đang hỏi trên sân, không mở mô tả. Câu "của ai" không có nút này vì diễn là lộ tướng
+            NrDrillUI.iconButton(r, UiRes.button_replay_up, UiRes.button_replay_down, W - 176, 217, 54, function() { self.cast(s); });
             NrDrillUI.icon(r, s.id, s.i, x0 + 22, 220, 48, true);
-            NrDrillUI.fit(NrDrillUI.title(r, NrDrill.label(s.i) + ": " + String(NrDrill.skill(s.id, s.i).name).trim() + NR_T(". Chiêu này làm gì?"), x0 + 56, 220, 22, 0), w0 - 206);
+            NrDrillUI.fit(NrDrillUI.title(r, NrDrill.label(s.i) + ": " + String(NrDrill.skill(s.id, s.i).name).trim() + NR_T(". Chiêu này làm gì?"), x0 + 56, 220, 22, 0), w0 - 242);
             for (i = 0; i < 3; i++) this.option(r, s, i, x0 + w0 / 2, 162 - i * 58, w0, 54);
             for (i = 0; i < 3; i++) {
                 NrDrillUI.title(s.btn[i], "ABC".charAt(i), 26, 27, 22);
