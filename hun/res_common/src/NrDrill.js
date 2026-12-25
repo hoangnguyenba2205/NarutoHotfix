@@ -612,6 +612,13 @@ var NrMark = {
             if (c && this._charactersArr.indexOf(c) < 0) delete this._charactersById[id];
             return byId.apply(this, arguments);
         };
+        // giả chết rồi sống lại: hình còn mang trạng thái gục nên không đi, không giật, không hiện máu tới khi ra chiêu
+        var revie = FightDataManager.prototype.onRevieHandler;
+        FightDataManager.prototype.onRevieHandler = function(key, time, unit) {
+            var c = this.getCharacterById(unit.id);
+            if (c && c.actionState === KACTIONSTATE_KNOCKEDOUT) c.actionState = KACTIONSTATE_IDLE;
+            return revie.apply(this, arguments);
+        };
         CharacterLayer.prototype.addCharacter = function(c) {
             this.getCharacterById(c.data.id);
             return join.apply(this, arguments);
