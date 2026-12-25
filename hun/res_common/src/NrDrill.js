@@ -271,66 +271,45 @@ var NrDrill = {
         u.setPower(u.getMaxPower());
         if (!mgr.clientSkillCastList.length) mgr.clientSkillCastList.push({ unit_id: u.id });
     },
-    // mộc nhân địch bị hỗn loạn: đánh như lính cận chiến trong cốt truyện, tức là đi tới sát người đứng gần nhất, đứng thẳng đánh từng đòn
-    // (trúng sau 0,65 giây, nghỉ 1 giây), hết hỗn loạn hoặc tướng tung nộ thì đi về chỗ. Chỉ là hình: vị trí và máu trong trận không đổi
-    ARM_Y: -65,             // chỗ đặt thân trong BaseCharacter.init
-    WALK: 260, NEAR: 74, HIT_AT: 0.65, AGAIN: 1.65, HIT_FX: 2014,
+    // mộc nhân địch bị hỗn loạn: ra đòn y như ở chế độ Mộc Nhân, tức là đứng yên tại chỗ, quay về người gần nhất rồi ném ám khí.
+    // Dùng thẳng hình, tốc độ bay, tiếng và số máu của đòn 15203 trong game; chỉ là hình, máu và vị trí trong trận không đổi
+    THROW: 15203, THROW_EVERY: 3.1,
     brawl: function(bm, dt) {
-        var st = bm.nrDrill, foes = bm.defenceGroupBackup, mgr = BattleManager.shared(), now = mgr.battleTime(), on = this.character(st.on), i, u, c, b, home, goal, d, t, side;
-        if (!mgr._isRunning) return;       // dừng để đọc trong phần Đánh thử thì vẫn đánh tiếp
+        var st = bm.nrDrill, foes = bm.defenceGroupBackup, mgr = BattleManager.shared(), now = mgr.battleTime(), data = FightDataManager.instance(), on = this.character(st.on), i, u, c, b, to, fx, a, p, q;
+        if (!mgr._isRunning) return;
         if (!st.brawl) st.brawl = [];
         for (i = 0; i < foes.length; i++) {
             u = foes[i];
             b = st.brawl[i];
-            if (!(c = this.character(u)) || !c.armature) continue;
-            home = u.getCurPosition();
+            if (!(c = this.character(u))) continue;
             var mad = !!u.hasCharmBuffer() && !u.hasFaintBuff(now) && !(on && on.isReleasingSkill);
             if (!b) {
                 if (!mad) continue;
-                b = st.brawl[i] = { x: home.x, y: home.y, to: this.nearest(foes, i), t: 0, step: 0, n: 0 };
+                b = st.brawl[i] = { t: -0.12 * i, to: -1, face: c.scaleX };        // lệch nhịp nhau như lúc đánh thật
             }
-            if (b.fx && (b.fxt -= dt) <= 0) this.unhit(b, i);
-            if (b.to < 0) { st.brawl[i] = null; continue; }
-            // đứng cạnh nhau theo thứ tự chỗ gốc, nên hai người đánh nhau thì gặp ở giữa chứ không đổi chỗ
-            goal = home;
-            if (mad) {
-                var foe = foes[b.to], q = foe.getCurPosition(), at = st.brawl[b.to] || q;
-                side = home.x === q.x ? (i < b.to ? -1 : 1) : home.x < q.x ? -1 : 1;
-                goal = { x: at.x + side * this.NEAR, y: at.y + (home.y === q.y ? 0 : home.y < q.y ? -8 : 8) };
+            b.t += dt;
+            if (b.t < 0) continue;
+            fx = data.getSkillEffectInfo(this.THROW);
+            if (b.to < 0) {
+                if (!mad) { c.setScaleX(b.face); st.brawl[i] = null; continue; }
+                if (st.run && st.run.paused || (b.to = this.nearest(foes, i)) < 0) { b.t = 0; continue; }        // đang pause thì không ném thêm
+                p = u.getCurPosition();
+                q = foes[b.to].getCurPosition();
+                c.setScaleX(q.x >= p.x ? 1 : -1);
+                b.fly = b.hit = false;
+                b.land = fx.caster_next_time + Math.sqrt((q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y)) / fx.fly_speed;
             }
-            var dx = goal.x - b.x, dy = goal.y - b.y, face = 0, lean = 0, push = 0, hop = 0;
-            d = Math.sqrt(dx * dx + dy * dy);
-            if (d > (mad ? 6 : 0.5) && (!b.t || !mad)) {
-                t = Math.min(1, this.WALK * dt / d);
-                b.x += dx * t;
-                b.y += dy * t;
-                b.t = 0;
-                b.step += dt;
-                hop = Math.abs(Math.sin(b.step * 11)) * 9;
-                face = mad ? -side : dx > 0 ? 1 : -1;
-            } else if (!mad) {
-                this.unbrawl(c, b, i);
-                st.brawl[i] = null;
-                continue;
-            } else {
-                // thu người lại rồi đánh tới một nhịp ngắn
-                b.t += dt;
-                t = b.t;
-                face = -side;
-                if (t < 0.5) push = -Math.min(1, t / 0.3);
-                else if (t < this.HIT_AT) push = -1 + 3 * (t - 0.5) / (this.HIT_AT - 0.5);
-                else push = Math.max(0, 2 * (1 - (t - this.HIT_AT) / 0.25));
-                lean = push * 7;
-                push *= 9;
-                if (!b.hit && t >= this.HIT_AT) { b.hit = true; this.strike(foes[b.to], b, i); }
-                if (t >= this.AGAIN) { b.t = 0; b.hit = false; }
+            to = foes[b.to];
+            a = { target: to, skill: { config: { id: this.THROW }, effects: [{ physicDmg: 1 }] } };
+            if (!b.fly && b.t >= fx.caster_next_time) {
+                b.fly = true;
+                SkillHelper.instance().playFlyEffect(fx, c, a);
             }
-            c.syncDataPosition = false;      // để BaseCharacter.update khỏi kéo về chỗ gốc
-            c.setPosition(b.x, b.y);
-            t = c.scaleX < 0 ? -1 : 1;       // nút cha có thể đang lật
-            c.armature.setPosition(push * face * t, this.ARM_Y + hop);
-            c.armature.setRotation(lean * face * t);
-            c.armature.setScaleX(-face * t);          // hình gốc quay mặt sang trái
+            if (!b.hit && b.t >= b.land) {
+                b.hit = true;
+                if (this.character(to)) data.onHurtHandler(null, now, to, a);
+            }
+            if (b.hit && (!mad || b.t >= this.THROW_EVERY)) { b.t = 0; b.to = -1; }
         }
     },
     nearest: function(foes, i) {
@@ -341,34 +320,6 @@ var NrDrill = {
             if (to < 0 || d < best) { best = d; to = j; }
         }
         return to;
-    },
-    // trúng đòn: người kia giật mình, tia va chạm và tiếng đánh của lính. Tiếng chỉ kêu đòn đầu, đứng đọc lâu khỏi ồn
-    strike: function(u, b, i) {
-        var c = this.character(u), fx;
-        if (!c) return;
-        c.hurtWithDamage();
-        if (!b.n++) { try { SoundManager.playEffect("res/soundeffect/" + (1001 + i % 3) + ".mp3"); } catch (e) { /* thiếu tiếng thì thôi */ } }
-        if (!(fx = SkillHelper.instance().getArmatureAnimation(this.HIT_FX, "effect"))) return;
-        juggler.add(fx);
-        fx.setPosition(0, 5);
-        fx.setScale(0.7);
-        fx.gotoAndPlay("effect");
-        c.addBuffEffect(fx, "nrHit" + i, 1);
-        b.fx = u;
-        b.fxt = 0.5;                         // 14 hình ở 24 hình/giây, gỡ trước khi lặp lại
-    },
-    unhit: function(b, i) {
-        var c = b.fx && this.character(b.fx);
-        b.fx = null;
-        if (c) c.removeBuffEffect("nrHit" + i);
-    },
-    unbrawl: function(c, b, i) {
-        this.unhit(b, i);
-        c.syncDataPosition = true;
-        c.setPosition(b.x, b.y);
-        c.armature.setPosition(0, this.ARM_Y);
-        c.armature.setRotation(0);
-        c.armature.setScaleX(1);
     },
     // ---- Đánh thử: tướng tự ra đòn theo đúng thứ tự engine chọn. Đang pause: ra xong một lượt, tới lúc được đánh tiếp thì cả trận dừng
     // (BattleManager.update bọc bên dưới) chờ bấm skip; auto (play, mặc định): không dừng, đánh liên tục đúng nhịp trận thật.
@@ -627,7 +578,7 @@ var NrMark = {
     var res = NumUnit.prepareLoadingRes;
     NumUnit.prepareLoadingRes = function() {
         var out = res.apply(this, arguments);
-        [2002, 1124, 2004, 2026, NrDrill.HIT_FX].forEach(function(id) {
+        [2002, 1124, 2004, 2026].forEach(function(id) {
             ["texture_effect_" + id + ".json", "texture_effect_" + id + ".png", "skeleton_effect_" + id + ".json"].forEach(function(f) { if (out.indexOf("res/character/" + f) < 0) out.push("res/character/" + f); });
         });
         return out;
