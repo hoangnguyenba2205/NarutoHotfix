@@ -271,63 +271,110 @@ var NrDrill = {
         u.setPower(u.getMaxPower());
         if (!mgr.clientSkillCastList.length) mgr.clientSkillCastList.push({ unit_id: u.id });
     },
-    // người rơm địch bị hỗn loạn: quay sang húc người rơm đứng gần nhất. Chỉ là hình (dời riêng phần thân armature), vị trí và máu trong trận không đổi
+    // mộc nhân địch bị hỗn loạn: đánh như lính cận chiến trong cốt truyện, tức là đi tới sát người đứng gần nhất, đứng thẳng đánh từng đòn
+    // (trúng sau 0,65 giây, nghỉ 1 giây), hết hỗn loạn hoặc tướng tung nộ thì đi về chỗ. Chỉ là hình: vị trí và máu trong trận không đổi
     ARM_Y: -65,             // chỗ đặt thân trong BaseCharacter.init
-    HIT_AT: 0.36, BACK_AT: 0.72, AGAIN: 1.3,
+    WALK: 260, NEAR: 74, HIT_AT: 0.65, AGAIN: 1.65, HIT_FX: 2014,
     brawl: function(bm, dt) {
-        var st = bm.nrDrill, foes = bm.defenceGroupBackup, mgr = BattleManager.shared(), now = mgr.battleTime(), i, j, u, c, b, p, q, d, best, t, k, dir;
-        if (!mgr._isRunning) return;       // dừng để đọc trong phần Đánh thử thì vẫn húc tiếp
+        var st = bm.nrDrill, foes = bm.defenceGroupBackup, mgr = BattleManager.shared(), now = mgr.battleTime(), on = this.character(st.on), i, u, c, b, home, goal, d, t, side;
+        if (!mgr._isRunning) return;       // dừng để đọc trong phần Đánh thử thì vẫn đánh tiếp
         if (!st.brawl) st.brawl = [];
         for (i = 0; i < foes.length; i++) {
             u = foes[i];
             b = st.brawl[i];
             if (!(c = this.character(u)) || !c.armature) continue;
-            var mad = !!u.hasCharmBuffer() && !u.hasFaintBuff(now);
+            home = u.getCurPosition();
+            var mad = !!u.hasCharmBuffer() && !u.hasFaintBuff(now) && !(on && on.isReleasingSkill);
             if (!b) {
                 if (!mad) continue;
-                b = st.brawl[i] = { t: -0.15 - i * 0.12, to: null };        // lệch nhịp nhau cho dễ nhìn
+                b = st.brawl[i] = { x: home.x, y: home.y, to: this.nearest(foes, i), t: 0, step: 0, n: 0 };
             }
-            b.t += dt;
-            if (b.t < 0) { if (!mad) st.brawl[i] = null; continue; }
-            p = u.getCurPosition();
-            if (!b.to) {
-                for (best = -1, j = 0; j < foes.length; j++) if (j !== i) {
-                    q = foes[j].getCurPosition();
-                    d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
-                    if (best < 0 || d < best) { best = d; b.to = foes[j]; }
-                }
-                if (!b.to) { st.brawl[i] = null; continue; }
-                q = b.to.getCurPosition();
-                b.dir = q.x === p.x ? (i % 2 ? 1 : -1) : q.x > p.x ? 1 : -1;
-                b.hit = false;
+            if (b.fx && (b.fxt -= dt) <= 0) this.unhit(b, i);
+            if (b.to < 0) { st.brawl[i] = null; continue; }
+            // đứng cạnh nhau theo thứ tự chỗ gốc, nên hai người đánh nhau thì gặp ở giữa chứ không đổi chỗ
+            goal = home;
+            if (mad) {
+                var foe = foes[b.to], q = foe.getCurPosition(), at = st.brawl[b.to] || q;
+                side = home.x === q.x ? (i < b.to ? -1 : 1) : home.x < q.x ? -1 : 1;
+                goal = { x: at.x + side * this.NEAR, y: at.y + (home.y === q.y ? 0 : home.y < q.y ? -8 : 8) };
             }
-            t = b.t;
-            if (t >= this.AGAIN || t >= this.BACK_AT && !mad) {
-                this.unbrawl(c);
-                if (mad) { b.t = 0; b.to = null; } else st.brawl[i] = null;
+            var dx = goal.x - b.x, dy = goal.y - b.y, face = 0, lean = 0, push = 0, hop = 0;
+            d = Math.sqrt(dx * dx + dy * dy);
+            if (d > (mad ? 6 : 0.5) && (!b.t || !mad)) {
+                t = Math.min(1, this.WALK * dt / d);
+                b.x += dx * t;
+                b.y += dy * t;
+                b.t = 0;
+                b.step += dt;
+                hop = Math.abs(Math.sin(b.step * 11)) * 9;
+                face = mad ? -side : dx > 0 ? 1 : -1;
+            } else if (!mad) {
+                this.unbrawl(c, b, i);
+                st.brawl[i] = null;
                 continue;
+            } else {
+                // thu người lại rồi đánh tới một nhịp ngắn
+                b.t += dt;
+                t = b.t;
+                face = -side;
+                if (t < 0.5) push = -Math.min(1, t / 0.3);
+                else if (t < this.HIT_AT) push = -1 + 3 * (t - 0.5) / (this.HIT_AT - 0.5);
+                else push = Math.max(0, 2 * (1 - (t - this.HIT_AT) / 0.25));
+                lean = push * 7;
+                push *= 9;
+                if (!b.hit && t >= this.HIT_AT) { b.hit = true; this.strike(foes[b.to], b, i); }
+                if (t >= this.AGAIN) { b.t = 0; b.hit = false; }
             }
-            q = b.to.getCurPosition();
-            dir = b.dir;
-            // lao nhanh tới sát người kia rồi lùi về
-            k = t < this.HIT_AT ? t / this.HIT_AT : t < this.BACK_AT ? 1 - (t - this.HIT_AT) / (this.BACK_AT - this.HIT_AT) : 0;
-            k = k * k;
-            c.armature.setPosition((q.x - p.x - dir * 55) * k * (c.scaleX < 0 ? -1 : 1), this.ARM_Y + (q.y - p.y) * k);
-            c.armature.setRotation(dir * 22 * k * (c.scaleX < 0 ? -1 : 1));
-            c.armature.setScaleX(-dir * (c.scaleX < 0 ? -1 : 1));          // hình gốc quay mặt sang trái
-            if (!b.hit && t >= this.HIT_AT) {
-                b.hit = true;
-                if ((c = this.character(b.to))) c.hurtWithDamage();
-            }
+            c.syncDataPosition = false;      // để BaseCharacter.update khỏi kéo về chỗ gốc
+            c.setPosition(b.x, b.y);
+            t = c.scaleX < 0 ? -1 : 1;       // nút cha có thể đang lật
+            c.armature.setPosition(push * face * t, this.ARM_Y + hop);
+            c.armature.setRotation(lean * face * t);
+            c.armature.setScaleX(-face * t);          // hình gốc quay mặt sang trái
         }
     },
-    unbrawl: function(c) { c.armature.setPosition(0, this.ARM_Y); c.armature.setRotation(0); c.armature.setScaleX(1); },
-    // ---- Đánh thử: tướng tự ra đòn theo đúng thứ tự engine chọn. Ra xong một lượt, tới lúc được đánh tiếp thì cả trận dừng
-    // (BattleManager.update bọc bên dưới) chờ bấm skip; auto (play): dừng READ giây rồi tự đi tiếp.
+    nearest: function(foes, i) {
+        var p = foes[i].getCurPosition(), best = -1, to = -1, j, q, d;
+        for (j = 0; j < foes.length; j++) if (j !== i) {
+            q = foes[j].getCurPosition();
+            d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+            if (to < 0 || d < best) { best = d; to = j; }
+        }
+        return to;
+    },
+    // trúng đòn: người kia giật mình, tia va chạm và tiếng đánh của lính. Tiếng chỉ kêu đòn đầu, đứng đọc lâu khỏi ồn
+    strike: function(u, b, i) {
+        var c = this.character(u), fx;
+        if (!c) return;
+        c.hurtWithDamage();
+        if (!b.n++) { try { SoundManager.playEffect("res/soundeffect/" + (1001 + i % 3) + ".mp3"); } catch (e) { /* thiếu tiếng thì thôi */ } }
+        if (!(fx = SkillHelper.instance().getArmatureAnimation(this.HIT_FX, "effect"))) return;
+        juggler.add(fx);
+        fx.setPosition(0, 5);
+        fx.setScale(0.7);
+        fx.gotoAndPlay("effect");
+        c.addBuffEffect(fx, "nrHit" + i, 1);
+        b.fx = u;
+        b.fxt = 0.5;                         // 14 hình ở 24 hình/giây, gỡ trước khi lặp lại
+    },
+    unhit: function(b, i) {
+        var c = b.fx && this.character(b.fx);
+        b.fx = null;
+        if (c) c.removeBuffEffect("nrHit" + i);
+    },
+    unbrawl: function(c, b, i) {
+        this.unhit(b, i);
+        c.syncDataPosition = true;
+        c.setPosition(b.x, b.y);
+        c.armature.setPosition(0, this.ARM_Y);
+        c.armature.setRotation(0);
+        c.armature.setScaleX(1);
+    },
+    // ---- Đánh thử: tướng tự ra đòn theo đúng thứ tự engine chọn. Đang pause: ra xong một lượt, tới lúc được đánh tiếp thì cả trận dừng
+    // (BattleManager.update bọc bên dưới) chờ bấm skip; auto (play, mặc định): không dừng, đánh liên tục đúng nhịp trận thật.
     // run: { list: [{ turn, id }], view, wait: đang chờ đọc, paused, go: đã bấm đi tiếp, ult: lượt tới tung nộ, auto, dirty: cần vẽ lại,
     // spent: vừa tung nộ xong, đánh thêm một lượt mới đầy lại; peek: đang mở bảng đọc nội tại (trận đứng chờ),
     // play: ô lượt cũ vừa chạm, replay / back: đang diễn lại chiêu của ô đó, xong thì trả số lượt và hồi chiêu như trước, không tính thành lượt mới }
-    READ: 5,
     setTalent: function(u, sid) {
         var c = u.hero.config, l = u.hero.getSkills();
         for (var i = l.length - 1; i >= 0; i--) if (l[i].config.id == c.skill_id_11 || l[i].config.id == c.skill_id_12) l.splice(i, 1);
@@ -350,7 +397,7 @@ var NrDrill = {
         st.next = u;
         st.redo = true;         // đứng lại chỗ cũ, tính lại từ lượt 1
         this.setTalent(u, talent ? u.hero.config["skill_id_" + (10 + talent)] : 0);
-        return st.run = { u: u, id: id, talent: talent, list: [], view: -1, wait: false, paused: false, go: false, ult: false, spent: false, peek: false, play: -1, replay: false, back: null, auto: !!(st.run && st.run.auto), t: 0 };
+        return st.run = { u: u, id: id, talent: talent, list: [], view: -1, wait: false, paused: false, go: false, ult: false, spent: false, peek: false, pick: talent, play: -1, replay: false, back: null, auto: st.run ? st.run.auto : true };
     },
     stopRun: function(bm) {
         var st = bm.nrDrill;
@@ -379,7 +426,7 @@ var NrDrill = {
             r.back = st.want = null;
         }
         if (!r.paused) {
-            if (on.roundCoolDown > 0 || BattleManager.shared().castingBigSkill.length) return true;
+            if (on.roundCoolDown > 0 && !r.go || BattleManager.shared().castingBigSkill.length) return true;
             r.paused = true;
         }
         if (r.peek) return true;
@@ -393,7 +440,7 @@ var NrDrill = {
             st.want = { u: on, id: id, ult: this.slotOf(r.id, id) === 0, fresh: false };
             return true;
         }
-        if (!r.go && !(r.auto && r.t >= this.READ)) return true;
+        if (!r.go && !r.auto) return true;
         r.wait = r.paused = r.go = false;
         this.place(bm, true);   // người rơm bị đẩy, kéo thì về chỗ cũ
         return true;
@@ -402,11 +449,10 @@ var NrDrill = {
     runCast: function(bm, unit) {
         var r = bm.nrDrill.run, sk = unit === (r && r.u) && !bm.nrDrill.redo && unit.idea && unit.idea.skill, turn = unit.getRound() + 1;
         if (!sk || r.wait && !r.replay) return;
-        if (r.replay) { r.replay = false; r.t = 0; bm.nrDrill.want.cast = true; return; }
+        if (r.replay) { r.replay = false; bm.nrDrill.want.cast = true; return; }
         r.list.push({ turn: turn, id: (sk.sourceskill && !NR_DRILL_TURN[sk.config.id] ? sk.sourceskill : sk).config.id });
         r.view = r.list.length - 1;
         r.wait = r.dirty = r.follow = true;
-        r.t = 0;
         r.spent = r.ult;
         if (r.ult) { r.ult = false; bm.nrDrill.want = null; }
     },
@@ -560,7 +606,7 @@ var NrMark = {
     var res = NumUnit.prepareLoadingRes;
     NumUnit.prepareLoadingRes = function() {
         var out = res.apply(this, arguments);
-        [2002, 1124, 2004, 2026].forEach(function(id) {
+        [2002, 1124, 2004, 2026, NrDrill.HIT_FX].forEach(function(id) {
             ["texture_effect_" + id + ".json", "texture_effect_" + id + ".png", "skeleton_effect_" + id + ".json"].forEach(function(f) { if (out.indexOf("res/character/" + f) < 0) out.push("res/character/" + f); });
         });
         return out;
@@ -884,7 +930,6 @@ var NrDrillStage = cc.Layer.extend({
         EventDispatcher.shared().addListener(BattleEvent.onCast, function(key, tp, unit, act) { NrDrill.onCast(bm, unit, act); }, this);
         this.schedule(function(dt) {
             var run = bm.nrDrill.run;
-            if (run) run.t += dt;
             NrDrill.tick(bm);
             NrDrill.brawl(bm, dt);
             run = bm.nrDrill.run;
@@ -1019,7 +1064,7 @@ var NrDrillStage = cc.Layer.extend({
                 run.go = run.wait;
             });
         }
-        if (NrDrill.count(id) > 5) NrDrillUI.button(r, "blue", run.talent ? NrDrill.label(4 + run.talent) : NR_T("Nội tại"), 80, 46, 104, function() { run.peek = run.dirty = true; }, 16);
+        if (NrDrill.count(id) > 5) NrDrillUI.button(r, "blue", run.talent ? NrDrill.label(4 + run.talent) : NR_T("Nội tại"), 80, 46, 104, function() { run.pick = run.talent; run.peek = run.dirty = true; }, 16);
         if (run.peek) return this.drawTalents(r, run, w);
         // hàng lượt vuốt ngang được về tới lượt 1; có lượt mới thì nhảy tới cuối, chạm lượt cũ thì đứng yên chỗ đang xem
         var sv = this.strip = ccui.ScrollView.create(), full = Math.max(w, run.list.length * 78 - 10), left = Math.min(0, w - full);
@@ -1040,7 +1085,7 @@ var NrDrillStage = cc.Layer.extend({
         NrDrillUI.iconButton(r, "res/nr_drill_" + pp + "_up.png", "res/nr_drill_" + pp + "_down.png", W - 160, 84, 84, function() {
             run.auto = !run.auto;
             run.go = false;
-            if (run.auto) { run.t = NrDrill.READ; last(); } else run.dirty = true;
+            if (run.auto) last(); else run.dirty = true;
         });
         NrDrillUI.iconButton(r, "res/nr_drill_skip_up.png", "res/nr_drill_skip_down.png", W - 64, 84, 84, function() { run.go = run.wait; last(); });
         NrDrillUI.iconButton(r, UiRes.button_close_up, UiRes.button_close_down, W - 40, 212, 68, function() { NrDrill.stopRun(bm); self.drawSee(self.back); });
@@ -1049,17 +1094,24 @@ var NrDrillStage = cc.Layer.extend({
     drawTalents: function(r, run, w) {
         var self = this, st = this.stats(run.id);
         [1, 2].forEach(function(n) {
-            var i = 4 + n, t = NrDrill.data(run.id, i), top = n === 1 ? 239 : 123, on = run.talent === n, x = 226, ww = w - 56 - 104, h1, tag;
+            var i = 4 + n, t = NrDrill.data(run.id, i), top = n === 1 ? 239 : 123, on = run.pick === n, x = 226, ww = w - 56 - 104, h1, tag;
             NrDrillUI.icon(r, run.id, i, 192, top - 26, 46, on);
-            tag = NrDrillUI.label(r, NrDrill.kind(run.id, i), x + ww, top - 4, 15, NR_DRILL_C.dim, 0, 1);
+tag = NrDrill.kind(run.id, i);
+            tag = NrDrillUI.label(r, tag === NR_T("Bị động") ? "" : tag, x + ww, top - 4, 15, NR_DRILL_C.dim, 0, 1);
             h1 = NrDrillUI.title(r, NrDrill.label(i) + ": " + String(NrDrill.skill(run.id, i).name).trim(), x, top - 12, 19, 0);
             NrDrillUI.fit(h1, ww - tag.width - 16);
             NrDrillUI.rows(r, NrDrill.rowsOf({ w: t.w, z: t.z, k: t.k, d: t.d, l: t.l, r: t.r }, st, NrDrill.passive(run.id, i)), x, top - 28, ww, 82);
-            if (on) { NrDrillUI.center(r, NR_T("Đang chọn"), 170 + w - 44, top - 52, 17, NR_DRILL_C.ok); return; }
-            // đổi nội tại: đóng bảng, đánh lại từ lượt 1
-            NrDrillUI.button(r, "blue", NR_T("Chọn"), 170 + w - 44, top - 52, 86, function() { NrDrill.startRun(self.bm, run.id, n).dirty = true; }, 17);
+            // ô vuông: tick thì dùng, tick ô này tự bỏ ô kia, bỏ cả hai cũng được
+            NrDrillUI.img(r, UiRes.aboard_select, 170 + w - 44, top - 52);
+            if (on) NrDrillUI.img(r, "res/nr_drill_tick.png", 170 + w - 40, top - 47);
+            self.pad.add(r, 170 + w - 44, top - 52, 104, 108, function() { try { SoundManager.playEffect(res.sndBtnBack); } catch (e) { /* thiếu tiếng thì thôi */ } run.pick = on ? 0 : n; run.dirty = true; });
         });
-        NrDrillUI.button(r, "mid", NR_T("Về trận"), this.W - 112, 48, 184, function() { run.peek = false; run.t = 0; run.dirty = true; }, 24);
+        // đóng bảng: có đổi thì đánh lại từ lượt 1, không đổi thì đánh tiếp
+        NrDrillUI.iconButton(r, UiRes.button_back_up, UiRes.button_back_down, this.W - 64, 84, 84, function() {
+            if (run.pick !== run.talent) { NrDrill.startRun(self.bm, run.id, run.pick).dirty = true; return; }
+            run.peek = false;
+            run.dirty = true;
+        });
     },
     stripOff: function() { return this.strip ? this.strip.getInnerContainer().getPositionX() : this.off || 0; },
     // một ô trong hàng lượt: chạm để đọc lại và diễn lại chiêu của lượt đó
@@ -1077,7 +1129,7 @@ var NrDrillStage = cc.Layer.extend({
         }
         NrDrillUI.center(p, NR_T("Lượt ") + e.turn, x, 12, 14, on ? NR_DRILL_C.gold : NR_DRILL_C.dim);
         // vùng chạm trong suốt. Vẽ lại ở khung hình sau (dirty), không xoá ô ngay giữa lúc nó đang xử lý chạm
-        b = NumUnit.initButtonUI("#item_frame_3.png", "#item_frame_3.png", function() { run.view = run.play = k; run.go = false; run.dirty = true; }, this);
+        b = NumUnit.initButtonUI("#item_frame_3.png", "#item_frame_3.png", function() { run.view = run.play = k; run.auto = run.go = false; run.dirty = true; }, this);
         b.setPosition(x, 40);
         b.setScale(0.76);
         b.setOpacity(0);
