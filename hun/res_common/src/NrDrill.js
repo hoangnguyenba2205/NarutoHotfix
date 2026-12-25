@@ -12,7 +12,7 @@ var NrDrill = {
     text: function(id, i) { return NR_DRILL_TEXT[id][i].s; },
     count: function(id) { return NR_DRILL_TEXT[id].length; },      // 5 chiêu, thêm 2 nội tại nếu có
     label: function(i) { return i < 5 ? NR_T("Chiêu ") + (i + 1) : NR_T("Nội tại ") + (i - 4); },
-    kind: function(id, i) { return this.passive(id, i) ? NR_T("Bị động") : i === 0 ? NR_T("Chiêu cuối") : NR_T("Chủ động"); },
+    kind: function(id, i) { return this.passive(id, i) ? NR_T("Bị động") : i === 0 ? NR_T("Nộ") : NR_T("Chủ động"); },
     name: function(id) { var h = Config.hero[id]; return h && h.name ? String(h.name) : "Ninja " + id; },
     // cấu hình chiêu thứ i: 0..4 bản thức tỉnh nếu có, 5..6 nội tại. SWAP: engine đổi sang bản khác khi tướng đã thức tỉnh
     SWAP: { 20624: 20626, 20643: 20647 },
@@ -219,7 +219,7 @@ var NrDrill = {
         if (!w.sk && Config.skill[w.id]) w.sk = this.talent(w.id);
         return w.sk || null;
     },
-    // mỗi khung hình trong sân tập: giữ mộc nhân đầy máu, không ai tự tung chiêu cuối ngoài người được gọi
+    // mỗi khung hình trong sân tập: giữ mộc nhân đầy máu, không ai tự tung nộ ngoài người được gọi
     tick: function(bm) {
         var mgr = BattleManager.shared(), st = bm.nrDrill, w = st.want, on = st.on, i, u, c;
         if (!mgr.isBattleInRunning) return;
@@ -248,7 +248,7 @@ var NrDrill = {
         }
         u = w.u;
         if (!w.ult) { u.roundCoolDown = 0; return; }
-        // chiêu cuối đi đường castSkill như khi bấm avatar; chưa tới tầm thì getIdea cho đi bộ lại gần
+        // nộ (chiêu 1) đi đường castSkill như khi bấm avatar; chưa tới tầm thì getIdea cho đi bộ lại gần
         u.roundCoolDown = 3000;
         u.setPower(u.getMaxPower());
         if (!mgr.clientSkillCastList.length) mgr.clientSkillCastList.push({ unit_id: u.id });
