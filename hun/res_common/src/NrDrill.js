@@ -76,9 +76,17 @@ var NrDrill = {
     },
     num: function(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); },
     pct: function(v) { return String(Math.round(v * 1000) / 10).replace(".", ",") + "%"; },
+    // tên phẩm 1..12 lấy của game
+    rank: function(q) { return (Hero.QUALITY_NAME && Hero.QUALITY_NAME[q]) || NR_T("phẩm ") + q; },
+    // tên mốc mở thêm: 13-14 Thức tỉnh, 15-17 Vượt qua, 0 lúc thức tỉnh; own: phẩm mở chiêu, trùng thì có ngay từ đầu
+    gate: function(q, own) {
+        if (!q) return NR_T("Thức tỉnh");
+        if (q > 12) return q < 15 ? NR_T("Thức tỉnh +") + (q - 12) : NR_T("Vượt qua +") + (q - 14);
+        return q === own ? NR_T("Kèm theo") : NR_T("Từ ") + this.rank(q);
+    },
     // các dòng mô tả đầy đủ: [[nhãn, nội dung, màu]]
     rows: function(id, i, st) {
-        var t = this.data(id, i), out = [[NR_T("Ra chiêu"), t.w], [NR_T("Phạm vi"), t.z]], a = [], k, d;
+        var t = this.data(id, i), out = [[NR_T("Ra chiêu"), t.w], [NR_T("Phạm vi"), t.z, null, true]], a = [], k, d;
         for (k = 0; k < t.d.length; k++) {
             d = t.d[k];
             a.push(this.pct(d[1]) + (d[0] === "v" ? NR_T(" công vật lý") : NR_T(" công chakra")) + (d[2] >= 5 ? " + " + this.num(d[2]) : "") + (d[4] ? NR_T(" rải đều trong ") + String(d[4]).replace(".", ",") + NR_T(" giây") : ""));
@@ -90,6 +98,7 @@ var NrDrill = {
             out.push([NR_T("Sát thương"), s, t.k === "v" ? "phy" : t.k === "c" ? "mag" : "mix"]);
         } else if (!this.passive(id, i) && !t.k) out.push([NR_T("Sát thương"), NR_T("không gây sát thương")]);
         for (k = 0; k < t.l.length; k++) { var p = t.l[k].indexOf(": "); out.push([t.l[k].slice(0, p), t.l[k].slice(p + 2)]); }
+        for (k = 0; t.u && k < t.u.length; k++) out.push([this.gate(t.u[k][0], t.q), t.u[k][1], "up"]);
         for (k = 0; k < out.length; k++) out[k][1] = out[k][1].charAt(0).toUpperCase() + out[k][1].slice(1);
         return out;
     },
@@ -417,16 +426,37 @@ var NrDrillUI = {
         return n;
     },
     // bảng mô tả chiêu: cột nhãn + nội dung, tự thu nhỏ chữ cho vừa chiều cao h. Trả số pixel đã dùng.
-    rows: function(p, rows, x, top, w, h) {
+    // phần tử thứ 4 của dòng: đứng cạnh dòng trước nếu cả hai đều ngắn hơn nửa bảng
+    rows: function(p, rows, x, top, w, h, min) {
         for (var z = 18; ; z--) {
-            var y = top, made = [], col = z * (/^\d/.test(rows[0][0]) ? 1.6 : 6.1);
-            for (var k = 0; k < rows.length; k++) {
-                var a = this.label(p, rows[k][0], x, y, z, NR_DRILL_C.head, 0, 0, 1), b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2]] || NR_DRILL_C.text, w - col, 0, 1);
-                made.push(a, b);
-                y -= b.getContentSize().height + z * 0.28;
+            var y = top, made = [], col = 0, prev = null, py = 0, k, a, b, half;
+            for (k = 0; k < rows.length; k++) {
+                made.push(a = this.label(p, rows[k][0], x, y, z, NR_DRILL_C[rows[k][2] === "up" ? "gold" : "head"], 0, 0, 1));
+                col = Math.max(col, a.width + z * 0.7);
             }
-            if (top - y <= h + z * 0.28 || z <= 12) return top - y;
+            for (k = 0; k < rows.length; k++) {
+                a = made[k];
+                b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2]] || NR_DRILL_C.text, 0, 0, 1);
+                half = rows[k][3] && prev && prev.width <= w / 2 - col - z && b.width <= w / 2 - a.width - z * 0.7;
+                if (half) {
+                    a.setPosition(x + w / 2, py);
+                    b.setPosition(x + w / 2 + a.width + z * 0.7, py);
+                } else {
+                    if (b.width > w - col) { b.removeFromParent(true); b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2]] || NR_DRILL_C.text, w - col, 0, 1); }
+                    a.setPosition(x, y);
+                    py = y;
+                    y -= b.getContentSize().height + z * 0.28;
+                }
+                made.push(b);
+                prev = b;
+            }
+            if (top - y <= h + z * 0.28) return top - y;
+            if (z <= (min || 12)) {
+                if (!min) return top - y;
+                z = 0;
+            }
             for (k = 0; k < made.length; k++) made[k].removeFromParent(true);
+            if (!z) return 0;
         }
     }
 };
@@ -579,11 +609,16 @@ var NrDrillStage = cc.Layer.extend({
     detail: function(r, id, i, top, note) {
         var x = 170, w = this.W - 170 - 212, t = NrDrill.data(id, i), st = this.stats(id);
         var h1 = NrDrillUI.title(r, NrDrill.label(i) + (i >= 5 ? NR_T(" (chọn 1 trong 2)") : "") + ": " + String(NrDrill.skill(id, i).name).trim(), x, top - 12, 21, 0);
-        var tag = NrDrillUI.label(r, NrDrill.kind(id, i) + (t.k ? "  |  " + (t.k === "v" ? NR_T("Sát thương vật lý") : t.k === "c" ? NR_T("Sát thương chakra") : NR_T("Vật lý và chakra")) : ""), x + w, top - 12, 16, NR_DRILL_C[t.k === "v" ? "phy" : t.k === "c" ? "mag" : t.k ? "mix" : "dim"], 0, 1);
+        var tag = NrDrillUI.label(r, NrDrill.kind(id, i) + (t.k ? "  |  " + (t.k === "v" ? NR_T("Sát thương vật lý") : t.k === "c" ? NR_T("Sát thương chakra") : NR_T("Vật lý và chakra")) : "") + "  |  " + NR_T("Mở ở ") + NrDrill.rank(t.q), x + w, top - 12, 16, NR_DRILL_C[t.k === "v" ? "phy" : t.k === "c" ? "mag" : t.k ? "mix" : "dim"], 0, 1);
         NrDrillUI.fit(h1, w - tag.width - 20);
+        var keep = !!note;
         if (note === undefined && st && t.d.length) note = st.own ? NR_T("Lượt: một lần ra đòn của tướng. Sát thương tính theo tướng của bạn, chưa trừ thủ của địch.") : NR_T("Lượt: một lần ra đòn của tướng. Sát thương tính theo tướng max, chưa trừ thủ của địch.");
+        // câu ghi chú chung nhường chỗ khi mô tả dài
+        var rows = NrDrill.rows(id, i, st);
+        if (note && !NrDrillUI.rows(r, rows, x, top - 32, w, top - 68, keep ? 12 : 15)) note = keep ? note : "";
+        else if (note) rows = null;
         if (note) NrDrillUI.fit(NrDrillUI.label(r, note, x, 24, 14, NR_DRILL_C.dim, 0, 0), w);
-        NrDrillUI.rows(r, NrDrill.rows(id, i, st), x, top - 32, w, top - 32 - (note ? 36 : 20));
+        if (rows) NrDrillUI.rows(r, rows, x, top - 32, w, top - (note ? 68 : 50));
     },
     cast: function(s) { return s.i >= 0 && NrDrill.cast(this.bm, s.id, s.i); },
     next: function() {
@@ -626,7 +661,7 @@ var NrDrillStage = cc.Layer.extend({
         if (s.i < 0) {
             NrDrillUI.title(r, NR_T("Chiêu ẩn: tự kích hoạt trong trận, không nằm trong 5 ô chiêu"), 170, 156, 20, 0);
             var h = [];
-            for (i = 0; i < NR_DRILL_HIDE[s.id].length; i++) h.push([String(i + 1) + ".", NR_DRILL_HIDE[s.id][i]]);
+            for (i = 0; i < NR_DRILL_HIDE[s.id].length; i++) h.push([NrDrill.gate(NR_DRILL_HIDE[s.id][i][0]), NR_DRILL_HIDE[s.id][i][1].charAt(0).toUpperCase() + NR_DRILL_HIDE[s.id][i][1].slice(1)]);
             NrDrillUI.rows(r, h, 170, 134, W - 382, 114);
         } else {
             if (!shown) note = NrDrill.passive(s.id, s.i) ? "" : !NrDrill.unitOf(this.bm, s.id) ? NR_T("Tướng này không có trong bài nên chỉ xem được mô tả.") : NR_T("Chiêu này chỉ ra trong trận thật, sân tập không diễn được.");
