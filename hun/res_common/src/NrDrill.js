@@ -603,6 +603,20 @@ var NrMark = {
             return r;
         };
     }
+    // Tướng chết quá 2,5 giây bị gỡ khỏi _charactersArr nhưng còn nằm trong _charactersById, nên người được hồi sinh với đúng mã đó
+    // không nhận được sự kiện nào nữa: không ra chiêu, không trúng đòn, không gục, cuối trận còn ăn mừng. Gỡ mục cũ trước khi dùng.
+    if (typeof CharacterLayer !== "undefined") {
+        var byId = CharacterLayer.prototype.getCharacterById, join = CharacterLayer.prototype.addCharacter;
+        CharacterLayer.prototype.getCharacterById = function(id) {
+            var c = this._charactersById[id];
+            if (c && this._charactersArr.indexOf(c) < 0) delete this._charactersById[id];
+            return byId.apply(this, arguments);
+        };
+        CharacterLayer.prototype.addCharacter = function(c) {
+            this.getCharacterById(c.data.id);
+            return join.apply(this, arguments);
+        };
+    }
     var res = NumUnit.prepareLoadingRes;
     NumUnit.prepareLoadingRes = function() {
         var out = res.apply(this, arguments);
@@ -763,15 +777,22 @@ var NrDrillUI = {
         NumUnit.nrEnsureFrame("#" + up);
         return "#" + (cc.spriteFrameCache.getSpriteFrame(up) ? up : old);
     },
-    // ảnh tướng + khung phẩm chất như màn chọn đội; q: 1..18
-    head: function(p, id, x, y, size, q) {
+    // ảnh tướng + khung phẩm chất. Tướng trong Luyện skill đều max nên khung luôn trùng khung trong trận (server: maxHero); dim: làm tối
+    QUALITY: 17,
+    head: function(p, id, x, y, size, dim) {
         var n = new cc.Node();
         n.setPosition(x, y);
         n.setScale(size / 114);
         p.addChild(n, 1);
         try { var h = this.img(n, this.headName(id), 0, 0); if (h.width) h.setScale(100 / h.width); } catch (e) { cc.log("drill head " + id + ": " + e); }
-        this.img(n, "#head_quality_" + (q || 14) + ".png", 0, 0);
+        this.img(n, "#head_quality_" + this.QUALITY + ".png", 0, 0);
+        if (dim) this.shade(n, -52, 104);
         return n;
+    },
+    shade: function(p, at, size) {
+        var d = cc.LayerColor.create(cc.color(8, 18, 40, 110), size, size);
+        d.setPosition(at, at);
+        p.addChild(d, 1);
     },
     icon: function(p, id, i, x, y, size, on) {
         var n = new cc.Node();
@@ -973,17 +994,16 @@ var NrDrillStage = cc.Layer.extend({
         return r;
     },
     // cột trái: ảnh tướng, tên, bước mấy
-    who: function(r, id, step, q) {
-        var n = NrDrillUI.head(r, id, 80, 160, 104, q);
+    who: function(r, id, step) {
+        var n = NrDrillUI.head(r, id, 80, 160, 104);
         NrDrillUI.fit(NrDrillUI.center(r, NrDrill.name(id), 80, 90, 19, NR_DRILL_C.gold), 136);
         NrDrillUI.fit(NrDrillUI.center(r, step, 80, 64, 15, NR_DRILL_C.dim), 140);
         return n;
     },
     // cột phải: nút chính ở dưới, icon phát lại chiêu ở trên nó
-    buttons: function(r, text, cb, again, run) {
+    buttons: function(r, text, cb, again) {
         NrDrillUI.button(r, "mid", text, this.W - 112, 48, 184, cb, 24);
-        if (again) NrDrillUI.iconButton(r, UiRes.button_replay_up, UiRes.button_replay_down, this.W - (run ? 52 : 112), 118, 66, again);
-        if (run) NrDrillUI.button(r, "blue", NR_T("Đánh thử"), this.W - (again ? 148 : 112), 118, 112, run, 18);
+        if (again) NrDrillUI.iconButton(r, UiRes.button_replay_up, UiRes.button_replay_down, this.W - 112, 118, 66, again);
     },
     // dòng tiêu đề chiêu + bảng mô tả
     detail: function(r, id, i, top, note) {
@@ -1016,11 +1036,11 @@ var NrDrillStage = cc.Layer.extend({
     drawSee: function(s) {
         var self = this, ask = s.ask, shown = this.cast(s), r = this.frame(), W = this.W, n = NrDrill.count(s.id), hid = !!NR_DRILL_HIDE[s.id], i, note;
         if (s.i < 0) this.bm.nrDrill.want = null;
-        this.who(r, s.id, this.d.watch ? NR_T("Xem chiêu") : ask ? NR_T("Xem lại") : NR_T("Xem ") + (this.at + 1) + "/" + this.nSee);
+        this.who(r, s.id, this.d.watch ? "" : ask ? NR_T("Xem lại") : NR_T("Xem ") + (this.at + 1) + "/" + this.nSee);
         // các tướng trong bài: chạm để chuyển
         var team = this.d.watch ? [] : !ask ? this.d.learn : ask.k === "who" ? ask.opts.map(function(o) { return o.h; }) : [], size = team.length > 3 ? 29 : 38;
         if (team.length > 1) for (i = 0; i < team.length; i++) (function(id, x) {
-            NrDrillUI.head(r, id, x, 33, size, id === s.id ? 14 : 1);
+            NrDrillUI.head(r, id, x, 33, size, id !== s.id);
             self.pad.add(r, x, 33, size + 4, size + 8, function() { self.go(id, 0, ask); });
         })(team[i], 80 + (i - (team.length - 1) / 2) * (size + 4));
         // hàng icon: chạm để nhảy tới chiêu đó
@@ -1041,10 +1061,11 @@ var NrDrillStage = cc.Layer.extend({
             if (!shown) note = NrDrill.passive(s.id, s.i) ? "" : !NrDrill.unitOf(this.bm, s.id) ? NR_T("Tướng này không có trong bài nên chỉ xem được mô tả.") : NR_T("Chiêu này chỉ ra trong trận thật, sân tập không diễn được.");
             this.detail(r, s.id, s.i, 167, note);
         }
-        var run = NrDrill.unitOf(this.bm, s.id) && function() { self.back = s; NrDrill.startRun(self.bm, s.id, NrDrill.ownTalent(s.id)); self.drawRun(); };
-        if (ask) return this.buttons(r, NR_T("Về câu hỏi"), function() { self.drawAsk(ask); }, shown && function() { self.cast(s); }, run);
+        // vào trận: đánh cả trận của tướng chứ không riêng chiêu đang xem, nên nằm ở ảnh tướng (có hàng tướng nhỏ bên dưới thì gắn vào góc ảnh)
+        if (NrDrill.unitOf(this.bm, s.id)) NrDrillUI.iconButton(r, "res/nr_drill_fight_up.png", "res/nr_drill_fight_down.png", this.d.watch ? 80 : 124, this.d.watch ? 45 : 128, this.d.watch ? 66 : 50, function() { self.back = s; NrDrill.startRun(self.bm, s.id, NrDrill.ownTalent(s.id)); self.drawRun(); });
+        if (ask) return this.buttons(r, NR_T("Về câu hỏi"), function() { self.drawAsk(ask); }, shown && function() { self.cast(s); });
         var last = this.at >= this.nSee - 1, watch = this.d.watch;
-        this.buttons(r, last && watch ? NR_T("Xong") : last ? NR_T("Vào câu hỏi") : NR_T("Tiếp"), function() { self.next(); }, shown && function() { self.cast(s); }, run);
+        this.buttons(r, last && watch ? NR_T("Xong") : last ? NR_T("Vào câu hỏi") : NR_T("Tiếp"), function() { self.next(); }, shown && function() { self.cast(s); });
         // góc trên phải: xem riêng một tướng thì đóng, trong bài thì bỏ qua phần xem
         if (watch) NrDrillUI.iconButton(r, UiRes.button_close_up, UiRes.button_close_down, W - 40, 212, 68, function() { self.finish(); });
         else if (!last) NrDrillUI.iconButton(r, "res/nr_drill_skip_up.png", "res/nr_drill_skip_down.png", W - 46, 208, 54, function() { self.skip(); });
@@ -1190,7 +1211,7 @@ tag = NrDrill.kind(run.id, i);
         }
         this.cast(s);
         r = this.frame();
-        this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"), ok ? 14 : 1);
+        this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"));
         NrDrillUI.img(r, ok ? "#icon_choosed.png" : "#button_close_up.png", 126, 200, ok ? 0.8 : 0.5, 2);
         NrDrillUI.fit(NrDrillUI.label(r, ok ? NR_T("Đúng rồi.") : NR_T("Chưa đúng, lát nữa hỏi lại. Bạn chọn: ") + (s.k === "who" ? NrDrill.name(s.opts[i].h) : s.opts[i].s), 170, 226, 17, ok ? NR_DRILL_C.ok : NR_DRILL_C.bad, 0, 0), this.W - 194);
         this.detail(r, s.id, s.i, 204);
@@ -1264,7 +1285,7 @@ var NrDrillView = BaseLayer.extend({
         // trái: bài tiếp theo + tiến độ
         var p = NrDrillUI.pane(bg, 163, 254, 290, 470), row = function(ids, x0, dx, y, size) {
             for (var k = 0; k < ids.length; k++) {
-                NrDrillUI.head(p, ids[k], x0 + k * dx, y, size, d.lv[ids[k]] === undefined ? 5 : 10);
+                NrDrillUI.head(p, ids[k], x0 + k * dx, y, size);
                 NrDrillUI.fit(NrDrillUI.center(p, NrDrill.name(ids[k]), x0 + k * dx, y - size / 2 - 11, 14), dx - 4);
             }
         };
@@ -1302,7 +1323,7 @@ var NrDrillView = BaseLayer.extend({
         bg.addChild(sv, 1);
         for (i = 0; i < list.length; i++) this.cell(sv, d, list[i], 4 + (i % N + 0.5) * cw, inner - 46 - Math.floor(i / N) * ch);
         if (!list.length) NrDrillUI.center(bg, NR_T("Chưa có tướng nào cần ôn."), 625, 280, 20, NR_DRILL_C.dim);
-        NrDrillUI.fit(NrDrillUI.center(bg, NR_T("Chạm một tướng để xem từng chiêu.  Khung vàng: đã thuộc.  Tím: đang học.  Chấm đỏ: cần ôn."), 625, 40, 15, NR_DRILL_C.dim), 596);
+        NrDrillUI.fit(NrDrillUI.center(bg, NR_T("Chạm một tướng để xem từng chiêu.  Tối: chưa học.  Chấm đỏ: cần ôn."), 625, 40, 15, NR_DRILL_C.dim), 596);
         for (i = 0; i < 3; i++) (function(k) {
             var on = k === self.tab, t = NumUnit.initButtonUI(on ? UiRes.tap_down : UiRes.tap_up, UiRes.tap_down, function() { if (self.tab !== k) { self.tab = k; self.drawHome(d); } }, self);
             t.setPosition(475 + 52, 550 / 2 - 90 - k * 82);
@@ -1317,7 +1338,8 @@ var NrDrillView = BaseLayer.extend({
         n.setPosition(x, y);
         n.setScale(0.78);
         sv.addChild(n);
-        NrDrillUI.img(n, "#head_quality_" + (lv === undefined ? 1 : lv >= 2 ? 14 : 10) + ".png", 50, 50);
+        NrDrillUI.img(n, "#head_quality_" + NrDrillUI.QUALITY + ".png", 50, 50);
+        if (lv === undefined) NrDrillUI.shade(n, -2, 104);      // chưa học thì tối, đã thuộc thì có dấu tick
         NrDrillUI.fit(NrDrillUI.center(n, NrDrill.name(id), 50, -20, 18), 120);
         if (lv >= 2) NrDrillUI.img(n, MapRes.icon_choosed, 88, 20, 0.7, 1);
         if (d.due.indexOf(id) >= 0) NrDrillUI.img(n, UiRes.icon_red, 98, 98, 1.1, 1);
@@ -1330,7 +1352,7 @@ var NrDrillView = BaseLayer.extend({
             NrDrillUI.center(bg, name, x, 418, 17, color);
             for (var k = 0; k < ids.length; k++) {
                 var hx = x + (k - (ids.length - 1) / 2) * 76;
-                NrDrillUI.head(bg, ids[k], hx, 374, 62, 10);
+                NrDrillUI.head(bg, ids[k], hx, 374, 62);
                 NrDrillUI.fit(NrDrillUI.center(bg, NrDrill.name(ids[k]), hx, 334, 12), 74);
             }
         };
@@ -1369,7 +1391,7 @@ var NrDrillView = BaseLayer.extend({
         }
         for (i = 0; right && i < f.sit.opts.length; i++) {
             var id = f.sit.opts[i], y = 352 - i * 74, c = NrDrillUI.pane(bg, 475, y, 900, 70);
-            NrDrillUI.head(c, id, 42, 35, 62, id === f.answer ? 14 : 1);
+            NrDrillUI.head(c, id, 42, 35, 62);
             NrDrillUI.fit(NrDrillUI.label(c, NrDrill.name(id), 84, 35, 18, id === f.answer ? NR_DRILL_C.ok : id === f.pick ? NR_DRILL_C.bad : NR_DRILL_C.gold, 0, 0), 170);
             NrDrillUI.label(c, f.notes[id], 266, 35, 16, null, 570, 0);
             if (id === f.answer) NrDrillUI.img(c, MapRes.icon_choosed, 868, 36, 0.8);
