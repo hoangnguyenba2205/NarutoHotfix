@@ -147,7 +147,7 @@ var NrDrill = {
         if (typeof NrHeroFrames !== "undefined" && NrHeroFrames.LIST.indexOf("head_" + this.MATE) < 0) NrHeroFrames.LIST.push("head_" + this.MATE);
         // nạp trước hình của mọi tướng trong bài, cả hiệu ứng của nội tại chưa chọn
         for (i = 0; i < st.heroes.length; i++) all.push({ hero: this.withTalents(st.heroes[i].hero) });
-        Loading.loadRes(NumUnit.prepareLoadingRes([{ attackGroup: all.concat(st.mates), defenceGroup: bm.defenceGroup }]).concat(res_fight).concat(this.RES).concat(this.markRes()).concat([bg]), function() {
+        Loading.loadRes(NumUnit.prepareLoadingRes([{ attackGroup: all.concat(st.mates), defenceGroup: bm.defenceGroup }]).concat(res_fight).concat(this.RES).concat([bg]), function() {
             NumUnit.nrEnsureFrame("#head_" + NrDrill.MATE + ".jpg");
             var fs = new FightScene();
             fs.setBattleData([bg], [bm], null, false, false, undefined, Math.floor(Math.random() * 1e9));
@@ -193,7 +193,6 @@ var NrDrill = {
             rest[i].reset(true);
             if (!(c = this.character(rest[i]))) continue;
             c.clearBuffEffect();
-            c.nrMark = 0;
             c.setColor(cc.color(255, 255, 255));
             if (c.armature) c.armature.setVisible(true);
             c.setVisible(rest[i] !== old);
@@ -315,46 +314,103 @@ var NrDrill = {
         }
     },
     unbrawl: function(c) { c.armature.setPosition(0, this.ARM_Y); c.armature.setRotation(0); c.armature.setScaleX(1); },
-    // Nhiều chiêu gốc có khống chế nhưng bảng buff_effect không có dòng hình (Sai chiêu 2+...), nên người rơm trúng mà không thấy gì.
-    // Trong sân tập thì hiện hình chung của game: choáng / bị nhốt, ngủ, câm lặng, khóa chakra. Hỗn loạn đã thấy qua brawl
-    MARK: { 5: 2002, 65: 2002, 35: 2002, 42: 1124, 14: 2004, 53: 2026 },
-    markRes: function() {
-        var out = [];
-        [2002, 1124, 2004, 2026].forEach(function(id) { out.push("res/character/texture_effect_" + id + ".json", "res/character/texture_effect_" + id + ".png", "res/character/skeleton_effect_" + id + ".json"); });
-        return out;
-    },
-    markOf: function(u, now) {
-        for (var i = 0; i < u.actions.length; i++) {
-            var sk = u.actions[i].skill;
-            for (var j = 0; j < 3; j++) {
-                var e = sk.effects[j], id = this.MARK[e._buffStatus], row;
-                if (!id || !e.isactive || e._immunityType || !e.doEffStarted || e.removePoint <= now) continue;
-                row = FightDataManager.instance().getBuffEffectInfo(sk.config.id);
-                if (!row || !(row.effect_id > 0)) return id;
-            }
-        }
-        return 0;
-    },
-    mark: function(bm) {
-        var foes = bm.defenceGroupBackup, now = BattleManager.shared().battleTime(), i, c, id, fx;
-        for (i = 0; i < foes.length; i++) {
-            if (!(c = this.character(foes[i]))) continue;
-            id = this.markOf(foes[i], now);
-            if (id === (c.nrMark || 0)) continue;
-            c.nrMark = id;
-            c.removeBuffEffect("nrMark");
-            if (!id || !(fx = SkillHelper.instance().getArmatureAnimation(id, "effect"))) continue;
-            juggler.add(fx);
-            fx.setPosition(0, 120);
-            fx.gotoAndPlay("effect");
-            c.addBuffEffect(fx, "nrMark", 0);
-        }
-    },
     onCast: function(bm, unit, act) {
         var w = bm.nrDrill.want;
         if (w && !w.cast && !w.fresh && unit === w.u && act && act.skill && act.skill.config.id >= 20000) w.cast = true;
     }
 };
+
+// ---------------------------------------------------------------- hình khống chế bị thiếu, cho mọi trận
+// Khoảng 38 chiêu có khống chế nhưng bảng buff_effect gốc (cả bản online) không có dòng hình (Sai chiêu 2+...), nên tướng trúng chiêu
+// mà không thấy gì. Hiện hình chung của game: choáng / bị nhốt, ngủ, câm lặng, khóa chakra. Chỉ là hình: chỉ đọc trạng thái, không đụng cách tính.
+// Trận trực tiếp (FightScene) đọc thẳng trạng thái; video (ReplayScene) không có trạng thái nên lúc mô phỏng ghi sẵn vào replaydata.data.cc:
+// { mốc thời gian: [[id đơn vị, mã hình, 0 = tắt], ...] }. Video quay trước bản này không có cc thì như cũ.
+var NrMark = {
+    KIND: { 5: 2002, 65: 2002, 35: 2002, 42: 1124, 14: 2004, 53: 2026 },
+    // mã hình buff của chiêu trong bảng gốc, 0 = không có
+    own: function(id) {
+        if (this._src !== Config.buffEffect) {
+            this._src = Config.buffEffect;
+            this._own = {};
+            for (var k in this._src) { var r = this._src[k]; if (!(r.skill_id in this._own)) this._own[r.skill_id] = r.effect_id > 0 ? r.effect_id : 0; }
+        }
+        return this._own[id] || 0;
+    },
+    of: function(u, now) {
+        var got = 0, has = {};
+        if (u.getHp() <= 0) return 0;
+        for (var i = 0; i < u.actions.length; i++) {
+            var sk = u.actions[i].skill;
+            for (var j = 0; j < 3; j++) {
+                var e = sk.effects[j], id = this.KIND[e._buffStatus], own;
+                if (!id || !e.isactive || e._immunityType || !e.doEffStarted || e.removePoint <= now) continue;
+                own = this.own(sk.config.id);
+                if (own) has[own] = 1; else if (!got) got = id;
+            }
+        }
+        return has[got] ? 0 : got;          // chiêu khác đã hiện đúng hình này rồi
+    },
+    show: function(unitId, id) {
+        var c = FightDataManager.instance().getCharacterById(unitId), fx;
+        if (!c || id === (c._buffEffectArr.nrMark ? c.nrMark : 0)) return;
+        c.nrMark = id;
+        c.removeBuffEffect("nrMark");
+        if (!id || !(fx = SkillHelper.instance().getArmatureAnimation(id, "effect"))) return;
+        juggler.add(fx);
+        fx.setPosition(0, 120);
+        fx.gotoAndPlay("effect");
+        c.addBuffEffect(fx, "nrMark", 0);
+    },
+    units: function(bm) { return bm.attackGroup.concat(bm.defenceGroup); },
+    live: function(mgr) {
+        for (var i = 0, now = mgr.battleTime(), l = this.units(mgr.battleModle); i < l.length; i++) this.show(l[i].id, this.of(l[i], now));
+    },
+    record: function(mgr, time) {
+        var data = mgr.replaydata.data, l = this.units(mgr.battleModle), i, id;
+        for (i = 0; i < l.length; i++) {
+            id = this.of(l[i], time);
+            if (id === (l[i].nrMarkRec || 0)) continue;
+            l[i].nrMarkRec = id;
+            if (!data.cc) data.cc = {};
+            (data.cc[time] = data.cc[time] || []).push([l[i].id, id]);
+        }
+    },
+    replay: function(layer) {
+        var cc = layer.bm.replaydata.data.cc, l = cc && cc[layer.timepoint];
+        for (var i = 0; l && i < l.length; i++) this.show(l[i][0], l[i][1]);
+    }
+};
+(function() {
+    var safe = function(f) { try { f(); } catch (e) { if (!NrMark.err) { NrMark.err = String(e); cc.log("NrMark: " + e); } } };
+    var step = BattleManager.prototype.onProcess;
+    BattleManager.prototype.onProcess = function() {
+        var self = this, time = this.replaydata ? this.battleTime() : 0, end = step.apply(this, arguments);
+        if (!end && this.replaydata && this.battleModle && !this.isCheck()) safe(function() { NrMark.record(self, time); });
+        return end;
+    };
+    var update = BattleManager.prototype.update;       // chỉ FightScene gọi, mỗi khung hình
+    BattleManager.prototype.update = function() {
+        var self = this, r = update.apply(this, arguments);
+        if (this.battleModle && this._isRunning && this.isBattleInRunning) safe(function() { NrMark.live(self); });
+        return r;
+    };
+    if (typeof ReplayLayer !== "undefined") {
+        var act = ReplayLayer.prototype.dispatchAction;
+        ReplayLayer.prototype.dispatchAction = function() {
+            var self = this, r = act.apply(this, arguments);
+            safe(function() { NrMark.replay(self); });
+            return r;
+        };
+    }
+    var res = NumUnit.prepareLoadingRes;
+    NumUnit.prepareLoadingRes = function() {
+        var out = res.apply(this, arguments);
+        [2002, 1124, 2004, 2026].forEach(function(id) {
+            ["texture_effect_" + id + ".json", "texture_effect_" + id + ".png", "skeleton_effect_" + id + ".json"].forEach(function(f) { if (out.indexOf("res/character/" + f) < 0) out.push("res/character/" + f); });
+        });
+        return out;
+    };
+})();
 
 // ---------------------------------------------------------------- gắn vào engine và màn trận
 (function() {
@@ -659,7 +715,7 @@ var NrDrillStage = cc.Layer.extend({
         for (i = 0; i < 2; i++) if (hide[i]) { cc.eventManager.removeListeners(hide[i]); hide[i].setVisible(false); }
         BattleManager.shared().setSpeed(1);
         EventDispatcher.shared().addListener(BattleEvent.onCast, function(key, tp, unit, act) { NrDrill.onCast(bm, unit, act); }, this);
-        this.schedule(function(dt) { NrDrill.tick(bm); NrDrill.brawl(bm, dt); NrDrill.mark(bm); }, 0);
+        this.schedule(function(dt) { NrDrill.tick(bm); NrDrill.brawl(bm, dt); }, 0);
         this.next();
     },
     onExit: function() {
