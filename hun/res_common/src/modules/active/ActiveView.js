@@ -1130,8 +1130,26 @@ var ActiveView = BaseLayer.extend({
             var minus = new cc.MenuItemImage(UiRes.button_arrow_left, UiRes.button_arrow_left, function() { setQty(quantity - 1); }, this);
             minus.setPosition(75, qy); minus.setScale(0.75);
             var plus = new cc.MenuItemImage(UiRes.button_arrow_right, UiRes.button_arrow_right, function() { setQty(quantity + 1); }, this);
-            plus.setPosition(245, qy); plus.setScale(0.75);
-            qtyLabel = NumUnit.initLabel(160, qy, bg, 28, "");
+            plus.setPosition(240, qy); plus.setScale(0.75);
+            NumUnit.initScale9Sprite(158, qy, 90, 52, bg, 1);
+            var qtyBox = cc.EditBox.create(cc.size(74, 44), cc.Scale9Sprite.create(res.Touming_png)), typing = false;
+            var typedQty = function() { return parseInt(String(qtyBox.getString()).replace(/[^0-9]/g, ""), 10) || 1; };
+            qtyBox.setPosition(158, qy);
+            if (qtyBox.setInputMode && typeof cc.EDITBOX_INPUT_MODE_NUMERIC !== "undefined") qtyBox.setInputMode(cc.EDITBOX_INPUT_MODE_NUMERIC);
+            qtyBox.setMaxLength(3);
+            qtyBox.setFont(font.font_name, 28);
+            qtyBox.setFontColor(cc.color(255, 255, 255));
+            if (qtyBox.setTextHorizontalAlignment) qtyBox.setTextHorizontalAlignment(cc.TEXT_ALIGNMENT_CENTER);
+            // đang gõ thì chỉ tính lại nguyên liệu, gõ xong mới sửa số trong ô về khoảng 1..tối đa
+            layer._qtyDelegate = {
+                editBoxEditingDidBegin: function() { typing = true; },
+                editBoxTextChanged: function() { typing = true; setQty(typedQty()); typing = false; },
+                editBoxEditingDidEnd: function() { typing = false; setQty(typedQty()); },
+                editBoxReturn: function() { typing = false; setQty(typedQty()); }
+            };
+            qtyBox.setDelegate(layer._qtyDelegate);
+            bg.addChild(qtyBox, 4);
+            NumUnit.initLabel(282, qy, bg, 20, "/ " + maxQty, null, null, 0, 0, 0, 0.5);
             var maxBtn = new cc.MenuItemImage(UiRes.button_small_blue_up, UiRes.button_small_blue_down, function() { setQty(maxQty); }, this);
             maxBtn.setPosition(W - 110, qy);
             NumUnit.initLabelWithStrParser(maxBtn.width / 2, maxBtn.height / 2, maxBtn, LANSTR.BagSellPopupLayer_max || NR_T("Tối đa"), null, null, null, 0, 0, null, null, gameColor.btn_blue);
@@ -1141,6 +1159,7 @@ var ActiveView = BaseLayer.extend({
         hint = NumUnit.initLabel(W / 2, y - 20, bg, 20, "", cc.color(200, 200, 200));
 
         var ok = new cc.MenuItemImage(UiRes.button_big_up, UiRes.button_big_down, function() {
+            if (qtyBox) setQty(typedQty());
             if (self._claimPending || quantity < 1 || quantity > maxQty) return;
             for (var i = 0; i < counts.length; i++) {
                 var item = counts[i];
@@ -1164,7 +1183,7 @@ var ActiveView = BaseLayer.extend({
                 r.own.setString(NR_T("Có: ") + own);
                 r.own.setColor(own >= total ? cc.color(120, 230, 120) : cc.color(255, 100, 100));
             }
-            if (qtyLabel) qtyLabel.setString(quantity + "/" + maxQty);
+            if (qtyBox && !typing && qtyBox.getString() !== String(quantity)) qtyBox.setString(String(quantity));
             okLabel.setString((LANSTR.activity_exchange || NR_T("Đổi thưởng")) + (quantity > 1 ? " ×" + quantity : ""));
             if (remaining <= 0) hint.setString(NR_T("Đã hết lượt đổi"));
             else if (maxQty <= 0) hint.setString(NR_T("Không đủ nguyên liệu"));

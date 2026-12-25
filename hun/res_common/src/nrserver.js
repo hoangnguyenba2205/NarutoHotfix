@@ -15464,28 +15464,14 @@ var __nrs = (function() {
             }
           }
           var NEW_GROUP = { candy: [10730, 10720, 10690, 10680, 10670, 10650, 10620, 10640, 10560, 10600], pumpkin: [10800, 10760, 10770, 10790, 10780, 10750, 10740, 10710, 10700, 10660, 10630, 10610, 10570, 10540], gold: [11080, 11060, 11040, 11020, 11e3, 10970, 10960, 10940, 10930, 10900, 10880, 10860, 10840, 10830, 10820, 10810], spin: [10850, 11070, 11050, 11030, 11010, 10990, 10980, 10950, 10920, 10910, 10890, 10870] };
-          var by = function by2(ids, n, souls) {
+          var by = function by2(ids, n) {
             return ids.map(function(h) {
-              return [h, n, souls, 0];
+              return [h, n, 10, 0];
             });
           };
-          var C15 = [10730, 10720, 10690, 10680, 10670, 10650, 10620, 10640, 10560];
-          var C10 = [10600, 10590, 10550];
-          var P_TAIL = [10710, 10700, 10660, 10630, 10610, 10570, 10540];
-          var p10 = { 10630: 10, 10570: 10, 10540: 10 };
-          var pair = function pair2(h, n) {
-            return [[h, n, 10, 0], [h, n * 5, 50, 0]];
-          };
-          var back = function back2(h, n) {
-            return [[h, n, 10, 1], [h, n * 5, 50, 1]];
-          };
-          var NEW_ROWS = { candy: [].concat(_toConsumableArray(by(C15, 15, 10)), _toConsumableArray(by(C10, 10, 10)), _toConsumableArray(by(C15, 75, 50)), _toConsumableArray(by(C10, 50, 50))), pumpkin: [[10800, 75, 50, 0], [10800, 15, 10, 0]].concat(_toConsumableArray(by([10760, 10770, 10790], 75, 50)), [[10790, 15, 10, 0], [10780, 75, 50, 0], [10780, 15, 10, 0], [10770, 15, 10, 0], [10760, 15, 10, 0], [10750, 75, 50, 0], [10750, 15, 10, 0], [10740, 75, 50, 0], [10740, 15, 10, 0]], _toConsumableArray(P_TAIL.map(function(h) {
-            return [h, p10[h] || 15, 10, 0];
-          })), _toConsumableArray(P_TAIL.map(function(h) {
-            return [h, (p10[h] || 15) * 5, 50, 0];
-          }))), gold: _callSpread((_ref54 = []).concat, _ref54, _toConsumableArray(NEW_GROUP.gold.map(function(h) {
-            var n = h >= 11060 ? 15 : 10;
-            return h === 10810 ? [].concat(_toConsumableArray(back(h, n)), _toConsumableArray(pair(h, n))) : [].concat(_toConsumableArray(pair(h, n)), _toConsumableArray(back(h, n)));
+          var NEW_ROWS = { candy: [].concat(_toConsumableArray(by([10730, 10720, 10690, 10680, 10670, 10650, 10620, 10640, 10560], 15)), _toConsumableArray(by([10600, 10590, 10550], 10))), pumpkin: [].concat(_toConsumableArray(by([10800, 10790, 10780, 10770, 10760, 10750, 10740, 10710, 10700, 10660], 15)), _toConsumableArray(by([10630], 10)), _toConsumableArray(by([10610], 15)), _toConsumableArray(by([10570, 10540], 10))), gold: _callSpread((_ref54 = []).concat, _ref54, _toConsumableArray(NEW_GROUP.gold.map(function(h) {
+            var n = h >= 11060 ? 15 : 10, r2 = [[h, n, 10, 0], [h, n, 10, 1]];
+            return h === 10810 ? r2.reverse() : r2;
           }))) };
           var SPIN_HUB = 10850;
           var groupOfNew = {};
@@ -17900,7 +17886,7 @@ var __nrs = (function() {
             for (var _i24 = 0, _arr10 = [["candy", 120, "\u0110\u1ED5i K\u1EB9o", CANDY, "K\u1EB9o"], ["pumpkin", 160, "\u0110\u1ED5i B\xED Ng\xF4", PUMPKIN, "B\xED"], ["gold", 150, "\u0110\u1ED5i Ch\xECa Kho\xE1", GOLD_KEY, "Ch\xECa"]]; _i24 < _arr10.length; _i24++) {
               var _arr10$_i = _slicedToArray(_arr10[_i24], 5), _g3 = _arr10$_i[0], _kind = _arr10$_i[1], _title = _arr10$_i[2], _itemId = _arr10$_i[3], _name = _arr10$_i[4];
               tab(_kind, SORT[_g3], _title, _itemId, _name, NEW_ROWS[_g3], function(hid, souls, back) {
-                return souls === 10 && !back && groupOfNew[hid] ? 2e4 + hid : extraId(hid, (back ? 2 : 0) + (souls === 50 ? 1 : 0));
+                return !back && groupOfNew[hid] ? 2e4 + hid : extraId(hid, back ? 2 : 0);
               });
             }
             exRow(59001, 150, SORT.gold - NEW_ROWS.gold.findIndex(function(r) {
@@ -17914,9 +17900,9 @@ var __nrs = (function() {
             NEW_GROUP.spin.filter(function(h) {
               return h !== SPIN_HUB && Config.soulItemOfHero[h];
             }).forEach(function(hid, i2) {
-              [[hid, SPIN_HUB, 10], [hid, SPIN_HUB, 50], [SPIN_HUB, hid, 10], [SPIN_HUB, hid, 50]].forEach(function(_ref131, k) {
-                var _ref132 = _slicedToArray(_ref131, 3), from = _ref132[0], to = _ref132[1], n2 = _ref132[2];
-                list.push({ id: 4e4 + (hid - 1e4) * 10 + k, kind: SPIN_KIND, sort: SORT.spin - i2 * 4 - k, types: T.ITEM_EXCHANGE, title: "\u0110\u1ED5i Spin", content: "Tr\u1EA3 " + n2 + " h\u1ED3n " + hn(from) + "<>\u0110\u1ED5i " + (i2 * 4 + k + 1), conditions: "99999;0;" + rw([[A.ITEM, soul(from), n2]]), items: rw([[A.ITEM, soul(to), n2]]), from_time: FOREVER_FROM, to_time: FOREVER_TO, is_global: 0 });
+              [[hid, SPIN_HUB, 10, 0], [SPIN_HUB, hid, 10, 2]].forEach(function(_ref131, j) {
+                var _ref132 = _slicedToArray(_ref131, 4), from = _ref132[0], to = _ref132[1], n2 = _ref132[2], k = _ref132[3];
+                list.push({ id: 4e4 + (hid - 1e4) * 10 + k, kind: SPIN_KIND, sort: SORT.spin - i2 * 2 - j, types: T.ITEM_EXCHANGE, title: "\u0110\u1ED5i Spin", content: "Tr\u1EA3 " + n2 + " h\u1ED3n " + hn(from) + "<>\u0110\u1ED5i " + (i2 * 2 + j + 1), conditions: "99999;0;" + rw([[A.ITEM, soul(from), n2]]), items: rw([[A.ITEM, soul(to), n2]]), from_time: FOREVER_FROM, to_time: FOREVER_TO, is_global: 0 });
               });
             });
             require_dailygift()._gold(true).slice().sort(function(a, b) {
