@@ -147,7 +147,7 @@ var NrDrill = {
         if (typeof NrHeroFrames !== "undefined" && NrHeroFrames.LIST.indexOf("head_" + this.MATE) < 0) NrHeroFrames.LIST.push("head_" + this.MATE);
         // nạp trước hình của mọi tướng trong bài, cả hiệu ứng của nội tại chưa chọn
         for (i = 0; i < st.heroes.length; i++) all.push({ hero: this.withTalents(st.heroes[i].hero) });
-        Loading.loadRes(NumUnit.prepareLoadingRes([{ attackGroup: all.concat(st.mates), defenceGroup: bm.defenceGroup }]).concat(res_fight).concat(this.RES).concat([bg]), function() {
+        Loading.loadRes(NumUnit.prepareLoadingRes([{ attackGroup: all.concat(st.mates), defenceGroup: bm.defenceGroup }]).concat(res_fight).concat(this.RES).concat(this.markRes()).concat([bg]), function() {
             NumUnit.nrEnsureFrame("#head_" + NrDrill.MATE + ".jpg");
             var fs = new FightScene();
             fs.setBattleData([bg], [bm], null, false, false, undefined, Math.floor(Math.random() * 1e9));
@@ -193,6 +193,7 @@ var NrDrill = {
             rest[i].reset(true);
             if (!(c = this.character(rest[i]))) continue;
             c.clearBuffEffect();
+            c.nrMark = 0;
             c.setColor(cc.color(255, 255, 255));
             if (c.armature) c.armature.setVisible(true);
             c.setVisible(rest[i] !== old);
@@ -262,6 +263,92 @@ var NrDrill = {
         u.roundCoolDown = 3000;
         u.setPower(u.getMaxPower());
         if (!mgr.clientSkillCastList.length) mgr.clientSkillCastList.push({ unit_id: u.id });
+    },
+    // người rơm địch bị hỗn loạn: quay sang húc người rơm đứng gần nhất. Chỉ là hình (dời riêng phần thân armature), vị trí và máu trong trận không đổi
+    ARM_Y: -65,             // chỗ đặt thân trong BaseCharacter.init
+    HIT_AT: 0.36, BACK_AT: 0.72, AGAIN: 1.3,
+    brawl: function(bm, dt) {
+        var st = bm.nrDrill, foes = bm.defenceGroupBackup, mgr = BattleManager.shared(), now = mgr.battleTime(), i, j, u, c, b, p, q, d, best, t, k, dir;
+        if (!mgr._isRunning) return;
+        if (!st.brawl) st.brawl = [];
+        for (i = 0; i < foes.length; i++) {
+            u = foes[i];
+            b = st.brawl[i];
+            if (!(c = this.character(u)) || !c.armature) continue;
+            var mad = !!u.hasCharmBuffer() && !u.hasFaintBuff(now);
+            if (!b) {
+                if (!mad) continue;
+                b = st.brawl[i] = { t: -0.15 - i * 0.12, to: null };        // lệch nhịp nhau cho dễ nhìn
+            }
+            b.t += dt;
+            if (b.t < 0) { if (!mad) st.brawl[i] = null; continue; }
+            p = u.getCurPosition();
+            if (!b.to) {
+                for (best = -1, j = 0; j < foes.length; j++) if (j !== i) {
+                    q = foes[j].getCurPosition();
+                    d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+                    if (best < 0 || d < best) { best = d; b.to = foes[j]; }
+                }
+                if (!b.to) { st.brawl[i] = null; continue; }
+                q = b.to.getCurPosition();
+                b.dir = q.x === p.x ? (i % 2 ? 1 : -1) : q.x > p.x ? 1 : -1;
+                b.hit = false;
+            }
+            t = b.t;
+            if (t >= this.AGAIN || t >= this.BACK_AT && !mad) {
+                this.unbrawl(c);
+                if (mad) { b.t = 0; b.to = null; } else st.brawl[i] = null;
+                continue;
+            }
+            q = b.to.getCurPosition();
+            dir = b.dir;
+            // lao nhanh tới sát người kia rồi lùi về
+            k = t < this.HIT_AT ? t / this.HIT_AT : t < this.BACK_AT ? 1 - (t - this.HIT_AT) / (this.BACK_AT - this.HIT_AT) : 0;
+            k = k * k;
+            c.armature.setPosition((q.x - p.x - dir * 55) * k * (c.scaleX < 0 ? -1 : 1), this.ARM_Y + (q.y - p.y) * k);
+            c.armature.setRotation(dir * 22 * k * (c.scaleX < 0 ? -1 : 1));
+            c.armature.setScaleX(-dir * (c.scaleX < 0 ? -1 : 1));          // hình gốc quay mặt sang trái
+            if (!b.hit && t >= this.HIT_AT) {
+                b.hit = true;
+                if ((c = this.character(b.to))) c.hurtWithDamage();
+            }
+        }
+    },
+    unbrawl: function(c) { c.armature.setPosition(0, this.ARM_Y); c.armature.setRotation(0); c.armature.setScaleX(1); },
+    // Nhiều chiêu gốc có khống chế nhưng bảng buff_effect không có dòng hình (Sai chiêu 2+...), nên người rơm trúng mà không thấy gì.
+    // Trong sân tập thì hiện hình chung của game: choáng / bị nhốt, ngủ, câm lặng, khóa chakra. Hỗn loạn đã thấy qua brawl
+    MARK: { 5: 2002, 65: 2002, 35: 2002, 42: 1124, 14: 2004, 53: 2026 },
+    markRes: function() {
+        var out = [];
+        [2002, 1124, 2004, 2026].forEach(function(id) { out.push("res/character/texture_effect_" + id + ".json", "res/character/texture_effect_" + id + ".png", "res/character/skeleton_effect_" + id + ".json"); });
+        return out;
+    },
+    markOf: function(u, now) {
+        for (var i = 0; i < u.actions.length; i++) {
+            var sk = u.actions[i].skill;
+            for (var j = 0; j < 3; j++) {
+                var e = sk.effects[j], id = this.MARK[e._buffStatus], row;
+                if (!id || !e.isactive || e._immunityType || !e.doEffStarted || e.removePoint <= now) continue;
+                row = FightDataManager.instance().getBuffEffectInfo(sk.config.id);
+                if (!row || !(row.effect_id > 0)) return id;
+            }
+        }
+        return 0;
+    },
+    mark: function(bm) {
+        var foes = bm.defenceGroupBackup, now = BattleManager.shared().battleTime(), i, c, id, fx;
+        for (i = 0; i < foes.length; i++) {
+            if (!(c = this.character(foes[i]))) continue;
+            id = this.markOf(foes[i], now);
+            if (id === (c.nrMark || 0)) continue;
+            c.nrMark = id;
+            c.removeBuffEffect("nrMark");
+            if (!id || !(fx = SkillHelper.instance().getArmatureAnimation(id, "effect"))) continue;
+            juggler.add(fx);
+            fx.setPosition(0, 120);
+            fx.gotoAndPlay("effect");
+            c.addBuffEffect(fx, "nrMark", 0);
+        }
     },
     onCast: function(bm, unit, act) {
         var w = bm.nrDrill.want;
@@ -572,7 +659,7 @@ var NrDrillStage = cc.Layer.extend({
         for (i = 0; i < 2; i++) if (hide[i]) { cc.eventManager.removeListeners(hide[i]); hide[i].setVisible(false); }
         BattleManager.shared().setSpeed(1);
         EventDispatcher.shared().addListener(BattleEvent.onCast, function(key, tp, unit, act) { NrDrill.onCast(bm, unit, act); }, this);
-        this.schedule(function() { NrDrill.tick(bm); }, 0);
+        this.schedule(function(dt) { NrDrill.tick(bm); NrDrill.brawl(bm, dt); NrDrill.mark(bm); }, 0);
         this.next();
     },
     onExit: function() {
