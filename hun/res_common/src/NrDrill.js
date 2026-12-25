@@ -323,7 +323,7 @@ var NrDrill = {
     },
     unbrawl: function(c) { c.armature.setPosition(0, this.ARM_Y); c.armature.setRotation(0); c.armature.setScaleX(1); },
     // ---- Đánh thử: tướng tự ra đòn theo đúng thứ tự engine chọn. Ra xong một lượt, tới lúc được đánh tiếp thì cả trận dừng
-    // (BattleManager.update bọc bên dưới) chờ bấm "Lượt tiếp"; auto: dừng READ giây rồi tự đi tiếp.
+    // (BattleManager.update bọc bên dưới) chờ bấm skip; auto (play): dừng READ giây rồi tự đi tiếp.
     // run: { list: [{ turn, id }], view, wait: đang chờ đọc, paused, go: đã bấm đi tiếp, ult: lượt tới tung nộ, auto, dirty: cần vẽ lại,
     // spent: vừa tung nộ xong, đánh thêm một lượt mới đầy lại; peek: đang mở bảng đọc nội tại (trận đứng chờ),
     // play: ô lượt cũ vừa chạm, replay / back: đang diễn lại chiêu của ô đó, xong thì trả số lượt và hồi chiêu như trước, không tính thành lượt mới }
@@ -1032,8 +1032,15 @@ var NrDrillStage = cc.Layer.extend({
         run.follow = false;
         if (now) this.turn(r, id, now, 167, w);
         else NrDrillUI.title(r, NR_T("Vào trận, chuẩn bị ra lượt 1…"), 170, 140, 21, 0);
-        NrDrillUI.button(r, "mid", NR_T("Lượt tiếp"), W - 112, 48, 184, function() { run.go = run.wait; run.play = -1; if (run.list.length && run.view !== run.list.length - 1) { run.view = run.list.length - 1; run.follow = true; self.drawRun(); } }, 24);
-        NrDrillUI.button(r, "blue", run.auto ? NR_T("Dừng lại") : NR_T("Tự chạy"), W - 112, 118, 112, function() { run.auto = !run.auto; run.t = 0; self.drawRun(); }, 18);
+        // play / pause chung một phím: đang chạy thì hiện pause. Skip: sang ngay lượt kế, bấm được cả lúc chạy lẫn lúc dừng
+        var last = function() { run.play = -1; if (run.list.length && run.view !== run.list.length - 1) { run.view = run.list.length - 1; run.follow = true; } run.dirty = true; };
+        var pp = run.auto ? "pause" : "play";
+        NrDrillUI.iconButton(r, "res/nr_drill_" + pp + "_up.png", "res/nr_drill_" + pp + "_down.png", W - 160, 84, 84, function() {
+            run.auto = !run.auto;
+            run.go = false;
+            if (run.auto) { run.t = NrDrill.READ; last(); } else run.dirty = true;
+        });
+        NrDrillUI.iconButton(r, "res/nr_drill_skip_up.png", "res/nr_drill_skip_down.png", W - 64, 84, 84, function() { run.go = run.wait; last(); });
         NrDrillUI.iconButton(r, UiRes.button_close_up, UiRes.button_close_down, W - 40, 212, 68, function() { NrDrill.stopRun(bm); self.drawSee(self.back); });
     },
     // đọc hai nội tại ngay trong lúc Đánh thử; chỉ khi đổi mới đánh lại từ lượt 1
