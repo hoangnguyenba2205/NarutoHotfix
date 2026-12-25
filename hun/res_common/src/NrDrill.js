@@ -849,11 +849,17 @@ var NrDrillView = BaseLayer.extend({
     },
     // sau trận bước 3
     drawResult: function(f) {
-        var self = this, right = f.pick === f.answer, i, bg = this.frame(NR_T("KẾT QUẢ"));
+        var self = this, right = f.pick === f.answer, i, bg = this.frame(NR_T("KẾT QUẢ"));      // chọn sai: server không gửi đáp án
         NrDrillUI.img(bg, f.isWin ? resPlist.pvp_icon_win : resPlist.pvp_icon_lose, 66, 448, 1.1);
-        NrDrillUI.fit(NrDrillUI.label(bg, right ? NR_T("Bạn chọn đúng: ") + NrDrill.name(f.answer) : NR_T("Bạn chọn ") + NrDrill.name(f.pick) + NR_T(". Người hợp nhất là ") + NrDrill.name(f.answer), 120, 470, 22, right ? NR_DRILL_C.ok : NR_DRILL_C.gold, 0, 0), 800);
-        NrDrillUI.label(bg, f.why, 120, 452, 17, null, 800, 0, 1);
-        for (i = 0; i < f.sit.opts.length; i++) {
+        NrDrillUI.fit(NrDrillUI.label(bg, right ? NR_T("Bạn chọn đúng: ") + NrDrill.name(f.answer) : NrDrill.name(f.pick) + NR_T(" chưa hợp với trận này"), 120, 470, 22, right ? NR_DRILL_C.ok : NR_DRILL_C.bad, 0, 0), 800);
+        if (right) NrDrillUI.label(bg, f.why, 120, 452, 17, null, 800, 0, 1);
+        else {
+            var p = NrDrillUI.pane(bg, 475, 262, 900, 190);
+            NrDrillUI.head(p, f.pick, 110, 110, 124);
+            NrDrillUI.fit(NrDrillUI.center(p, NrDrill.name(f.pick), 110, 28, 19, NR_DRILL_C.gold), 200);
+            NrDrillUI.label(p, f.notes[f.pick], 230, 95, 21, null, 640, 0);
+        }
+        for (i = 0; right && i < f.sit.opts.length; i++) {
             var id = f.sit.opts[i], y = 352 - i * 74, c = NrDrillUI.pane(bg, 475, y, 900, 70);
             NrDrillUI.head(c, id, 42, 35, 62, id === f.answer ? 14 : 1);
             NrDrillUI.fit(NrDrillUI.label(c, NrDrill.name(id), 84, 35, 18, id === f.answer ? NR_DRILL_C.ok : id === f.pick ? NR_DRILL_C.bad : NR_DRILL_C.gold, 0, 0), 170);
