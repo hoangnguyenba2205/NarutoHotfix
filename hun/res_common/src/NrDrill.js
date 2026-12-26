@@ -8,8 +8,25 @@ var NrDrill = {
     _back: false,     // về MainScene thì mở lại màn luyện
     last: null,       // kết quả trận bước 3 chờ hiện
     sit: null,        // tình huống bước 3 chờ hiện (chọn ở màn chính: mô phỏng trận dùng chung BattleManager nên không chạy được trong sân tập)
-    data: function(id, i) { return NR_DRILL_TEXT[id][i]; },
-    text: function(id, i) { return NR_DRILL_TEXT[id][i].s; },
+    // ---- phẩm đang xem (17: max). NR_DRILL_RANK[id]: các phẩm làm đổi chiêu của tướng, thấp tới cao; từ phẩm cuối trở lên coi như max
+    q: 17,
+    rankAt: function(id) { for (var l = NR_DRILL_RANK[id], k = l.length - 1; k > 0 && l[k].q > this.q; k--) { /* tìm mốc gần nhất */ } return k; },
+    isTop: function(id) { return this.rankAt(id) === NR_DRILL_RANK[id].length - 1; },
+    locked: function(id, i) { return i >= 5 ? NR_DRILL_TEXT[id][i].q > this.q : i >= 0 && NR_DRILL_RANK[id][this.rankAt(id)].s[i] < 0; },
+    rankName: function(id) { var q = NR_DRILL_RANK[id][this.rankAt(id)].q; return q < 12 ? this.rank(q) : this.gate(q === 12 ? 0 : q); },
+    data: function(id, i) {
+        var top = NR_DRILL_TEXT[id][i], row, low, o = {}, k;
+        if (i >= 5 || this.isTop(id)) return top;
+        row = NR_DRILL_RANK[id][this.rankAt(id)];
+        low = NR_DRILL_LOW[Math.abs(row.s[i])];
+        if (!low && !(row.w && row.w[i])) return top;
+        for (k in low || top) o[k] = (low || top)[k];
+        if (row.w && row.w[i]) o.w = row.w[i];
+        o.q = top.q;
+        o.u = top.u;
+        return o;
+    },
+    text: function(id, i) { return this.data(id, i).s; },
     count: function(id) { return NR_DRILL_TEXT[id].length; },      // 5 chiêu, thêm 2 nội tại nếu có
     label: function(i) { return i < 5 ? NR_T("Chiêu ") + (i + 1) : NR_T("Nội tại ") + (i - 4); },
     kind: function(id, i) { return this.passive(id, i) ? NR_T("Bị động") : i === 0 ? NR_T("Nộ") : NR_T("Chủ động"); },
@@ -19,13 +36,14 @@ var NrDrill = {
     skill: function(id, i) {
         var h = Config.hero[id], sw = i < 5 && this.SWAP[h["skill_id_" + (i + 1)]];
         if (i >= 5) return Config.skill[h["skill_id_" + (i + 6)]];
+        if (!this.isTop(id)) return Config.skill[Math.abs(NR_DRILL_RANK[id][this.rankAt(id)].s[i])];
         if (sw && !Config.skill[h["skill_id_" + (i + 6)]]) return Config.skill[sw];
         return Config.skill[h["skill_id_" + (i + 6)]] || Config.skill[h["skill_id_" + (i + 1)]];
     },
     val: function(cfg, k) { return Number(cfg.getValByKey(k)) || 0; },
     passive: function(id, i) { return this.val(this.skill(id, i), "type") === SKILLTYPE_PASSIVE; },
     // Chiêu không thể trình diễn trước mộc nhân: hồi sinh địch đã chết, chiêu chỉ nổ khi tự chết, nội tại
-    canShow: function(id, i) { var c = this.skill(id, i); return !this.passive(id, i) && c.id !== 30114 && c.id !== 30474; },
+    canShow: function(id, i) { var c = this.skill(id, i); return !this.locked(id, i) && !this.passive(id, i) && [30114, 30474, 20114, 20474].indexOf(c.id) < 0; },
 
     // gọi server, tự gỡ listener; owner là node đang sống
     call: function(owner, cmd, args, cb, fail) {
@@ -66,7 +84,7 @@ var NrDrill = {
     },
     // chỉ số công: tướng của người chơi nếu đã có, không thì tướng max trong sân tập
     stats: function(bm, id) {
-        try {
+        if (this.isTop(id)) try {
             for (var k in gamePlayer.getHeros) {
                 var h = gamePlayer.getHeros[k];
                 if (!h || h.id != id || h.status != Hero.HERO_HAD) continue;
@@ -104,7 +122,7 @@ var NrDrill = {
             out.push([NR_T("Sát thương"), s, t.k === "v" ? "phy" : t.k === "c" ? "mag" : "mix"]);
         } else if (!passive && !t.k && t.z) out.push([NR_T("Sát thương"), NR_T("không gây sát thương")]);
         for (k = 0; k < t.l.length; k++) { var p = t.l[k].indexOf(": "); out.push([t.l[k].slice(0, p), t.l[k].slice(p + 2)]); }
-        for (k = 0; t.u && k < t.u.length; k++) out.push([this.gate(t.u[k][0], t.q), t.u[k][1], "up"]);
+        for (k = 0; t.u && k < t.u.length; k++) out.push([this.gate(t.u[k][0], t.q), t.u[k][1], (t.u[k][0] || 12) > this.q ? "off" : "up"]);     // off: phẩm đang xem chưa tới mốc này
         for (k = 0; k < out.length; k++) out[k][1] = out[k][1].charAt(0).toUpperCase() + out[k][1].slice(1);
         return out;
     },
@@ -114,17 +132,21 @@ var NrDrill = {
     HOME: [[770, 112], [660, 75], [585, 150], [510, 75], [435, 150]],
     MATE: "19991",                       // hình người rơm đồng đội (offline/hun/drill), người rơm địch là 19990
     MATE_HP: [0.35, 0.5, 0.65, 0.8],     // máu lúc tung chiêu, để thấy chiêu hồi máu và chiêu chọn người yếu máu nhất
+    hero: function(rec) {
+        var h = new Hero(Config.hero[rec.hero_id]);
+        h.initUpdate(rec);
+        h.status = Hero.HERO_HAD;
+        return h;
+    },
+    unit: function(rec, uid) {
+        var h = this.hero(rec), u = new BattleUnit(h, h.maxhp, 0);
+        u.id = uid;
+        u.nrStat = { atk: Number(u.physicDmg) || 0, mp: Number(u.magicDmg) || 0 };
+        return u;
+    },
     startStage: function(d) {
         var bm = new BattleModle(), recs = JSON.parse(d.heros), uid = 0, i, heroes = [], mates = [], mu;
-        for (i = 0; i < recs.length; i++) {
-            var h = new Hero(Config.hero[recs[i].hero_id]);
-            h.initUpdate(recs[i]);
-            h.status = Hero.HERO_HAD;
-            var u = new BattleUnit(h, h.maxhp, 0);
-            u.id = ++uid;
-            u.nrStat = { atk: Number(u.physicDmg) || 0, mp: Number(u.magicDmg) || 0 };
-            heroes.push(u);
-        }
+        for (i = 0; i < recs.length; i++) heroes.push(this.unit(recs[i], ++uid));
         for (i = 0; i < 8; i++) {
             mu = NrDummy.createUnit();
             if (!mu) break;
@@ -139,7 +161,7 @@ var NrDrill = {
         bm.attackGroupBackup = bm.attackGroup.slice(0);
         bm.defenceGroupBackup = bm.defenceGroup.slice(0);
         bm.nrDummy = true;      // không giới hạn thời gian, mộc nhân đứng gần
-        bm.nrDrill = { d: d, want: null, heroes: heroes, mates: mates, on: heroes[0], next: heroes[0], idle: 0 };
+        bm.nrDrill = { d: d, want: null, heroes: heroes, mates: mates, on: heroes[0], next: heroes[0], idle: 0, uid: uid, low: d.low ? JSON.parse(d.low) : {}, lowUnit: {} };
         this.mateHp(bm);
         bm.chapterid = 0;
         bm.alldrop = [];
@@ -152,6 +174,8 @@ var NrDrill = {
         if (typeof NrHeroFrames !== "undefined" && NrHeroFrames.LIST.indexOf("head_" + this.MATE) < 0) NrHeroFrames.LIST.push("head_" + this.MATE);
         // nạp trước hình của mọi tướng trong bài, cả hiệu ứng của nội tại chưa chọn
         for (i = 0; i < st.heroes.length; i++) all.push({ hero: this.withTalents(st.heroes[i].hero) });
+        // xem ở phẩm thấp: hình chưa thức tỉnh và chiêu bản thường (phẩm 7 chưa thức tỉnh, phẩm 12 vừa thức tỉnh là đủ mọi mã)
+        for (i in st.low) st.low[i].forEach(function(rec) { if (rec.quality === 7 || rec.quality === 12) all.push({ hero: NrDrill.hero(rec) }); });
         Loading.loadRes(NumUnit.prepareLoadingRes([{ attackGroup: all.concat(st.mates), defenceGroup: bm.defenceGroup }]).concat(res_fight).concat(this.RES).concat([bg]), function() {
             NumUnit.nrEnsureFrame("#head_" + NrDrill.MATE + ".jpg");
             var fs = new FightScene();
@@ -215,7 +239,13 @@ var NrDrill = {
         u.addPassiveAction();
     },
 
+    // tướng trên sân ở phẩm đang xem; bản phẩm thấp chỉ dựng khi cần
     unitOf: function(bm, id) {
+        var st = bm.nrDrill, q = NR_DRILL_RANK[id][this.rankAt(id)].q, key = id + "/" + q, k;
+        if (!this.isTop(id) && st.low[id]) {
+            for (k = 0; !st.lowUnit[key] && k < st.low[id].length; k++) if (st.low[id][k].quality === q) st.lowUnit[key] = this.unit(st.low[id][k], ++st.uid);
+            return st.lowUnit[key] || null;
+        }
         for (var i = 0, l = bm.nrDrill.heroes; i < l.length; i++) if (l[i].hero.config.id == id) return l[i];
         return null;
     },
@@ -346,7 +376,7 @@ var NrDrill = {
     // nội tại người chơi đang dùng (1, 2), chưa có tướng hoặc chưa chọn thì 1; 0: tướng không có nội tại
     ownTalent: function(id) {
         var c = Config.hero[id];
-        if (this.count(id) < 6) return 0;
+        if (this.count(id) < 6 || this.locked(id, 5)) return 0;
         for (var k in gamePlayer.getHeros) {
             var h = gamePlayer.getHeros[k], s;
             if (h && h.id == id && h.status == Hero.HERO_HAD && (s = (h.link || h).getSelTfSkill && (h.link || h).getSelTfSkill())) return s.config.id == c.skill_id_12 ? 2 : 1;
@@ -743,20 +773,21 @@ var NrDrillUI = {
         p.addChild(b, 3);
         return b;
     },
-    headName: function(id) {
+    // base: ảnh lúc chưa thức tỉnh
+    headName: function(id, base) {
         var ic = String(Config.hero[id].icon), up = "head_" + (Number(ic) + 1) + ".jpg", old = "head_" + ic + ".jpg";
         NumUnit.nrEnsureFrame("#" + up);
-        return "#" + (cc.spriteFrameCache.getSpriteFrame(up) ? up : old);
+        return "#" + (!base && cc.spriteFrameCache.getSpriteFrame(up) ? up : old);
     },
     // ảnh tướng + khung phẩm chất q (1..18). Ngoài danh sách và trang xem chiêu, màu khung cho biết tiến độ (xám, tím, vàng) theo ý người dùng;
     // chỉ màn chọn tướng của câu hỏi và tình huống dùng QUALITY, đúng khung lúc vào trận (server: maxHero)
     QUALITY: 17,
-    head: function(p, id, x, y, size, q) {
+    head: function(p, id, x, y, size, q, base) {
         var n = new cc.Node();
         n.setPosition(x, y);
         n.setScale(size / 114);
         p.addChild(n, 1);
-        try { var h = this.img(n, this.headName(id), 0, 0); if (h.width) h.setScale(100 / h.width); } catch (e) { cc.log("drill head " + id + ": " + e); }
+        try { var h = this.img(n, this.headName(id, base), 0, 0); if (h.width) h.setScale(100 / h.width); } catch (e) { cc.log("drill head " + id + ": " + e); }
         this.img(n, "#head_quality_" + (q || 14) + ".png", 0, 0);
         return n;
     },
@@ -766,6 +797,11 @@ var NrDrillUI = {
         n.setScale(size / 100);
         p.addChild(n, 1);
         try { this.img(n, "#skill_" + NrDrill.skill(id, i).img_id + ".jpg", 0, 0); } catch (e) { cc.log("drill icon " + id + ": " + e); }
+        if (NrDrill.locked(id, i)) {        // phẩm đang xem chưa mở chiêu này
+            var dark = cc.LayerColor.create(cc.color(5, 10, 22, 190), 92, 92);
+            dark.setPosition(-46, -46);
+            n.addChild(dark);
+        }
         this.img(n, on ? "#item_frame_5.png" : "#item_frame_3.png", 0, 0);
         return n;
     },
@@ -784,18 +820,18 @@ var NrDrillUI = {
         for (var z = 18; ; z--) {
             var y = top, made = [], col = 0, prev = null, py = 0, k, a, b, half;
             for (k = 0; k < rows.length; k++) {
-                made.push(a = this.label(p, rows[k][0], x, y, z, NR_DRILL_C[rows[k][2] === "up" ? "gold" : "head"], 0, 0, 1));
+                made.push(a = this.label(p, rows[k][0], x, y, z, NR_DRILL_C[rows[k][2] === "up" ? "gold" : rows[k][2] === "off" ? "dim" : "head"], 0, 0, 1));
                 col = Math.max(col, a.width + z * 0.7);
             }
             for (k = 0; k < rows.length; k++) {
                 a = made[k];
-                b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2]] || NR_DRILL_C.text, 0, 0, 1);
+                b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2] === "off" ? "dim" : rows[k][2]] || NR_DRILL_C.text, 0, 0, 1);
                 half = rows[k][3] && prev && prev.width <= w / 2 - col - z && b.width <= w / 2 - a.width - z * 0.7;
                 if (half) {
                     a.setPosition(x + w / 2, py);
                     b.setPosition(x + w / 2 + a.width + z * 0.7, py);
                 } else {
-                    if (b.width > w - col) { b.removeFromParent(true); b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2]] || NR_DRILL_C.text, w - col, 0, 1); }
+                    if (b.width > w - col) { b.removeFromParent(true); b = this.label(p, rows[k][1], x + col, y, z, NR_DRILL_C[rows[k][2] === "off" ? "dim" : rows[k][2]] || NR_DRILL_C.text, w - col, 0, 1); }
                     a.setPosition(x, y);
                     py = y;
                     y -= b.getContentSize().height + z * 0.28;
@@ -862,6 +898,27 @@ var NrDrillQuiz = {
         }
         return opts.length < 3 ? null : { k: "what", id: id, i: i, opts: this.shuffle(opts) };
     },
+    // như trên nhưng hỏi bản thường của chiêu ở một phẩm thấp; một đáp án nhiễu là chính chiêu đó lúc max, nếu lời khác nhau
+    whatLow: function(id, pool) {
+        var l = NR_DRILL_RANK[id], a = [], k, i, x, max, good;
+        for (k = 0; k < l.length - 1; k++) for (i = 0; i < 5; i++) if (l[k].s[i] > 0 && NR_DRILL_LOW[l[k].s[i]]) a.push([l[k].q, i]);
+        this.shuffle(a);
+        for (k = 0; k < a.length; k++) {
+            i = a[k][1];
+            max = NrDrill.text(id, i);
+            NrDrill.q = a[k][0];
+            good = NrDrill.canShow(id, i) && NrDrill.text(id, i) !== max;
+            NrDrill.q = 17;
+            if (!good || !(x = this.what(id, i, pool))) continue;
+            for (var j = 0, no = true; j < 3; j++) {
+                if (x.opts[j].ok) { NrDrill.q = a[k][0]; x.opts[j].s = NrDrill.text(id, i); NrDrill.q = 17; }
+                else if (no) { x.opts[j].s = max; no = false; }
+            }
+            x.q = a[k][0];
+            return x;
+        }
+        return null;
+    },
     // "chiêu này của ai?": 4 tướng, ưu tiên tướng đang trên sân; tướng nhiễu không có chiêu nào tương tự
     who: function(id, i, stage, pool) {
         var g = this.sig(id, i), opts = [{ h: id, ok: true }], used = {}, cand = this.shuffle(stage.slice(0)).concat(this.shuffle(pool.slice(0)));
@@ -886,11 +943,12 @@ var NrDrillQuiz = {
         for (i = 0; i < d.learn.length; i++) {
             var id = d.learn[i], s = this.pick(id, 1, true)[0], rest = this.pick(id, 9);
             if ((q = this.what(id, s, poolOf(id)))) a.push(q);
+            if ((q = this.whatLow(id, poolOf(id)))) a.push(q);
             for (var k = 0; k < rest.length; k++) if (rest[k] !== s && (q = this.who(id, rest[k], stage, poolOf(id)))) { b.push(q); break; }
         }
         for (i = 0; i < d.review.length; i++) {
             var rid = d.review[i];
-            q = Math.random() < 0.5 ? this.what(rid, this.pick(rid, 1, true)[0], poolOf(rid)) : this.who(rid, this.pick(rid, 1)[0], stage, poolOf(rid));
+            q = Math.random() < 0.33 ? this.whatLow(rid, poolOf(rid)) : Math.random() < 0.5 ? this.what(rid, this.pick(rid, 1, true)[0], poolOf(rid)) : this.who(rid, this.pick(rid, 1)[0], stage, poolOf(rid));
             if (!q) q = this.what(rid, this.pick(rid, 1, true)[0], poolOf(rid));
             if (q) b.push(q);
         }
@@ -905,6 +963,7 @@ var NrDrillStage = cc.Layer.extend({
         var d = bm.nrDrill.d, self = this, i, k;
         this.bm = bm;
         this.d = d;
+        this.q = NrDrill.q = 17;        // phẩm đang chọn ở trang xem chiêu
         Loading.addPlist(["res/hero_head.plist", "res/fight_map_main.plist"].concat(NrDrill.RES));
         this.pad = new NrDrillPad(this);
         this.miss = {};        // tướng trả lời sai trong bài này
@@ -934,6 +993,7 @@ var NrDrillStage = cc.Layer.extend({
         this.next();
     },
     onExit: function() {
+        NrDrill.q = 17;
         this.unfx();
         EventDispatcher.shared().removeListenerByDelgate(this);
         this._super();
@@ -955,7 +1015,7 @@ var NrDrillStage = cc.Layer.extend({
         for (var i = 0; this.fx && i < this.fx.length; i++) departJuggler.remove(this.fx[i]);
         this.fx = [];
     },
-    stats: function(id) { return this.stat[id] || (this.stat[id] = NrDrill.stats(this.bm, id)); },
+    stats: function(id) { var k = id + "/" + NrDrill.rankAt(id); return this.stat[k] || (this.stat[k] = NrDrill.stats(this.bm, id)); },
     // bảng dưới: rộng vừa màn, chừa tai thỏ
     frame: function() {
         this.unfx();
@@ -970,10 +1030,31 @@ var NrDrillStage = cc.Layer.extend({
     },
     // cột trái: ảnh tướng, tên, bước mấy
     who: function(r, id, step, q) {
-        var n = NrDrillUI.head(r, id, 80, 160, 104, q);
+        var low = NR_DRILL_RANK[id][NrDrill.rankAt(id)].q, n = NrDrillUI.head(r, id, 80, 160, 104, q || (low < 12 ? low : 14), low < 12);
         NrDrillUI.fit(NrDrillUI.center(r, NrDrill.name(id), 80, 90, 19, NR_DRILL_C.gold), 136);
         NrDrillUI.fit(NrDrillUI.center(r, step, 80, 64, 15, NR_DRILL_C.dim), 140);
         return n;
+    },
+    // đổi phẩm: mũi tên trái / phải, chỉ qua các phẩm làm đổi chiêu của tướng, nhảy luôn tới chiêu vừa đổi
+    rankRow: function(r, s, y) {
+        var self = this, l = NR_DRILL_RANK[s.id], at = NrDrill.rankAt(s.id);
+        NrDrillUI.fit(NrDrillUI.center(r, NrDrill.rankName(s.id), 80, y, 17, NR_DRILL_C.text), 76);
+        [-1, 1].forEach(function(dir) {
+            var to = l[at + dir], b, i, x = 80 + dir * 56;
+            if (!to) return;        // hết phẩm thì không vẽ mũi tên
+            NrDrillUI.img(r, dir < 0 ? UiRes.button_arrow_left : UiRes.button_arrow_right, x, y, 0.34, 1);
+            self.pad.add(r, x, y, 52, 50, function() {
+                try { SoundManager.playEffect(res.sndBtnBack); } catch (e) { /* thiếu tiếng thì thôi */ }
+                b = l[at];
+                for (i = 0; i < 5 && b.s[i] === to.s[i]; i++) { /* tìm chiêu đổi */ }
+                if (i === 5) {
+                    i = s.i;
+                    for (var t = 5; t < NrDrill.count(s.id); t++) if ((NR_DRILL_TEXT[s.id][t].q > b.q) !== (NR_DRILL_TEXT[s.id][t].q > to.q)) { i = t; break; }
+                }
+                self.q = at + dir === l.length - 1 ? 17 : to.q;
+                self.go(s.id, i, s.ask);
+            });
+        });
     },
     // cột phải: nút chính ở dưới, icon phát lại chiêu ở trên nó
     buttons: function(r, text, cb, again) {
@@ -1031,15 +1112,18 @@ var NrDrillStage = cc.Layer.extend({
         this.next();
     },
     // xem lại skill trước khi trả lời: câu "làm gì" xem tướng đang hỏi, câu "của ai" xem cả 4 tướng trong đáp án
-    peek: function(s) { this.go(s.k === "what" ? s.id : s.opts[0].h, 0, s); },
+    peek: function(s) { this.q = s.q || 17; this.go(s.k === "what" ? s.id : s.opts[0].h, 0, s); },
     drawSee: function(s) {
+        NrDrill.q = this.q;
         var self = this, ask = s.ask, shown = this.cast(s), r = this.frame(), W = this.W, n = NrDrill.count(s.id), i, note;
-        this.who(r, s.id, this.d.watch ? "" : ask ? NR_T("Xem lại") : NR_T("Xem ") + (this.at + 1) + "/" + this.nSee);
+        this.who(r, s.id, "");
+        this.rankRow(r, s, this.d.watch ? 54 : 61);
+        if (!this.d.watch && !ask) NrDrillUI.label(r, (this.at + 1) + "/" + this.nSee, W - 82, 208, 15, NR_DRILL_C.dim, 0, 1);
         // các tướng trong bài: chạm để chuyển
-        var team = this.d.watch ? [] : !ask ? this.d.learn : ask.k === "who" ? ask.opts.map(function(o) { return o.h; }) : [], size = team.length > 3 ? 29 : 38;
+        var team = this.d.watch ? [] : !ask ? this.d.learn : ask.k === "who" ? ask.opts.map(function(o) { return o.h; }) : [], size = team.length > 3 ? 29 : 33;
         if (team.length > 1) for (i = 0; i < team.length; i++) (function(id, x) {
-            NrDrillUI.head(r, id, x, 33, size, id === s.id ? 14 : 1);
-            self.pad.add(r, x, 33, size + 4, size + 8, function() { self.go(id, 0, ask); });
+            NrDrillUI.head(r, id, x, 29, size, id === s.id ? 14 : 1);
+            self.pad.add(r, x, 26, size + 4, size + 8, function() { self.go(id, 0, ask); });
         })(team[i], 80 + (i - (team.length - 1) / 2) * (size + 4));
         // hàng icon: chạm để nhảy tới chiêu đó
         var step = Math.min(92, (W - 382) / (n + 1));
@@ -1053,11 +1137,11 @@ var NrDrillStage = cc.Layer.extend({
         if (s.i < 0) {
             this.normal(r, s);
         } else {
-            if (!shown) note = NrDrill.passive(s.id, s.i) ? "" : !NrDrill.unitOf(this.bm, s.id) ? NR_T("Tướng này không có trong bài nên chỉ xem được mô tả.") : NR_T("Chiêu này chỉ ra trong trận thật, sân tập không diễn được.");
+            if (!shown) note = NrDrill.passive(s.id, s.i) || NrDrill.locked(s.id, s.i) ? "" : !NrDrill.unitOf(this.bm, s.id) ? NR_T("Tướng này không có trong bài nên chỉ xem được mô tả.") : NR_T("Chiêu này chỉ ra trong trận thật, sân tập không diễn được.");
             this.detail(r, s.id, s.i, 167, note);
         }
         // vào trận: đánh cả trận của tướng chứ không riêng chiêu đang xem, nên nằm ở ảnh tướng (có hàng tướng nhỏ bên dưới thì gắn vào góc ảnh)
-        if (NrDrill.unitOf(this.bm, s.id)) NrDrillUI.iconButton(r, "res/nr_drill_fight_up.png", "res/nr_drill_fight_down.png", this.d.watch ? 80 : 124, this.d.watch ? 45 : 128, this.d.watch ? 66 : 50, function() { self.back = s; NrDrill.startRun(self.bm, s.id, NrDrill.ownTalent(s.id)); self.drawRun(); });
+        if (NrDrill.unitOf(this.bm, s.id)) NrDrillUI.iconButton(r, "res/nr_drill_fight_up.png", "res/nr_drill_fight_down.png", 124, 128, 50, function() { self.back = s; NrDrill.startRun(self.bm, s.id, NrDrill.ownTalent(s.id)); self.drawRun(); });
         if (ask) return this.buttons(r, NR_T("Về câu hỏi"), function() { self.drawAsk(ask); }, shown && function() { self.cast(s); });
         var last = this.at >= this.nSee - 1, watch = this.d.watch;
         this.buttons(r, last && watch ? NR_T("Xong") : last ? NR_T("Vào câu hỏi") : NR_T("Tiếp"), function() { self.next(); }, shown && function() { self.cast(s); });
@@ -1069,7 +1153,7 @@ var NrDrillStage = cc.Layer.extend({
     drawRun: function() {
         var self = this, bm = this.bm, run = bm.nrDrill.run, off = this.off = this.stripOff(), r = this.frame(), W = this.W, w = W - 382, id = run.id, now = run.list[run.view], i;
         run.dirty = false;
-        var head = this.who(r, id, "");
+        var head = this.who(r, id, NrDrill.rankName(id));
         if (!run.ult && !run.spent) {
             this.full(head);
             this.pad.add(r, 80, 160, 104, 104, function() {
@@ -1080,7 +1164,7 @@ var NrDrillStage = cc.Layer.extend({
                 run.go = run.wait;
             });
         }
-        if (NrDrill.count(id) > 5) NrDrillUI.button(r, "blue", run.talent ? NrDrill.label(4 + run.talent) : NR_T("Nội tại"), 80, 46, 104, function() { run.pick = run.talent; run.peek = run.dirty = true; }, 16);
+        if (NrDrill.count(id) > 5 && !NrDrill.locked(id, 5)) NrDrillUI.button(r, "blue", run.talent ? NrDrill.label(4 + run.talent) : NR_T("Nội tại"), 80, 46, 104, function() { run.pick = run.talent; run.peek = run.dirty = true; }, 16);
         if (run.peek) return this.drawTalents(r, run, w);
         // hàng lượt vuốt ngang được về tới lượt 1; có lượt mới thì nhảy tới cuối, chạm lượt cũ thì đứng yên chỗ đang xem
         var sv = this.strip = ccui.ScrollView.create(), full = Math.max(w, run.list.length * 78 - 10), left = Math.min(0, w - full);
@@ -1163,6 +1247,7 @@ tag = NrDrill.kind(run.id, i);
         NrDrillUI.rows(r, rows, x, top - 32, w, top - 44);
     },
     drawAsk: function(s) {
+        NrDrill.q = s.q || 17;
         var i, r = this.frame(), W = this.W, left = NR_T("Còn ") + (this.steps.length - this.at) + NR_T(" câu"), x0 = 170, w0 = W - x0 - 24, self = this;
         s.btn = [];
         if (s.k === "what") {
@@ -1172,7 +1257,7 @@ tag = NrDrill.kind(run.id, i);
             // diễn lại đúng chiêu đang hỏi trên sân, không mở mô tả. Câu "của ai" không có nút này vì diễn là lộ tướng
             NrDrillUI.iconButton(r, UiRes.button_replay_up, UiRes.button_replay_down, W - 176, 217, 54, function() { self.cast(s); });
             NrDrillUI.icon(r, s.id, s.i, x0 + 22, 220, 48, true);
-            NrDrillUI.fit(NrDrillUI.title(r, NrDrill.label(s.i) + ": " + String(NrDrill.skill(s.id, s.i).name).trim() + NR_T(". Chiêu này làm gì?"), x0 + 56, 220, 22, 0), w0 - 242);
+            NrDrillUI.fit(NrDrillUI.title(r, NrDrill.label(s.i) + (s.q ? " (" + NrDrill.rankName(s.id) + ")" : "") + ": " + String(NrDrill.skill(s.id, s.i).name).trim() + NR_T(". Chiêu này làm gì?"), x0 + 56, 220, 22, 0), w0 - 242);
             for (i = 0; i < 3; i++) this.option(r, s, i, x0 + w0 / 2, 162 - i * 58, w0, 54);
             for (i = 0; i < 3; i++) {
                 NrDrillUI.title(s.btn[i], "ABC".charAt(i), 26, 27, 22);
@@ -1202,11 +1287,13 @@ tag = NrDrill.kind(run.id, i);
         if (!ok) {
             this.miss[s.id] = 1;
             // hỏi lại ở cuối, đổi thứ tự đáp án
-            this.steps.push({ k: s.k, id: s.id, i: s.i, opts: NrDrillQuiz.shuffle(s.opts.slice(0)) });
+            this.steps.push({ k: s.k, id: s.id, i: s.i, q: s.q, opts: NrDrillQuiz.shuffle(s.opts.slice(0)) });
         }
+        NrDrill.q = s.q || 17;
         this.cast(s);
         r = this.frame();
         this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"), ok ? 14 : 1);
+        if (s.q) NrDrillUI.center(r, NrDrill.rankName(s.id), 80, 38, 17, NR_DRILL_C.gold);
         NrDrillUI.img(r, ok ? "#icon_choosed.png" : "#button_close_up.png", 126, 200, ok ? 0.8 : 0.5, 2);
         NrDrillUI.fit(NrDrillUI.label(r, ok ? NR_T("Đúng rồi.") : NR_T("Chưa đúng, lát nữa hỏi lại. Bạn chọn: ") + (s.k === "who" ? NrDrill.name(s.opts[i].h) : s.opts[i].s), 170, 226, 17, ok ? NR_DRILL_C.ok : NR_DRILL_C.bad, 0, 0), this.W - 194);
         this.detail(r, s.id, s.i, 204);
