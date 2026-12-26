@@ -779,8 +779,8 @@ var NrDrillUI = {
         NumUnit.nrEnsureFrame("#" + up);
         return "#" + (!base && cc.spriteFrameCache.getSpriteFrame(up) ? up : old);
     },
-    // ảnh tướng + khung phẩm chất q (1..18). Ngoài danh sách và trang xem chiêu, màu khung cho biết tiến độ (xám, tím, vàng) theo ý người dùng;
-    // chỉ màn chọn tướng của câu hỏi và tình huống dùng QUALITY, đúng khung lúc vào trận (server: maxHero)
+    // ảnh tướng + khung phẩm chất q (1..18). Trang xem chiêu, Đánh thử, câu hỏi: khung đúng phẩm đang xem.
+    // Ngoài danh sách màu khung cho biết tiến độ (xám, tím, vàng) theo ý người dùng; màn chọn tướng của câu hỏi và tình huống dùng QUALITY, đúng khung lúc vào trận (server: maxHero)
     QUALITY: 17,
     head: function(p, id, x, y, size, q, base) {
         var n = new cc.Node();
@@ -1030,7 +1030,7 @@ var NrDrillStage = cc.Layer.extend({
     },
     // cột trái: ảnh tướng, tên, bước mấy
     who: function(r, id, step, q) {
-        var low = NR_DRILL_RANK[id][NrDrill.rankAt(id)].q, n = NrDrillUI.head(r, id, 80, 160, 104, q || (low < 12 ? low : 14), low < 12);
+        var low = NR_DRILL_RANK[id][NrDrill.rankAt(id)].q, n = NrDrillUI.head(r, id, 80, 160, 104, q || low, low < 12);       // khung đúng phẩm ghi dưới tên
         NrDrillUI.fit(NrDrillUI.center(r, NrDrill.name(id), 80, 90, 19, NR_DRILL_C.gold), 136);
         NrDrillUI.fit(NrDrillUI.center(r, step, 80, 64, 15, NR_DRILL_C.dim), 140);
         return n;
@@ -1292,7 +1292,7 @@ tag = NrDrill.kind(run.id, i);
         NrDrill.q = s.q || 17;
         this.cast(s);
         r = this.frame();
-        this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"), ok ? 14 : 1);
+        this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"), ok ? 0 : 1);
         if (s.q) NrDrillUI.center(r, NrDrill.rankName(s.id), 80, 38, 17, NR_DRILL_C.gold);
         NrDrillUI.img(r, ok ? "#icon_choosed.png" : "#button_close_up.png", 126, 200, ok ? 0.8 : 0.5, 2);
         NrDrillUI.fit(NrDrillUI.label(r, ok ? NR_T("Đúng rồi.") : NR_T("Chưa đúng, lát nữa hỏi lại. Bạn chọn: ") + (s.k === "who" ? NrDrill.name(s.opts[i].h) : s.opts[i].s), 170, 226, 17, ok ? NR_DRILL_C.ok : NR_DRILL_C.bad, 0, 0), this.W - 194);
