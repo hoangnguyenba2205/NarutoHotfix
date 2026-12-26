@@ -2526,6 +2526,6 @@ var NrTopIcon = {
 NumUnit.nrSideTag = function(parent, x, y, mine) {
     var icon = NumUnit.initImage(x, y, mine ? "res/nr_side_atk.png" : "res/nr_side_def.png", parent);
     icon.setScale(1.15);
-    NumUnit.initLabel(x + 22, y, parent, 26, mine ? "Tôi công" : "Địch công", mine ? cc.color(255, 190, 90) : cc.color(130, 215, 255), null, 0, 0, 0);
+    NumUnit.initLabel(x + 22, y, parent, 26, mine ? "Tấn công" : "Phòng thủ", mine ? cc.color(255, 190, 90) : cc.color(130, 215, 255), null, 0, 0, 0);
     return icon;
 };
