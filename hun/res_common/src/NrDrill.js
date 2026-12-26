@@ -748,22 +748,17 @@ var NrDrillUI = {
         NumUnit.nrEnsureFrame("#" + up);
         return "#" + (cc.spriteFrameCache.getSpriteFrame(up) ? up : old);
     },
-    // ảnh tướng + khung phẩm chất. Tướng trong Luyện skill đều max nên khung luôn trùng khung trong trận (server: maxHero); dim: làm tối
+    // ảnh tướng + khung phẩm chất q (1..18). Ngoài danh sách và trang xem chiêu, màu khung cho biết tiến độ (xám, tím, vàng) theo ý người dùng;
+    // chỉ màn chọn tướng của câu hỏi và tình huống dùng QUALITY, đúng khung lúc vào trận (server: maxHero)
     QUALITY: 17,
-    head: function(p, id, x, y, size, dim) {
+    head: function(p, id, x, y, size, q) {
         var n = new cc.Node();
         n.setPosition(x, y);
         n.setScale(size / 114);
         p.addChild(n, 1);
         try { var h = this.img(n, this.headName(id), 0, 0); if (h.width) h.setScale(100 / h.width); } catch (e) { cc.log("drill head " + id + ": " + e); }
-        this.img(n, "#head_quality_" + this.QUALITY + ".png", 0, 0);
-        if (dim) this.shade(n, -52, 104);
+        this.img(n, "#head_quality_" + (q || 14) + ".png", 0, 0);
         return n;
-    },
-    shade: function(p, at, size) {
-        var d = cc.LayerColor.create(cc.color(8, 18, 40, 110), size, size);
-        d.setPosition(at, at);
-        p.addChild(d, 1);
     },
     icon: function(p, id, i, x, y, size, on) {
         var n = new cc.Node();
@@ -974,8 +969,8 @@ var NrDrillStage = cc.Layer.extend({
         return r;
     },
     // cột trái: ảnh tướng, tên, bước mấy
-    who: function(r, id, step) {
-        var n = NrDrillUI.head(r, id, 80, 160, 104);
+    who: function(r, id, step, q) {
+        var n = NrDrillUI.head(r, id, 80, 160, 104, q);
         NrDrillUI.fit(NrDrillUI.center(r, NrDrill.name(id), 80, 90, 19, NR_DRILL_C.gold), 136);
         NrDrillUI.fit(NrDrillUI.center(r, step, 80, 64, 15, NR_DRILL_C.dim), 140);
         return n;
@@ -1043,7 +1038,7 @@ var NrDrillStage = cc.Layer.extend({
         // các tướng trong bài: chạm để chuyển
         var team = this.d.watch ? [] : !ask ? this.d.learn : ask.k === "who" ? ask.opts.map(function(o) { return o.h; }) : [], size = team.length > 3 ? 29 : 38;
         if (team.length > 1) for (i = 0; i < team.length; i++) (function(id, x) {
-            NrDrillUI.head(r, id, x, 33, size, id !== s.id);
+            NrDrillUI.head(r, id, x, 33, size, id === s.id ? 14 : 1);
             self.pad.add(r, x, 33, size + 4, size + 8, function() { self.go(id, 0, ask); });
         })(team[i], 80 + (i - (team.length - 1) / 2) * (size + 4));
         // hàng icon: chạm để nhảy tới chiêu đó
@@ -1193,7 +1188,7 @@ tag = NrDrill.kind(run.id, i);
         var w = (W - 48) / 4;
         for (i = 0; i < 4; i++) {
             this.option(r, s, i, 24 + w * (i + 0.5), 88, w - 10, 136);
-            NrDrillUI.head(s.btn[i], s.opts[i].h, (w - 10) / 2, 78, 96);
+            NrDrillUI.head(s.btn[i], s.opts[i].h, (w - 10) / 2, 78, 96, NrDrillUI.QUALITY);
             NrDrillUI.fit(NrDrillUI.center(s.btn[i], NrDrill.name(s.opts[i].h), (w - 10) / 2, 16, 17), w - 20);
         }
     },
@@ -1211,7 +1206,7 @@ tag = NrDrill.kind(run.id, i);
         }
         this.cast(s);
         r = this.frame();
-        this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"));
+        this.who(r, s.id, ok ? NR_T("Đúng") : NR_T("Chưa đúng"), ok ? 14 : 1);
         NrDrillUI.img(r, ok ? "#icon_choosed.png" : "#button_close_up.png", 126, 200, ok ? 0.8 : 0.5, 2);
         NrDrillUI.fit(NrDrillUI.label(r, ok ? NR_T("Đúng rồi.") : NR_T("Chưa đúng, lát nữa hỏi lại. Bạn chọn: ") + (s.k === "who" ? NrDrill.name(s.opts[i].h) : s.opts[i].s), 170, 226, 17, ok ? NR_DRILL_C.ok : NR_DRILL_C.bad, 0, 0), this.W - 194);
         this.detail(r, s.id, s.i, 204);
@@ -1285,7 +1280,7 @@ var NrDrillView = BaseLayer.extend({
         // trái: bài tiếp theo + tiến độ
         var p = NrDrillUI.pane(bg, 163, 254, 290, 470), row = function(ids, x0, dx, y, size) {
             for (var k = 0; k < ids.length; k++) {
-                NrDrillUI.head(p, ids[k], x0 + k * dx, y, size);
+                NrDrillUI.head(p, ids[k], x0 + k * dx, y, size, d.lv[ids[k]] === undefined ? 5 : 10);
                 NrDrillUI.fit(NrDrillUI.center(p, NrDrill.name(ids[k]), x0 + k * dx, y - size / 2 - 11, 14), dx - 4);
             }
         };
@@ -1323,7 +1318,7 @@ var NrDrillView = BaseLayer.extend({
         bg.addChild(sv, 1);
         for (i = 0; i < list.length; i++) this.cell(sv, d, list[i], 4 + (i % N + 0.5) * cw, inner - 46 - Math.floor(i / N) * ch);
         if (!list.length) NrDrillUI.center(bg, NR_T("Chưa có tướng nào cần ôn."), 625, 280, 20, NR_DRILL_C.dim);
-        NrDrillUI.fit(NrDrillUI.center(bg, NR_T("Chạm một tướng để xem từng chiêu.  Tối: chưa học.  Chấm đỏ: cần ôn."), 625, 40, 15, NR_DRILL_C.dim), 596);
+        NrDrillUI.fit(NrDrillUI.center(bg, NR_T("Chạm một tướng để xem từng chiêu.  Khung vàng: đã thuộc.  Tím: đang học.  Chấm đỏ: cần ôn."), 625, 40, 15, NR_DRILL_C.dim), 596);
         for (i = 0; i < 3; i++) (function(k) {
             var on = k === self.tab, t = NumUnit.initButtonUI(on ? UiRes.tap_down : UiRes.tap_up, UiRes.tap_down, function() { if (self.tab !== k) { self.tab = k; self.drawHome(d); } }, self);
             t.setPosition(475 + 52, 550 / 2 - 90 - k * 82);
@@ -1338,8 +1333,7 @@ var NrDrillView = BaseLayer.extend({
         n.setPosition(x, y);
         n.setScale(0.78);
         sv.addChild(n);
-        NrDrillUI.img(n, "#head_quality_" + NrDrillUI.QUALITY + ".png", 50, 50);
-        if (lv === undefined) NrDrillUI.shade(n, -2, 104);      // chưa học thì tối, đã thuộc thì có dấu tick
+        NrDrillUI.img(n, "#head_quality_" + (lv === undefined ? 1 : lv >= 2 ? 14 : 10) + ".png", 50, 50);
         NrDrillUI.fit(NrDrillUI.center(n, NrDrill.name(id), 50, -20, 18), 120);
         if (lv >= 2) NrDrillUI.img(n, MapRes.icon_choosed, 88, 20, 0.7, 1);
         if (d.due.indexOf(id) >= 0) NrDrillUI.img(n, UiRes.icon_red, 98, 98, 1.1, 1);
@@ -1352,7 +1346,7 @@ var NrDrillView = BaseLayer.extend({
             NrDrillUI.center(bg, name, x, 418, 17, color);
             for (var k = 0; k < ids.length; k++) {
                 var hx = x + (k - (ids.length - 1) / 2) * 76;
-                NrDrillUI.head(bg, ids[k], hx, 374, 62);
+                NrDrillUI.head(bg, ids[k], hx, 374, 62, NrDrillUI.QUALITY);
                 NrDrillUI.fit(NrDrillUI.center(bg, NrDrill.name(ids[k]), hx, 334, 12), 74);
             }
         };
@@ -1361,7 +1355,7 @@ var NrDrillView = BaseLayer.extend({
         NrDrillUI.img(bg, resPlist.pvp_vs, 475, 378, 0.8);
         for (i = 0; i < sit.opts.length; i++) (function(id, k) {
             var c = NrDrillUI.nine(bg, 130 + k * 230, 170, 218, 292, "pvp_foe_floor.png", cc.rect(20, 20, 183, 278));
-            NrDrillUI.head(c, id, 109, 200, 124);
+            NrDrillUI.head(c, id, 109, 200, 124, NrDrillUI.QUALITY);
             NrDrillUI.fit(NrDrillUI.center(c, NrDrill.name(id), 109, 110, 21), 200);
             NrDrillUI.button(c, "small", NR_T("Chọn"), 109, 48, 136, function() {
                 if (self._nrBusy) return;
@@ -1385,13 +1379,13 @@ var NrDrillView = BaseLayer.extend({
         if (right) NrDrillUI.label(bg, f.why, 120, 452, 17, null, 800, 0, 1);
         else {
             var p = NrDrillUI.pane(bg, 475, 262, 900, 190);
-            NrDrillUI.head(p, f.pick, 110, 110, 124);
+            NrDrillUI.head(p, f.pick, 110, 110, 124, NrDrillUI.QUALITY);
             NrDrillUI.fit(NrDrillUI.center(p, NrDrill.name(f.pick), 110, 28, 19, NR_DRILL_C.gold), 200);
             NrDrillUI.label(p, f.notes[f.pick], 230, 95, 21, null, 640, 0);
         }
         for (i = 0; right && i < f.sit.opts.length; i++) {
             var id = f.sit.opts[i], y = 352 - i * 74, c = NrDrillUI.pane(bg, 475, y, 900, 70);
-            NrDrillUI.head(c, id, 42, 35, 62);
+            NrDrillUI.head(c, id, 42, 35, 62, id === f.answer ? NrDrillUI.QUALITY : 1);
             NrDrillUI.fit(NrDrillUI.label(c, NrDrill.name(id), 84, 35, 18, id === f.answer ? NR_DRILL_C.ok : id === f.pick ? NR_DRILL_C.bad : NR_DRILL_C.gold, 0, 0), 170);
             NrDrillUI.label(c, f.notes[id], 266, 35, 16, null, 570, 0);
             if (id === f.answer) NrDrillUI.img(c, MapRes.icon_choosed, 868, 36, 0.8);
