@@ -10,7 +10,7 @@ var NR_T = (typeof NR_T != "undefined") ? NR_T : function(s) { return (typeof LA
  */
 ccui.Layout.extend = cc.Class.extend;
 
-/** Một hàng: đầu tướng + số + thanh. side 0 = đội công (đầu bên trái), 1 = đội thủ (đầu bên phải). */
+/** Một hàng: đầu tướng + số + thanh. side 0 = đội công (đầu bên trái), 1 = đội thủ (đầu bên phải). mine: đội mình (thanh xanh), còn lại thanh đỏ. */
 var NRFightDataItem = ccui.Layout.extend({
 
     _num : null,
@@ -20,7 +20,7 @@ var NRFightDataItem = ccui.Layout.extend({
     _bar : null,
     _star : null,
 
-    ctor : function(unit, side) {
+    ctor : function(unit, side, mine) {
         this._super();
         var headX = side ? 220 : 0, midX = side ? 85 : 135;
 
@@ -36,7 +36,7 @@ var NRFightDataItem = ccui.Layout.extend({
         this._star.setVisible(false);
 
         var bottom = NumUnit.initImage(midX, -18, FightEndRes.shuju_panel, this);
-        this._bar = cc.ProgressTimer.create(cc.Sprite.create(side ? FightEndRes.shuju_bar_red : FightEndRes.shuju_bar_green));
+        this._bar = cc.ProgressTimer.create(cc.Sprite.create(mine ? FightEndRes.shuju_bar_green : FightEndRes.shuju_bar_red));
         this._bar.setType(cc.ProgressTimer.TYPE_BAR);
         this._bar.x = bottom.x;
         this._bar.y = bottom.y;
@@ -109,17 +109,18 @@ var FightEndDataView = BaseLayer.extend({
         this.addChild(menu, 1);
 
         var groups = [this.bm.attackGroupBackup || [], this.bm.defenceGroupBackup || []];
-        var titles = [LANSTR.FightEndDataView_wofang, LANSTR.FightEndDataView_difang];
+        // Cột trái luôn là đội công. Xem lại trận địch đánh mình (isAttackAvatar = false) thì đội mình ở cột phải.
+        var mine = this.bm.isAttackAvatar === false ? 1 : 0;
         this._items = [[], []];
         this._totals = [];
         for (var s = 0; s < 2; s++)
         {
             var cx = bg.x + (s ? 115 : -115);   // giữa cột số
-            NumUnit.initLabel(cx, bg.y + 200, this, 24, titles[s].replace(/\[\/?[^\]]*\]/g, ""), cc.color.YELLOW);
+            NumUnit.initLabel(cx, bg.y + 200, this, 24, (s == mine ? LANSTR.FightEndDataView_wofang : LANSTR.FightEndDataView_difang).replace(/\[\/?[^\]]*\]/g, ""), cc.color.YELLOW);
             this._totals.push(NumUnit.initLabel(cx, bg.y + 172, this, 22, "", cc.color.WHITE));
             for (var i = 0; i < groups[s].length; i++)
             {
-                var item = new NRFightDataItem(groups[s][i], s);
+                var item = new NRFightDataItem(groups[s][i], s, s == mine);
                 item.x = s ? bg.x + 30 : bg.x - bg.width/2 + 60;
                 item.y = bg.y + 112 - i * 84;
                 this.addChild(item);
