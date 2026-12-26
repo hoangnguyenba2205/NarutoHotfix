@@ -673,7 +673,7 @@ var ArenaLimitedHeroPopup = BaseLayer.extend({
         scrollView.setPosition(20, 50);
 
         var cols = 5;
-        var itemW = 140, itemH = 130;
+        var itemW = 140, itemH = 160;
         var rows = Math.ceil(heroes.length / cols);
         var totalH = Math.max(scrollH, rows * itemH + 20);
         scrollView.setInnerContainerSize(cc.size(scrollW, totalH));
@@ -689,14 +689,14 @@ var ArenaLimitedHeroPopup = BaseLayer.extend({
             var quality = (Config.hero && Config.hero[h.id] && Config.hero[h.id].quality) || 1;
             NumUnit.initImage(x, y + 15, "#head_quality_" + quality + ".png", scrollView);
 
-            var nameLabel = NumUnit.initLabel(x, y - 35, scrollView, 17, h.name || String(h.id));
+            var nameLabel = NumUnit.initLabel(x, y - 53, scrollView, 17, h.name || String(h.id));
             nameLabel.setDimensions(cc.size(130, 22));
             nameLabel.setHorizontalAlignment(cc.TEXT_ALIGNMENT_CENTER);
 
             if (h.owned) {
-                NumUnit.initLabel(x, y - 55, scrollView, 16, NR_T("ĐÃ SỞ HỮU"), cc.color(100, 255, 100));
+                NumUnit.initLabel(x, y - 73, scrollView, 16, NR_T("ĐÃ SỞ HỮU"), cc.color(100, 255, 100));
             } else {
-                NumUnit.initLabel(x, y - 55, scrollView, 16, NR_T("CHƯA CÓ"), cc.color(180, 180, 180));
+                NumUnit.initLabel(x, y - 73, scrollView, 16, NR_T("CHƯA CÓ"), cc.color(180, 180, 180));
             }
         }
         bg.addChild(scrollView);

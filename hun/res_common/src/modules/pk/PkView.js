@@ -293,11 +293,15 @@ var PkView = BaseLayer.extend({
                 }, nrSelf);
                 Netty.shared().sendPackage("LimitedArenaInfo", []);
             }, this);
-            nrBtn.setPosition(btn_explain.x - 130, btn_explain.y);   // 3.26.7: cùng hàng, bên trái nút Quy tắc (trước đây đè nút Đổi thưởng)
-            var nrLb = NumUnit.initLabelYellow(nrBtn.width / 2, nrBtn.height / 2, nrBtn, 20, NR_T("Tướng được dùng"));
-            if (nrLb && nrLb.width > nrBtn.width - 14) nrLb.setScale((nrBtn.width - 14) / nrLb.width);
+            NumUnit.initLabelYellow(nrBtn.width / 2, nrBtn.height / 2 + 11, nrBtn, 19, NR_T("Tướng"));
+            NumUnit.initLabelYellow(nrBtn.width / 2, nrBtn.height / 2 - 11, nrBtn, 19, NR_T("được dùng"));
             menu.addChild(nrBtn);
-            NumUnit.initLabelYellow(this._bg.width / 2, this._bg.height - 45, this._bg, 26, NR_T("ĐẤU TRƯỜNG GIỚI HẠN"));
+            // 4 nút nhỏ thu lại, dồn sát nút Đổi thưởng: chừa chỗ cho số hạng 3 chữ số bên trái (hạng thấp nhất 201; trước đây nút đè lên số hạng)
+            var nrRow = [btn_fight_notes, btn_rank, btn_explain, nrBtn];
+            for (var nrI = 0; nrI < nrRow.length; nrI++) {
+                nrRow[nrI].setScale(0.85);
+                nrRow[nrI].setPosition(btn_exchange.x - 139 - nrI * 108, btn_explain.y);
+            }
             // danh sách tướng được dùng cho màn xếp đội (PkTeamSet đánh dấu tướng bị cấm)
             EventDispatcher.shared().addListener("LimitedArenaInfo", function(cmd, data) {
                 EventDispatcher.shared().removeListenerByDelgate(nrSelf._nrAllowDelegate, "LimitedArenaInfo");
