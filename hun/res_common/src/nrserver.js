@@ -16362,34 +16362,53 @@ var __nrs = (function() {
               }
               store.save();
             }
-            function raidReal(p, times, job, done) {
-              var i = 0;
-              var quick = function quick2(rd, at) {
-                return applyRaid(p, rd, rollWin(rd.bot.fight_value, recPower(lineupHeroes(p, TEAM_DEF))), null, at);
-              };
+            function isGuess(h) {
+              return h.viewer_is_attacker === false && !h.real && !(h.fight_data && h.rv === replay.VIDEO_VERSION);
+            }
+            function raidReal(p, guesses, times, job, done) {
+              var i = 0, g = 0;
+              var a = arenaOf(p);
               var _next = function next() {
-                if (i >= times.length) {
+                if (job.hurry || g >= guesses.length && i >= times.length) {
                   store.save();
                   return done();
                 }
+                if (g < guesses.length) return checkGuess(guesses[g++]);
                 var at = times[i++];
                 var rd = pickRaider(p);
                 if (!rd) {
                   i = times.length;
                   return _next();
                 }
-                if (job.hurry) {
-                  quick(rd, at);
-                  return _next();
-                }
                 var seed = Math.floor(Math.random() * 2e9);
                 var atkRecs = rd.bot.heroes.map(botHeroRecord), defRecs = lineupHeroes(p, TEAM_DEF).map(botHeroRecord);
                 job.sim = replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
                   if (sim) applyRaid(p, rd, sim.result, { seed: seed, fight_data: sim.fight_data }, at);
-                  else {
-                    if (!job.hurry) console.log("[arena] tr\u1EADn bot l\u1ED7i, t\xEDnh nhanh:", replay.lastError());
-                    quick(rd, at);
-                  }
+                  else if (!job.hurry) console.log("[arena] tr\u1EADn bot l\u1ED7i, b\u1ECF qua:", replay.lastError());
+                  _next();
+                }, 0, RAID_SLICE_MS);
+              };
+              var checkGuess = function checkGuess2(h) {
+                var drop = function drop2() {
+                  var k = a.history.indexOf(h);
+                  if (k >= 0) a.history.splice(k, 1);
+                  _next();
+                };
+                var atkRecs, defRecs;
+                try {
+                  atkRecs = JSON.parse(h.atk_heros || "[]");
+                  defRecs = JSON.parse(h.def_heros || "[]");
+                } catch (e) {
+                  return drop();
+                }
+                var seed = Number(h.seed) || Math.floor(Math.random() * 2e9);
+                job.sim = replay.simulateAsync(atkRecs, defRecs, seed, function(sim) {
+                  if (!sim) return job.hurry ? _next() : drop();
+                  fixRaidResult(p, h, !!sim.result);
+                  h.seed = seed;
+                  h.fight_data = sim.fight_data;
+                  h.rv = replay.VIDEO_VERSION;
+                  h.real = 1;
                   _next();
                 }, 0, RAID_SLICE_MS);
               };
@@ -16401,17 +16420,18 @@ var __nrs = (function() {
             function startRaids(p) {
               if (RAID_JOB) return;
               var times = planRaids(p);
-              if (!times.length) return;
               if (!replay.available()) {
-                raidQuick(p, times);
+                if (times.length) raidQuick(p, times);
                 return;
               }
+              var guesses = arenaOf(p).history.filter(isGuess);
+              if (!times.length && !guesses.length) return;
               var job = RAID_JOB = { waiters: [], hurry: false, sim: null };
               var timer = setTimeout(function() {
                 job.hurry = true;
                 if (job.sim) job.sim.cancel();
               }, RAID_WAIT_MS);
-              raidReal(p, times, job, function() {
+              raidReal(p, guesses, times, job, function() {
                 clearTimeout(timer);
                 RAID_JOB = null;
                 job.waiters.forEach(function(f) {
@@ -16839,7 +16859,10 @@ var __nrs = (function() {
                   a.history.length = HISTORY_MAX;
                   store.save();
                 }
-                return { history: a.history.map(function(h) {
+                var list = replay.available() ? a.history.filter(function(h) {
+                  return !isGuess(h);
+                }) : a.history;
+                return { history: list.map(function(h) {
                   return Object.assign({}, h, { fight_data: "" });
                 }) };
               });
@@ -16900,12 +16923,7 @@ var __nrs = (function() {
                       return done({ history: { id: h.id, fight_data: h.fight_data } });
                     }
                     if (tries < REPLAY_TRIES && Date.now() - t0 < 6e4) return _next2();
-                    fixRaidResult(s.player, h, sim.result);
-                    h.seed = seed;
-                    h.fight_data = sim.fight_data;
-                    h.rv = replay.VIDEO_VERSION;
-                    store.save();
-                    done({ history: { id: h.id, fight_data: h.fight_data } });
+                    done({ error: "Tr\u1EADn n\xE0y kh\xF4ng c\xF3 video" });
                   });
                 };
                 _next2();
