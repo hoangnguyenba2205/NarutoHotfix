@@ -8725,6 +8725,16 @@ var __nrs = (function() {
               if (_k.indexOf("PLAYER_GOODS2_COUNT_ID_") === 0) delete p.daily[_k];
             }
           }
+          var MONTHLY_GOODS = [17001, 19001, 19002, 19003, 19004];
+          function monthIndex() {
+            var d = new Date(Date.now() + TZ_OFFSET * 1e3);
+            return d.getUTCFullYear() * 12 + d.getUTCMonth();
+          }
+          function monthBuy(p) {
+            var m = monthIndex();
+            if (!p.monthBuy || p.monthBuy.month !== m) p.monthBuy = { month: m, counts: {}, times: {} };
+            return p.monthBuy;
+          }
           function dayCounters(p) {
             var d = dayIndex();
             dailyReset(p);
@@ -8779,7 +8789,7 @@ var __nrs = (function() {
             var st = skillState(p);
             return { lastTime: st.t, leftCount: st.n };
           }
-          module22.exports = { skillMax: skillMax, skillLeft: skillLeft, skillSpend: skillSpend, skillAdd: skillAdd, skillInfo: skillInfo, gv: gv, free: free, pay: pay, tickSp: tickSp, maxSp: maxSp, spCountdown: spCountdown, soulItem: soulItem, soulCount: soulCount, itemPush: itemPush, equipPush: equipPush, toolPush: toolPush, parseItemList: parseItemList, starterKit: starterKit, bump: bump, count: count, dayCounters: dayCounters, dailyReset: dailyReset, dayIndex: dayIndex, itemName: itemName, equipName: equipName };
+          module22.exports = { skillMax: skillMax, skillLeft: skillLeft, skillSpend: skillSpend, skillAdd: skillAdd, skillInfo: skillInfo, gv: gv, free: free, pay: pay, tickSp: tickSp, maxSp: maxSp, spCountdown: spCountdown, soulItem: soulItem, soulCount: soulCount, itemPush: itemPush, equipPush: equipPush, toolPush: toolPush, parseItemList: parseItemList, starterKit: starterKit, bump: bump, count: count, dayCounters: dayCounters, dailyReset: dailyReset, MONTHLY_GOODS: MONTHLY_GOODS, monthBuy: monthBuy, dayIndex: dayIndex, itemName: itemName, equipName: equipName };
         } });
         var require_secret_sets = __commonJS2({ "server/secret_sets.js": function server_secret_setsJs(exports3, module22) {
           init_define_process_env();
@@ -9714,7 +9724,9 @@ var __nrs = (function() {
             if (!tiers) return { error: "Kh\xF4ng c\xF3 h\xE0ng " + goodsId };
             eco.dailyReset(p);
             var key = "PLAYER_GOODS2_COUNT_ID_" + goodsId;
-            var bought = p.daily[key] || 0;
+            var monthly = eco.MONTHLY_GOODS.includes(Number(goodsId)) ? eco.monthBuy(p) : null;
+            var bought = (monthly ? monthly.counts[goodsId] : p.daily[key]) || 0;
+            if (monthly && bought >= tiers.length) return { error: "Th\xE1ng n\xE0y \u0111\xE3 h\u1EBFt l\u01B0\u1EE3t l\xE0m m\u1EDBi" };
             if (Number(goodsId) === 1001 && bought >= 1e3) return { error: "H\xF4m nay \u0111\xE3 mua th\u1EC3 l\u1EF1c \u0111\u1EE7 1000 l\u1EA7n" };
             var tier = tiers.find(function(t) {
               return t.buy_count === bought + 1;
@@ -9745,7 +9757,11 @@ var __nrs = (function() {
                 p[ak].lastFightTime = 0;
               }
             }
-            p.daily[key] = bought + 1;
+            p.daily[key] = (p.daily[key] || 0) + 1;
+            if (monthly) {
+              monthly.counts[goodsId] = bought + 1;
+              monthly.times[goodsId] = now();
+            }
             store.save();
             var pushes = [attrPush(p)];
             if (crit) pushes.unshift(["Goods2Crit", {}]);
@@ -19868,6 +19884,7 @@ var __nrs = (function() {
           var store = require_store();
           var game = require_game();
           var eventsFeature = require_events();
+          var eco = require_economy();
           var TZ_OFFSET = 25200;
           function dayIndex(ts) {
             return Math.floor((ts + TZ_OFFSET) / 86400);
@@ -20392,9 +20409,9 @@ var __nrs = (function() {
             return { data: { items: items }, pushes: pushes };
           };
           function dailyDone(p, type) {
-            var eco = require_economy();
-            var n = eco.count(p, "daily_" + type);
-            if (Number(type) === 16 && p.treasure && p.treasure.day === eco.dayIndex()) n = Math.max(n, p.daily.DUG_COUNT || 0);
+            var eco2 = require_economy();
+            var n = eco2.count(p, "daily_" + type);
+            if (Number(type) === 16 && p.treasure && p.treasure.day === eco2.dayIndex()) n = Math.max(n, p.daily.DUG_COUNT || 0);
             return n;
           }
           function dailyOf(p) {
@@ -20405,7 +20422,7 @@ var __nrs = (function() {
           }
           function dailyKeys(p) {
             var d = dailyOf(p);
-            var eco = require_economy();
+            var eco2 = require_economy();
             var out = {};
             for (var type in DAILY_TASK) {
               var cfg = DAILY_TASK[type];
@@ -20414,7 +20431,7 @@ var __nrs = (function() {
             }
             for (var k in d.claimed) out["PLAYER_COMPLETE_DAILT_TASK_" + k] = 1;
             if (!p.god) {
-              var c = eco.dayCounters(p);
+              var c = eco2.dayCounters(p);
               for (var _k3 in c) if (_k3.startsWith("chgrp_")) out["CHAPTER_DIFFICULT_" + _k3.slice(6)] = c[_k3];
             }
             return out;
@@ -20514,6 +20531,11 @@ var __nrs = (function() {
             for (var id in ach) playerInfo["PLAYER_ACHIEVEMENT_" + id] = 1;
             if (p.attr.had_recharge_gift) playerInfo.FIRST_RECHARGE = 1;
             Object.assign(playerInfo, game.cardInfo(p));
+            var mb = eco.monthBuy(p);
+            for (var _id12 in mb.counts) {
+              playerInfo["PLAYER_GOODS2_COUNT_ID_" + _id12] = mb.counts[_id12];
+              playerInfo["PLAYER_GOODS2_COUNT_ID_TIME_" + _id12] = mb.times[_id12];
+            }
             return { playerInfo: playerInfo, serverInfo: { START_TIME: p.player.create_time } };
           };
           H.ReceiveAchievement = function(s, _ref225) {
@@ -22933,8 +22955,8 @@ var __nrs = (function() {
               var _iterator146 = _createForOfIteratorHelper(t.heroes || []), _step146;
               try {
                 for (_iterator146.s(); !(_step146 = _iterator146.n()).done; ) {
-                  var _id12 = _step146.value;
-                  var n = Number(_id12);
+                  var _id13 = _step146.value;
+                  var n = Number(_id13);
                   if (p.heroes[n] && !seen.has(n) && heroes.length < TEAM_MAX) {
                     seen.add(n);
                     heroes.push(n);
@@ -23201,6 +23223,7 @@ var __nrs = (function() {
           var Config = require_config();
           var store = require_store();
           var game = require_game();
+          var shop = require_shop();
           var TZ_OFFSET = 25200;
           var TOWER_MAX_LAYER = 35;
           var NOEND_MAX_LAYER = 100;
@@ -23386,17 +23409,17 @@ var __nrs = (function() {
           }
           var H = {};
           H.PlayerTowerInfo = function(s) {
-            var d = towerInfo(s.player);
+            var d2 = towerInfo(s.player);
             store.save();
-            return d;
+            return d2;
           };
           H.GetTowerLayer = function(s, _ref291) {
             var _ref292 = _slicedToArray(_ref291, 1), layer = _ref292[0];
             var n = Number(layer);
             if (!(n >= 1 && n <= TOWER_MAX_LAYER)) return { error: "Kh\xF4ng c\xF3 t\u1EA7ng " + layer };
-            var d = { layer: towerLayerRecord(s.player, n) };
+            var d2 = { layer: towerLayerRecord(s.player, n) };
             store.save();
-            return d;
+            return d2;
           };
           H.CheckTowerTime = function(s) {
             var t = towerOf(s.player);
@@ -23459,25 +23482,28 @@ var __nrs = (function() {
             return { data: { item: item, layer: towerLayerRecord(p, n) }, pushes: pushes };
           };
           function noendOf(p, difficult) {
-            var d = Number(difficult);
-            if (!NOEND_START_ID[d]) return null;
+            var d2 = Number(difficult);
+            if (!NOEND_START_ID[d2]) return null;
             if (!p.noend) p.noend = {};
-            if (!p.noend[d]) p.noend[d] = { layer: 0, maxLayer: 0, status: 0, refreshSeen: 0 };
-            var n = p.noend[d];
-            var bought = p.daily["PLAYER_GOODS2_COUNT_ID_" + NOEND_REFRESH_GOODS[d]] || 0;
-            if (n.refreshDay === void 0) n.refreshSeen = Math.min(n.refreshSeen, bought);
-            else if (n.refreshDay !== p.dailyDay) n.refreshSeen = 0;
-            n.refreshDay = p.dailyDay;
-            if (bought > n.refreshSeen) {
-              n.refreshSeen = bought;
-              n.layer = 0;
-              n.status = 0;
-            }
-            return n;
+            if (!p.noend[d2]) p.noend[d2] = { layer: 0, maxLayer: 0, status: 0 };
+            return p.noend[d2];
           }
           function noendInfo(n) {
             return { layer: n.layer, max_layer: n.maxLayer, status: n.status };
           }
+          var NOEND_OF_GOODS = {};
+          for (var d in NOEND_REFRESH_GOODS) NOEND_OF_GOODS[NOEND_REFRESH_GOODS[d]] = Number(d);
+          H.BuyGoods2 = function(s, params) {
+            var res = shop.BuyGoods2(s, params);
+            var d2 = NOEND_OF_GOODS[Number(params[0])];
+            if (!d2 || res.error) return res;
+            var n = noendOf(s.player, d2);
+            n.layer = 0;
+            n.status = 0;
+            store.save();
+            res.pushes.push(["NoEndTowerInfo", noendInfo(n)]);
+            return res;
+          };
           H.NoEndTowerInfo = function(s, _ref299) {
             var _ref300 = _slicedToArray(_ref299, 1), difficult = _ref300[0];
             var n = noendOf(s.player, difficult);
@@ -23488,19 +23514,19 @@ var __nrs = (function() {
           H.BeforeNoEndTowerFight = function(s, _ref301) {
             var _ref302 = _slicedToArray(_ref301, 2), heroids = _ref302[0], difficult = _ref302[1];
             var p = s.player;
-            var d = Number(difficult);
-            var n = noendOf(p, d);
+            var d2 = Number(difficult);
+            var n = noendOf(p, d2);
             if (!n) return { error: "Kh\xF4ng c\xF3 \u0111\u1ED9 kh\xF3 " + difficult };
             if (n.status !== 0) return { error: "H\xE3y m\u1EDF h\xF2m t\u1EA7ng n\xE0y tr\u01B0\u1EDBc" };
             if (n.layer >= NOEND_MAX_LAYER) return { error: "\u0110\xE3 l\xEAn \u0111\u1EBFn \u0111\u1EC9nh th\xE1p" };
-            var chapterId = NOEND_START_ID[d] + n.layer + 1;
-            if (!Config.chapter[chapterId] || !(Config.chapterNpc[chapterId] || {})[d]) return { error: "Kh\xF4ng c\xF3 \u1EA3i " + chapterId };
+            var chapterId = NOEND_START_ID[d2] + n.layer + 1;
+            if (!Config.chapter[chapterId] || !(Config.chapterNpc[chapterId] || {})[d2]) return { error: "Kh\xF4ng c\xF3 \u1EA3i " + chapterId };
             var heroIds = parseIds(heroids).filter(function(id) {
               return p.heroes[id];
             });
             if (!heroIds.length) return { error: "\u0110\u1ED9i h\xECnh tr\u1ED1ng" };
             var sign = store.randomKey(16);
-            s.fights[sign] = { kind: "noend", difficult: d, layer: n.layer + 1, chapterId: chapterId, heroIds: heroIds, started: game.now() };
+            s.fights[sign] = { kind: "noend", difficult: d2, layer: n.layer + 1, chapterId: chapterId, heroIds: heroIds, started: game.now() };
             return { sign: sign, seed: Math.floor(Math.random() * 1e9), items: [] };
           };
           H.AfterNoEndTowerFight = function(s, _ref303) {
@@ -23525,11 +23551,11 @@ var __nrs = (function() {
           H.OpenNoEndTowerBox = function(s, _ref305) {
             var _ref306 = _slicedToArray(_ref305, 1), difficult = _ref306[0];
             var p = s.player;
-            var d = Number(difficult);
-            var n = noendOf(p, d);
+            var d2 = Number(difficult);
+            var n = noendOf(p, d2);
             if (!n) return { error: "Kh\xF4ng c\xF3 \u0111\u1ED9 kh\xF3 " + difficult };
             if (n.status !== 1) return { error: "Kh\xF4ng c\xF3 h\xF2m \u0111\u1EC3 m\u1EDF" };
-            var chapterId = NOEND_START_ID[d] + n.layer;
+            var chapterId = NOEND_START_ID[d2] + n.layer;
             var boxes = Config.raw.chapter_box.filter(function(r2) {
               return r2.chapter_id === chapterId && r2.box_id;
             });
@@ -23558,7 +23584,7 @@ var __nrs = (function() {
             } finally {
               _iterator149.f();
             }
-            if (d === 14) {
+            if (d2 === 14) {
               var _iterator150 = _createForOfIteratorHelper(towerBonus(n)), _step150;
               try {
                 for (_iterator150.s(); !(_step150 = _iterator150.n()).done; ) {
@@ -23594,13 +23620,13 @@ var __nrs = (function() {
           H.NoEndTowerRank = function(s, _ref309) {
             var _ref310 = _slicedToArray(_ref309, 1), difficult = _ref310[0];
             var p = s.player;
-            var d = Number(difficult);
-            var n = noendOf(p, d);
+            var d2 = Number(difficult);
+            var n = noendOf(p, d2);
             if (!n) return { error: "Kh\xF4ng c\xF3 \u0111\u1ED9 kh\xF3 " + difficult };
             var ranks = [];
             for (var i = 0; i < 50; i++) {
-              var bot = makeBot(d * 1e5 + i * 31 + 7, 1 - i / 60, BOT_ID_BASE + 1e3 + d * 100 + i);
-              var rnd = mulberry32(d * 7919 + i);
+              var bot = makeBot(d2 * 1e5 + i * 31 + 7, 1 - i / 60, BOT_ID_BASE + 1e3 + d2 * 100 + i);
+              var rnd = mulberry32(d2 * 7919 + i);
               var layer = Math.max(1, Math.min(NOEND_MAX_LAYER, Math.round(NOEND_MAX_LAYER - i * 1.8 - rnd() * 3)));
               ranks.push({ player_id: bot.player_id, icon: bot.player_icon, player_name: bot.player_name, player_lv: bot.player_lv, group_name: "", layer: layer });
             }
@@ -23812,9 +23838,9 @@ var __nrs = (function() {
             var _iterator155 = _createForOfIteratorHelper(ids), _step155;
             try {
               for (_iterator155.s(); !(_step155 = _iterator155.n()).done; ) {
-                var _id13 = _step155.value;
-                p.heroStatus[_id13] = MINING_STATUS;
-                pushes.push(heroPush(p, _id13));
+                var _id14 = _step155.value;
+                p.heroStatus[_id14] = MINING_STATUS;
+                pushes.push(heroPush(p, _id14));
               }
             } catch (err) {
               _iterator155.e(err);
@@ -24055,13 +24081,13 @@ var __nrs = (function() {
               var win = rollWin(teamPower(heroes), tf.fight_value);
               var a = H.AfterPlunderTreasure(s, [b.sign, win ? 1 : 0]);
               _callSpread(pushes.push, pushes, _toConsumableArray(pushesOf(a)));
-              var d = dataOf(a) || {};
+              var _d2 = dataOf(a) || {};
               sum.fights++;
               if (win) {
                 sum.wins++;
-                sum.gold += d.gold || 0;
-                sum.stone += d.stone || 0;
-                sum.items += (d.items || []).length + (d.tg_num ? 1 : 0);
+                sum.gold += _d2.gold || 0;
+                sum.stone += _d2.stone || 0;
+                sum.items += (_d2.items || []).length + (_d2.tg_num ? 1 : 0);
               }
             }
             store.save();
@@ -24964,8 +24990,8 @@ var __nrs = (function() {
             } finally {
               _iterator174.f();
             }
-            for (var _id14 in p.equips) pushes.push(eco.equipPush(p, _id14));
-            for (var _id15 in p.ninjaTools || {}) pushes.push(eco.toolPush(p, _id15));
+            for (var _id15 in p.equips) pushes.push(eco.equipPush(p, _id15));
+            for (var _id16 in p.ninjaTools || {}) pushes.push(eco.toolPush(p, _id16));
             if ((p.secrets || []).length) pushes.push(["Secrets", { secrets: p.secrets }]);
             return Object.assign({}, r, { pushes: pushes });
           };
@@ -25006,7 +25032,7 @@ var __nrs = (function() {
               require_ninja().fillBag(s.player);
             }
             if (s.player.god && (s.player.gearVer || 0) < 3) {
-              for (var _id16 in s.player.heroes) if (s.player.heroes[_id16].tools) delete s.player.heroes[_id16].tools[5];
+              for (var _id17 in s.player.heroes) if (s.player.heroes[_id17].tools) delete s.player.heroes[_id17].tools[5];
               s.player.gearVer = 3;
             }
             s.player.player.last_signin_time = game.now();
