@@ -22637,7 +22637,7 @@ var __nrs = (function() {
             if (!p.skillDrill.f) p.skillDrill.f = {};
             return p.skillDrill;
           }
-          function lesson(p) {
+          function lesson(p, pick) {
             var st = stateOf(p), h = st.h, t = today();
             var seen = IDS.filter(function(id) {
               return h[id];
@@ -22653,7 +22653,12 @@ var __nrs = (function() {
               });
             });
             var learn = [], review;
-            if (fresh && due.length < 5) {
+            if (pick && pick.length) {
+              learn = pick;
+              review = due.filter(function(id) {
+                return !pick.includes(id);
+              }).slice(0, 2);
+            } else if (fresh && due.length < 5) {
               learn = fresh.filter(function(id) {
                 return !h[id];
               });
@@ -22725,13 +22730,20 @@ var __nrs = (function() {
             return info(s.player);
           };
           H.SkillDrillStart = function(s, _ref277) {
-            var _ref278 = _slicedToArray(_ref277, 1), heroId = _ref278[0];
+            var _ref278 = _slicedToArray(_ref277, 2), heroId = _ref278[0], json = _ref278[1];
             if (heroId) {
               var id = Number(heroId);
               if (!IDS.includes(id)) return { error: "Ch\u01B0a c\xF3 b\xE0i luy\u1EC7n cho t\u01B0\u1EDBng n\xE0y" };
               return { watch: 1, ids: IDS, fam: FAMILIAR.length, learn: [id], review: [], sit: null, heros: JSON.stringify([maxHero(id, ONE)]) };
             }
-            var l = lesson(s.player), on = l.learn.concat(l.review);
+            var pick = [];
+            try {
+              pick = _toConsumableArray(new Set((JSON.parse(json || "[]") || []).map(Number))).filter(function(id2) {
+                return IDS.includes(id2);
+              }).slice(0, 3);
+            } catch (e) {
+            }
+            var l = lesson(s.player, pick), on = l.learn.concat(l.review);
             return { watch: 0, ids: IDS, fam: FAMILIAR.length, learn: l.learn, review: l.review, sit: l.sit && sitView(l.sit), heros: JSON.stringify(on.map(function(id2) {
               return maxHero(id2, ONE);
             })) };

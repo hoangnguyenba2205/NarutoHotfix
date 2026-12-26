@@ -1232,7 +1232,7 @@ tag = NrDrill.kind(run.id, i);
 
 // ---------------------------------------------------------------- màn chính của Luyện Skill: khung cửa sổ như màn đấu trường
 var NrDrillView = BaseLayer.extend({
-    ctor: function() { this.tab = 0; this._super(); },
+    ctor: function() { this.tab = NrDrill.tab || 0; this._super(); },
     // BaseLayer xoá mọi ảnh nạp ở đây khi đóng màn. Không thêm ảnh của res_main (vd. NinjaMain) trừ atlas có trong NrResKeep.LIST:
     // màn chính đang dùng chung, xoá là "Ninja của tôi" mất khung nền
     addRes: function() { this._super([res.Fight_map_main_plist, res.Fight_map_main_png, res.Pvp_plist, res.Pvp_png]); },
@@ -1271,12 +1271,13 @@ var NrDrillView = BaseLayer.extend({
         this.say(NR_T("Đang tải…"));
         NrDrill.call(this, "SkillDrillInfo", [], function(d) { self.drawHome(d); }, function(m) { self.say(m, function() { self.load(); }); });
     },
-    start: function(id) {
+    // id: chỉ xem một tướng; pick: học các tướng này thay cho bài xếp sẵn
+    start: function(id, pick) {
         var self = this;
-        NrDrill.call(this, "SkillDrillStart", id ? [id] : [], function(d) { NrDrill.runStage(d); }, function(m) { self.say(m, function() { self.load(); }); });
+        NrDrill.call(this, "SkillDrillStart", id ? [id] : pick ? [0, JSON.stringify(pick)] : [], function(d) { NrDrill.runStage(d); }, function(m) { self.say(m, function() { self.load(); }); });
     },
     drawHome: function(d) {
-        var self = this, bg = this.frame(NR_T("LUYỆN SKILL"), true), i, a = d.next.learn, b = d.next.review;
+        var self = this, bg = this.frame(NR_T("LUYỆN SKILL"), true), i, b = d.next.review, a = this.picks(d), mine = a !== d.next.learn, busy = this.picking;
         // trái: bài tiếp theo + tiến độ
         var p = NrDrillUI.pane(bg, 163, 254, 290, 470), row = function(ids, x0, dx, y, size) {
             for (var k = 0; k < ids.length; k++) {
@@ -1284,12 +1285,29 @@ var NrDrillView = BaseLayer.extend({
                 NrDrillUI.fit(NrDrillUI.center(p, NrDrill.name(ids[k]), x0 + k * dx, y - size / 2 - 11, 14), dx - 4);
             }
         };
-        NrDrillUI.title(p, a.length ? NR_T("Bài mới") : NR_T("Bài ôn"), 145, 444, 23);
-        if (a.length) {
-            row(a, 55, 90, 380, 80);
-            if (b.length) { NrDrillUI.label(p, NR_T("Ôn thêm"), 14, 274, 16, NR_DRILL_C.dim, 0, 0); row(b, 140, 90, 274, 66); }
-            else NrDrillUI.center(p, NR_T("Mỗi bài: xem chiêu của 3 tướng, trả lời câu hỏi, rồi chọn người cho một trận."), 145, 272, 16, NR_DRILL_C.dim, 250);
-        } else { row(b.slice(0, 3), 55, 90, 380, 80); row(b.slice(3), 100, 90, 274, 66); }
+        if (mine) b = d.due.filter(function(id) { return a.indexOf(id) < 0; }).slice(0, a.length || d.next.learn.length ? 2 : 5);
+        NrDrillUI.title(p, a.length || busy ? NR_T("Bài mới") : NR_T("Bài ôn"), 145, 444, 23);
+        row(a, 55, 90, 380, 80);
+        // 3 ô của bài mới: chạm ảnh thì bỏ tướng đó ra, chạm ô trống thì chọn tướng ở danh sách bên phải
+        for (i = 0; i < 3; i++) (function(k) {
+            var x = 55 + k * 90;
+            if (k < a.length) NrDrillUI.img(p, UiRes.button_close_up, x + 34, 414, 0.36, 3);
+            else {
+                NrDrillUI.img(p, "#head_quality_" + (busy ? 14 : 1) + ".png", x, 380, 80 / 114, 1);
+                NrDrillUI.center(p, "+", x, 380, 44, busy ? NR_DRILL_C.gold : NR_DRILL_C.dim);
+            }
+            self.pad.add(p, x, 380, 88, 88, function() {
+                var l = a.slice(0);
+                try { SoundManager.playEffect(res.sndBtnBack); } catch (e) { /* thiếu tiếng thì thôi */ }
+                if (k < l.length) l.splice(k, 1);
+                self.picking = k < a.length || !busy;
+                self.pick = l;
+                self.redraw(d);
+            });
+        })(i);
+        if (b.length > 3) row(b, 37, 54, 274, 46);
+        else if (b.length) { NrDrillUI.label(p, NR_T("Ôn thêm"), 14, 274, 16, NR_DRILL_C.dim, 0, 0); row(b, 140, 90, 274, 66); }
+        else NrDrillUI.center(p, NR_T("Chạm ảnh để đổi tướng"), 145, 272, 16, NR_DRILL_C.dim, 250);
         NrDrillUI.label(p, NR_T("Đã thuộc"), 20, 204, 17, null, 0, 0);
         NrDrillUI.label(p, d.known + "/" + d.ids.length, 270, 204, 17, NR_DRILL_C.gold, 0, 1);
         NrDrillUI.img(p, resPlist.progressbar_exp_baseboard, 145, 178, 1.04);
@@ -1305,7 +1323,7 @@ var NrDrillView = BaseLayer.extend({
         NrDrillUI.label(p, d.due.length + NR_T(" tướng"), 270, 142, 17, NR_DRILL_C.gold, 0, 1);
         NrDrillUI.label(p, NR_T("Tình huống đã thắng"), 20, 114, 17, null, 0, 0);
         NrDrillUI.label(p, d.won + "/" + d.sits, 270, 114, 17, NR_DRILL_C.gold, 0, 1);
-        NrDrillUI.button(p, "big", NR_T("BẮT ĐẦU"), 145, 50, 262, function() { self.start(); }, 26);
+        NrDrillUI.button(p, "big", NR_T("BẮT ĐẦU"), 145, 50, 262, function() { if (a.length || !d.next.learn.length) self.start(0, mine && a.length ? a : null); }, 26);
         // phải: danh sách tướng cuộn được
         NrDrillUI.pane(bg, 625, 254, 614, 470);
         var tabs = [[NR_T("Tướng cũ"), d.ids.slice(0, d.fam)], [NR_T("Tướng mới"), d.ids.slice(d.fam)], [NR_T("Cần ôn"), d.due]], list = tabs[this.tab][1], N = 6, cw = 98, ch = 112;
@@ -1316,11 +1334,13 @@ var NrDrillView = BaseLayer.extend({
         sv.setInnerContainerSize(cc.size(N * cw + 8, inner));
         sv.setPosition(cc.p(327, 60));
         bg.addChild(sv, 1);
-        for (i = 0; i < list.length; i++) this.cell(sv, d, list[i], 4 + (i % N + 0.5) * cw, inner - 46 - Math.floor(i / N) * ch);
+        for (i = 0; i < list.length; i++) this.cell(sv, d, list[i], a, 4 + (i % N + 0.5) * cw, inner - 46 - Math.floor(i / N) * ch);
+        if (this.scroll !== undefined && inner > H) sv.getInnerContainer().setPosition(0, Math.max(H - inner, Math.min(0, this.scroll)));
+        this.scroll = undefined;
         if (!list.length) NrDrillUI.center(bg, NR_T("Chưa có tướng nào cần ôn."), 625, 280, 20, NR_DRILL_C.dim);
-        NrDrillUI.fit(NrDrillUI.center(bg, NR_T("Chạm một tướng để xem từng chiêu.  Khung vàng: đã thuộc.  Tím: đang học.  Chấm đỏ: cần ôn."), 625, 40, 15, NR_DRILL_C.dim), 596);
+        NrDrillUI.fit(NrDrillUI.center(bg, busy ? NR_T("Chạm tướng để thêm vào bài") : NR_T("Chạm một tướng để xem từng chiêu.  Khung vàng: đã thuộc.  Tím: đang học.  Chấm đỏ: cần ôn."), 625, 40, busy ? 18 : 15, busy ? NR_DRILL_C.gold : NR_DRILL_C.dim), 596);
         for (i = 0; i < 3; i++) (function(k) {
-            var on = k === self.tab, t = NumUnit.initButtonUI(on ? UiRes.tap_down : UiRes.tap_up, UiRes.tap_down, function() { if (self.tab !== k) { self.tab = k; self.drawHome(d); } }, self);
+            var on = k === self.tab, t = NumUnit.initButtonUI(on ? UiRes.tap_down : UiRes.tap_up, UiRes.tap_down, function() { if (self.tab !== k) { NrDrill.tab = self.tab = k; self.drawHome(d); } }, self);
             t.setPosition(475 + 52, 550 / 2 - 90 - k * 82);
             self.root.addChild(t, on ? 1 : -1);
             var l = NumUnit[on ? "initLabelBlue" : "initLabelBlack"](475 + 76, 550 / 2 - 90 - k * 82, self.root, 20, tabs[k][0]);
@@ -1328,14 +1348,35 @@ var NrDrillView = BaseLayer.extend({
             NrDrillUI.fit(l, 76);
         })(i);
     },
-    cell: function(sv, d, id, x, y) {
-        var self = this, lv = d.lv[id], hn = NrDrillUI.headName(id), n = NumUnit.initButtonUI(hn, hn, function() { self.start(id); }, this);
+    // tướng của bài mới: tự chọn; chưa chọn thì ở tab Tướng mới gợi ý 3 tướng mới chưa học, còn lại theo bài xếp sẵn
+    picks: function(d) {
+        if (this.pick) return this.pick;
+        var l = this.tab === 1 ? d.ids.slice(d.fam).filter(function(id) { return d.lv[id] === undefined; }).slice(0, 3) : [];
+        return l.length ? l : d.next.learn;
+    },
+    // vẽ lại ở khung hình sau (không xoá ô ngay giữa lúc nó đang xử lý chạm), danh sách đứng yên chỗ đang cuộn
+    redraw: function(d) {
+        this.scroll = this.sv.getInnerContainer().getPositionY();
+        this.scheduleOnce(function() { this.drawHome(d); }, 0);
+    },
+    // chạm: đang chọn tướng cho bài thì thêm vào / bỏ ra, đủ 3 thì thôi chọn; bình thường thì xem chiêu
+    tap: function(d, id, a) {
+        var l = a.slice(0), k = l.indexOf(id);
+        if (!this.picking) { this.start(id); return; }
+        if (k >= 0) l.splice(k, 1); else if (l.length < 3) l.push(id);
+        this.pick = l;
+        this.picking = l.length < 3;
+        this.redraw(d);
+    },
+    cell: function(sv, d, id, a, x, y) {
+        var self = this, lv = d.lv[id], hn = NrDrillUI.headName(id), n = NumUnit.initButtonUI(hn, hn, function() { self.tap(d, id, a); }, this);
         n.setPosition(x, y);
         n.setScale(0.78);
         sv.addChild(n);
         NrDrillUI.img(n, "#head_quality_" + (lv === undefined ? 1 : lv >= 2 ? 14 : 10) + ".png", 50, 50);
         NrDrillUI.fit(NrDrillUI.center(n, NrDrill.name(id), 50, -20, 18), 120);
         if (lv >= 2) NrDrillUI.img(n, MapRes.icon_choosed, 88, 20, 0.7, 1);
+        if (this.picking && a.indexOf(id) >= 0) NrDrillUI.img(n, "res/nr_drill_tick.png", 50, 50, 0.9, 1);
         if (d.due.indexOf(id) >= 0) NrDrillUI.img(n, UiRes.icon_red, 98, 98, 1.1, 1);
     },
     // bước 3: chọn 1 trong 4 tướng cho tình huống
